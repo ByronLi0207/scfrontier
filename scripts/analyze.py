@@ -27,6 +27,11 @@ POST = ("2016-08", "2016-09")
 DEFAULT = "victoria_down"
 DEFAULT_SLACK = 0.10
 SLACK_GRID = tuple(index / 100 for index in range(61))
+BLOCK_TRAIN_MONTHS = 24
+BLOCK_GAP_MONTHS = 1
+BLOCK_TARGET_MONTHS = 2
+BLOCK_FIRST = "2014-03"
+BLOCK_BACKTEST_FIRST = "2015-07"
 EPS = 1e-8
 
 FloatArray = NDArray[np.float64]
@@ -79,15 +84,18 @@ def read_panel() -> Panel:
 
 def build_model(
     panel: Panel, scenario: Scenario, fit_count: int, post_indices: list[int],
-    *, counterfactual_residual: float = 0.0,
+    *, fit_start: int = 0, counterfactual_residual: float = 0.0,
+    fixed_victoria_shift: float = 0.0,
 ) -> tuple[SyntheticControl, tuple[str, ...], FloatArray, FloatArray]:
     donors = tuple(city for city in panel.cities if city not in (TREATED, scenario.omit))
     donor_columns = [panel.cities.index(city) for city in donors]
     treated_column = panel.cities.index(TREATED)
     outcomes = panel.log_outcomes(scenario.anchor)
     post = outcomes[post_indices].mean(axis=0)
+    if fixed_victoria_shift:
+        post[panel.cities.index("Victoria")] -= fixed_victoria_shift
     model = SyntheticControl(
-        outcomes[:fit_count, treated_column], outcomes[:fit_count, donor_columns],
+        outcomes[fit_start:fit_count, treated_column], outcomes[fit_start:fit_count, donor_columns],
         post[treated_column] - counterfactual_residual, post[donor_columns],
     )
     down = np.array([city in scenario.down for city in donors], dtype=float)
@@ -188,6 +196,85 @@ def holdout(
 def distance_to_zero(lower: float, upper: float) -> float:
     """Smallest symmetric additive error budget that makes zero attainable."""
     return max(lower, -upper, 0.0)
+
+
+def blocked_calibration(panel: Panel, fit_count: int, post_indices: list[int]) -> Record:
+    """Choose the anchor and error budget before testing later equal-length blocks."""
+    specifications = [SCENARIOS[key] for key in (DEFAULT, "base_2007", "base_2013")]
+    first = panel.months.index(BLOCK_FIRST)
+    backtest_first = panel.months.index(BLOCK_BACKTEST_FIRST)
+
+    def evaluate(scenario: Scenario, start: int, split: str) -> Record:
+        end_train = start - BLOCK_GAP_MONTHS
+        start_train = end_train - BLOCK_TRAIN_MONTHS
+        target = list(range(start, start + BLOCK_TARGET_MONTHS))
+        model, _, _, _ = build_model(panel, scenario, end_train, target, fit_start=start_train)
+        error, weights = model.fit()
+        gap = model.gap(weights)
+        return {
+            "anchor": scenario.anchor or "published_2007", "split": split,
+            "train_start": panel.months[start_train], "train_end": panel.months[end_train - 1],
+            "post_start": panel.months[start], "post_end": panel.months[target[-1]],
+            "gap": gap, "absolute_error": abs(gap), "fit_error": error,
+        }
+
+    blocks = list(range(first, fit_count - BLOCK_TARGET_MONTHS + 1, BLOCK_TARGET_MONTHS))
+    early = [i for i in blocks if i < backtest_first]
+    late = [i for i in blocks if i >= backtest_first]
+    calibration_rows = [[evaluate(scenario, i, "calibration") for i in early] for scenario in specifications]
+    candidates = [
+        {"anchor": rows[0]["anchor"], "calibration_mae": float(np.mean([row["absolute_error"] for row in rows]))}
+        for rows in calibration_rows
+    ]
+    best = min(range(len(candidates)), key=lambda i: candidates[i]["calibration_mae"])
+    selected = specifications[best]
+    budget = max(row["absolute_error"] for row in calibration_rows[best])
+    backtest = [evaluate(selected, i, "backtest") for i in late]
+    policy = evaluate(selected, post_indices[0], "policy")
+    for row in [*backtest, policy]:
+        row["covered"] = row["absolute_error"] <= budget
+    return {
+        "train_months": BLOCK_TRAIN_MONTHS, "gap_months": BLOCK_GAP_MONTHS,
+        "target_months": BLOCK_TARGET_MONTHS, "candidates": candidates,
+        "selected_anchor": candidates[best]["anchor"], "error_budget": budget,
+        "calibration_count": len(early), "backtest_count": len(late),
+        "backtest_covered": sum(row["covered"] for row in backtest),
+        "rows": [row for rows in calibration_rows for row in rows] + backtest,
+        "policy": policy,
+    }
+
+
+def weight_quantifier_comparison(
+    panel: Panel, fit_count: int, post_indices: list[int], point: Record, early_budget: float,
+) -> Record:
+    """Compare union and intersection over one weight set at fixed donor shifts."""
+    tolerance = point["tolerance"]
+    rows = []
+    for case, shift in (("no_spillover", 0.0), ("baseline_erasing_shift", -point["radius"])):
+        model, _, _, _ = build_model(
+            panel, SCENARIOS[DEFAULT], fit_count, post_indices, fixed_victoria_shift=shift,
+        )
+        lower, upper = model.gap_range(tolerance)
+        for label, budget in (
+            ("exact_prediction", 0.0),
+            ("existential_zero_budget", distance_to_zero(point["lower"], point["upper"])),
+            ("early_block_budget", early_budget),
+        ):
+            existential = (lower - budget, upper + budget)
+            universal = (upper - budget, lower + budget)
+            universal_feasible = universal[0] <= universal[1]
+            rows.append({
+                "case": case, "victoria_shift": shift, "budget_case": label, "budget": budget,
+                "gap_lower": lower, "gap_upper": upper,
+                "existential_zero_budget": distance_to_zero(lower, upper),
+                "universal_zero_budget": max(abs(lower), abs(upper)),
+                "existential_lower": existential[0], "existential_upper": existential[1],
+                "existential_zero": existential[0] <= EPS and existential[1] >= -EPS,
+                "universal_required_lower": universal[0], "universal_required_upper": universal[1],
+                "universal_feasible": universal_feasible,
+                "universal_zero": universal_feasible and universal[0] <= EPS and universal[1] >= -EPS,
+            })
+    return {"tolerance": tolerance, "rows": rows}
 
 
 def placebos(
@@ -370,6 +457,7 @@ def analyze() -> Record:
     fixed_exposure = primary["fit_weights"].get("Victoria", 0)
     holdout_results = holdout(panel, fit_count, post_indices, fit_gap, point["lower"])
     placebo_results = placebos(panel, fit_count, fit_gap, point["radius"], primary["zero_slack"])
+    blocked = blocked_calibration(panel, fit_count, post_indices)
     stress_cols = [panel.cities.index(donor) for donor in STRESS_DONORS]
     return {
         "meta": {
@@ -384,6 +472,7 @@ def analyze() -> Record:
             "holdout": holdout_results,
             "victoria_volatility": victoria_volatility(panel, fit_count, point["radius"]),
             "placebos": placebo_results,
+            "blocked_calibration": blocked,
             "leave_one_out": leave_one_out(panel, fit_count, post_indices, point["tolerance"]),
             "counterfactual_error": counterfactual_error(
                 panel, fit_count, post_indices, point, placebo_results["fit_gap_abs_median"],
@@ -399,6 +488,9 @@ def analyze() -> Record:
             "weights_only": {"lower": point["lower"], "upper": point["upper"]},
             "joint": {"lower": point["lower_at_radius"], "upper": point["upper_at_radius"]},
             "common_fit_cap": common_fit_cap(panel, fit_count, post_indices, scenarios, point["tolerance"]),
+            "weight_quantifiers": weight_quantifier_comparison(
+                panel, fit_count, post_indices, point, blocked["error_budget"],
+            ),
         },
         "simulation": simulate(),
         "stress_simulation": simulate_stress(panel.log_outcomes(ANCHOR)[:fit_count, stress_cols]),
@@ -441,15 +533,22 @@ def write_results(results: Record) -> None:
     write_csv("placebos.csv", results["diagnostics"]["placebos"]["rows"])
     write_csv("fit_slack_calibration.csv", results["diagnostics"]["placebos"]["fit_slack_calibration"])
     write_csv("holdout_two_month.csv", results["diagnostics"]["holdout"]["two_month"]["rows"])
+    blocked = results["diagnostics"]["blocked_calibration"]
+    write_csv("blocked_calibration.csv", [
+        {**row, "covered": row.get("covered")} for row in [*blocked["rows"], blocked["policy"]]
+    ])
     write_csv("counterfactual_error.csv", [
         {key: value for key, value in row.items() if key not in {"weights", "spillover"}}
         for row in results["diagnostics"]["counterfactual_error"]["rows"]
     ])
     write_csv("common_fit_cap.csv", results["comparisons"]["common_fit_cap"]["rows"])
+    write_csv("weight_quantifiers.csv", results["comparisons"]["weight_quantifiers"]["rows"])
     write_csv("victoria_volatility.csv", results["diagnostics"]["victoria_volatility"]["series"])
     write_csv("leave_one_out.csv", results["diagnostics"]["leave_one_out"])
     write_csv("simulation.csv", results["simulation"]["rows"])
     write_csv("stress_simulation.csv", results["stress_simulation"]["rows"])
+    write_csv("stress_pairs.csv", results["stress_simulation"]["paired_rows"])
+    write_csv("stress_grid.csv", results["stress_simulation"]["grid_rows"])
 
 
 def main() -> None:

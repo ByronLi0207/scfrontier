@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
-from math import sqrt
+from itertools import product
+from math import expm1, log, sqrt
 from typing import Any
 
 import numpy as np
@@ -51,6 +53,52 @@ def sign(interval: tuple[float, float]) -> int:
     if upper < -TOLERANCE:
         return -1
     return 0
+
+
+def decision_events(decisions: list[int], effect: float) -> dict[str, NDArray[np.bool_]]:
+    """Assign each replicate to a correct sign, an incorrect sign, or abstention."""
+    values = np.asarray(decisions)
+    declared = values != 0
+    matches = values == np.sign(effect)
+    return {
+        "correct_sign": declared & matches,
+        "incorrect_sign": declared & ~matches,
+        "abstain": ~declared,
+    }
+
+
+def sign_tally(
+    decisions: list[int], effect: float, *, wrong_sign_impossible: bool = False,
+) -> dict[str, int | float | bool | None]:
+    """Report decision frequencies and distinguish sampled from structural zeros."""
+    estimates: dict[str, int | float | bool | None] = {}
+    n = len(decisions)
+    for event, indicators in decision_events(decisions, effect).items():
+        count = int(indicators.sum())
+        probability = count / n
+        structural_zero = event == "incorrect_sign" and wrong_sign_impossible
+        if structural_zero and count:
+            raise AssertionError("A structurally impossible sign event occurred")
+        estimates[f"{event}_count"] = count
+        estimates[event] = probability
+        estimates[f"{event}_mcse"] = sqrt(probability * (1 - probability) / n)
+        estimates[f"{event}_structural_zero"] = structural_zero
+        estimates[f"{event}_upper_95_if_zero"] = -expm1(log(0.05) / n) if count == 0 and not structural_zero else None
+    return estimates
+
+
+def paired_sign_changes(
+    joint: list[int], comparator: list[int], effect: float,
+) -> dict[str, float]:
+    """Compute joint-minus-comparator frequency changes over paired replicates."""
+    joint_events = decision_events(joint, effect)
+    comparison_events = decision_events(comparator, effect)
+    estimates = {}
+    for event, indicators in joint_events.items():
+        difference = indicators.astype(int) - comparison_events[event].astype(int)
+        estimates[f"{event}_delta"] = float(difference.mean())
+        estimates[f"{event}_paired_mcse"] = float(difference.std(ddof=1) / sqrt(len(difference)))
+    return estimates
 
 
 def simulate() -> dict[str, Any]:
@@ -162,6 +210,9 @@ STRESS_FIT_SLACK = 0.10
 STRESS_RADIUS = 0.35
 STRESS_PRE_NOISE = 0.05
 STRESS_WEIGHT_CONCENTRATION = (33, 15, 12)
+STRESS_GRID_EFFECTS = (-0.50, -0.10, 0.10, 0.50)
+STRESS_GRID_DRIFTS = (0.0, 0.05, 0.12)
+STRESS_GRID_BUDGETS = (0.15, 0.35, 0.70)
 
 
 @dataclass(frozen=True)
@@ -186,6 +237,73 @@ STRESS_DESIGNS = (
 )
 
 
+def stress_draws(
+    donor_pre: NDArray[np.float64], two_month_means: NDArray[np.float64],
+) -> Iterator[tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64], float, float]]:
+    """Replay common training, window, residual and spillover draws for each design."""
+    rng = np.random.default_rng(STRESS_SEED)
+    for _ in range(REPETITIONS):
+        pre_weights = rng.dirichlet(STRESS_WEIGHT_CONCENTRATION)
+        errors = rng.uniform(-STRESS_PRE_NOISE, STRESS_PRE_NOISE, len(donor_pre))
+        treated_pre = np.einsum("ij,j->i", donor_pre, pre_weights) + errors
+        donor_untreated = two_month_means[rng.integers(len(two_month_means))]
+        residual_quantile, spillover_quantile = rng.random(2)
+        yield pre_weights, treated_pre, donor_untreated, residual_quantile, spillover_quantile
+
+
+def stress_grid(
+    donor_pre: NDArray[np.float64], two_month_means: NDArray[np.float64], down: NDArray[np.float64],
+) -> list[dict[str, Any]]:
+    """Trade off directional decisions over effect, drift and assumed shift budgets."""
+    cells = list(product(STRESS_GRID_EFFECTS, STRESS_GRID_DRIFTS, STRESS_GRID_BUDGETS, METHODS))
+    decisions: dict[tuple[float, float, float, str], list[int]] = {cell: [] for cell in cells}
+    stable = STRESS_DESIGNS[0]
+    for pre_weights, treated_pre, untreated, _, quantile in stress_draws(donor_pre, two_month_means):
+        min_shift, max_shift = stable.victoria_spillover
+        observed = untreated + down * (min_shift + quantile * (max_shift - min_shift))
+        # Effects and drift shift only the treated post-period outcome. Compute
+        # donor-side endpoints once at y=0, then translate them by y in each cell.
+        model = SyntheticControl(treated_pre, donor_pre, 0, observed)
+        fit_error, weights = model.fit()
+        fit_limit = fit_error + STRESS_FIT_SLACK
+        no_spillover = model.gap_range(fit_limit)
+        gap = model.gap(weights)
+        victoria_weight = float(weights[0])
+        intervals = {
+            radius: {
+                "weights_only": no_spillover,
+                "spillover_only": (gap - radius * victoria_weight, gap),
+                "joint": model.gap_range(fit_limit, radius, down),
+            }
+            for radius in STRESS_GRID_BUDGETS
+        }
+        baseline_post = float(untreated @ pre_weights)
+        for effect, drift, radius, method in cells:
+            target = 0 if effect > 0 else 1
+            treated_post = (1 - drift) * baseline_post + drift * float(untreated[target]) + effect
+            lower, upper = intervals[radius][method]
+            decisions[effect, drift, radius, method].append(sign((lower + treated_post, upper + treated_post)))
+
+    rows = []
+    for (effect, drift, radius, method), estimate in decisions.items():
+        # At zero drift and a budget that includes all generated donor shifts,
+        # the joint interval contains truth in every replicate by construction.
+        admitted_by_design = (
+            drift == 0
+            and -radius <= stable.victoria_spillover[0] <= stable.victoria_spillover[1] <= 0
+            and STRESS_PRE_NOISE <= STRESS_FIT_SLACK
+        )
+        rows.append({
+            "true_effect": effect,
+            "drift_share": drift,
+            "assumed_radius": radius,
+            "method": method,
+            "repetitions": REPETITIONS,
+            **sign_tally(estimate, effect, wrong_sign_impossible=method == "joint" and admitted_by_design),
+        })
+    return rows
+
+
 def simulate_stress(donor_history: NDArray[np.float64]) -> dict[str, Any]:
     """Test a known-effect design on the pre-tax donor histories in log points.
 
@@ -203,22 +321,24 @@ def simulate_stress(donor_history: NDArray[np.float64]) -> dict[str, Any]:
     vertices = np.eye(len(STRESS_DONORS))
     rows = []
     summaries = []
+    paired_rows = []
 
     for design in STRESS_DESIGNS:
-        # Reset so effect and misspecification comparisons use common random draws.
-        rng = np.random.default_rng(STRESS_SEED)
+        admitted_by_design = (
+            design.drift_share == 0
+            and -STRESS_RADIUS <= design.victoria_spillover[0] <= design.victoria_spillover[1] <= 0
+            and design.post_residual == (0, 0)
+            and STRESS_PRE_NOISE <= STRESS_FIT_SLACK
+        )
         method_runs: dict[str, list[tuple[float, float]]] = {method: [] for method in METHODS}
         validity: dict[str, list[bool]] = {
             "weight_admitted": [], "spillover_admitted": [], "residual_zero": [],
             "true_configuration_admitted": [],
         }
-        for _ in range(REPETITIONS):
-            pre_weights = rng.dirichlet(STRESS_WEIGHT_CONCENTRATION)
-            errors = rng.uniform(-STRESS_PRE_NOISE, STRESS_PRE_NOISE, STRESS_TRAIN_MONTHS)
-            treated_pre = np.einsum("ij,j->i", donor_pre, pre_weights) + errors
-            donor_untreated = two_month_means[rng.integers(len(two_month_means))]
+        for pre_weights, treated_pre, donor_untreated, residual_quantile, spillover_quantile in stress_draws(
+            donor_pre, two_month_means,
+        ):
             post_weights = (1 - design.drift_share) * pre_weights + design.drift_share * vertices[design.drift_to]
-            residual_quantile, spillover_quantile = rng.random(2)
             residual = design.post_residual[0] + residual_quantile * (design.post_residual[1] - design.post_residual[0])
             shift = design.victoria_spillover[0] + spillover_quantile * (
                 design.victoria_spillover[1] - design.victoria_spillover[0]
@@ -250,16 +370,14 @@ def simulate_stress(donor_history: NDArray[np.float64]) -> dict[str, Any]:
             for method, interval in intervals.items():
                 method_runs[method].append(interval)
 
+        method_decisions = {method: [sign(interval) for interval in intervals] for method, intervals in method_runs.items()}
         for method, intervals in method_runs.items():
-            decisions = [sign(interval) for interval in intervals]
+            decisions = method_decisions[method]
             widths = np.array([upper - lower for lower, upper in intervals])
             coverage, coverage_mcse = rate([
                 lower - TOLERANCE <= design.effect <= upper + TOLERANCE for lower, upper in intervals
             ])
             zero_excluded, zero_excluded_mcse = rate([decision != 0 for decision in decisions])
-            incorrect_sign, incorrect_sign_mcse = rate([
-                decision != 0 and decision != np.sign(design.effect) for decision in decisions
-            ])
             rows.append({
                 "scenario": design.name,
                 "method": method,
@@ -268,10 +386,16 @@ def simulate_stress(donor_history: NDArray[np.float64]) -> dict[str, Any]:
                 "coverage_mcse": coverage_mcse,
                 "zero_excluded": zero_excluded,
                 "zero_excluded_mcse": zero_excluded_mcse,
-                "incorrect_sign": incorrect_sign,
-                "incorrect_sign_mcse": incorrect_sign_mcse,
+                **sign_tally(decisions, design.effect, wrong_sign_impossible=method == "joint" and admitted_by_design),
                 "mean_interval_width": float(widths.mean()),
                 "mean_interval_width_mcse": float(widths.std(ddof=1) / sqrt(REPETITIONS)),
+            })
+        for method in ("weights_only", "spillover_only"):
+            paired_rows.append({
+                "scenario": design.name,
+                "comparator": method,
+                "repetitions": REPETITIONS,
+                **paired_sign_changes(method_decisions["joint"], method_decisions[method], design.effect),
             })
         summary: dict[str, Any] = {
             "scenario": design.name,
@@ -297,4 +421,6 @@ def simulate_stress(donor_history: NDArray[np.float64]) -> dict[str, Any]:
         "weight_concentration": STRESS_WEIGHT_CONCENTRATION,
         "rows": rows,
         "scenario_summary": summaries,
+        "paired_rows": paired_rows,
+        "grid_rows": stress_grid(donor_pre, two_month_means, down),
     }

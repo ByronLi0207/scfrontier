@@ -10,12 +10,16 @@ Run `make all` from the repository root to download and verify the official arch
 | [`placebos.csv`](placebos.csv) | Two-month placebo outcomes from expanding training windows |
 | [`fit_slack_calibration.csv`](fit_slack_calibration.csv) | Rolling zero-bracketing, interval widths and residual budgets at four fit allowances |
 | [`holdout_two_month.csv`](holdout_two_month.csv) | Overlapping two-month forecasts from one fixed early fit |
+| [`blocked_calibration.csv`](blocked_calibration.csv) | Equal-length forecasts, early anchor selection, and later pre-tax budget evaluation |
 | [`counterfactual_error.csv`](counterfactual_error.csv) | Spillover thresholds and gap arithmetic under bounded post-window prediction error |
 | [`common_fit_cap.csv`](common_fit_cap.csv) | Same-anchor scenario comparison at the baseline absolute cap |
+| [`weight_quantifiers.csv`](weight_quantifiers.csv) | Effect sets for at least one weight or for every weight under fixed common donor shifts |
 | [`victoria_volatility.csv`](victoria_volatility.csv) | Signed and absolute two-month changes in Victoria’s new-home price index before the tax |
 | [`leave_one_out.csv`](leave_one_out.csv) | Donor omissions evaluated at both a refitted and a common fitting limit |
 | [`simulation.csv`](simulation.csv) | Effect-set inclusion, false sign declarations and Monte Carlo error by method and scenario |
-| [`stress_simulation.csv`](stress_simulation.csv) | Effect-set inclusion, false signs and interval widths under post-window drift and underbudgeting |
+| [`stress_simulation.csv`](stress_simulation.csv) | Effect-set inclusion, sign decisions and interval widths under post-window drift and underbudgeting |
+| [`stress_pairs.csv`](stress_pairs.csv) | Paired Monte Carlo contrasts in decision rates |
+| [`stress_grid.csv`](stress_grid.csv) | Decision rates across effect sizes, drift and spillover budgets |
 
 ## Vancouver witness and restricted comparisons
 
@@ -33,11 +37,17 @@ The January 2012 primary anchor aligns the first observed pre-tax level to zero 
 
 ## Pre-policy benchmarks
 
-The placebo analysis repeats the treatment-window protocol for every two-month pre-tax block from February–March 2014 through May–June 2016. Each run fits only earlier months and excludes the month immediately preceding the block, as the policy case excludes July 2016. The earliest training set has 24 months. There are **28** windows. The observed gaps under their own minimax weights are positive in **21** windows and at least as large as the actual **+1.766328** in **10**. The median absolute placebo gap is **1.214519** log points. At fit slack 0.10, no placebo window admits zero with spillover fixed to zero. At the actual zero-spillover slack of 0.491667, **13 of 28** admit zero. The placebo windows overlap and use different lengths of fit history. These counts provide descriptive pre-tax scale, without a placebo randomization or sampling interpretation.
+The placebo analysis repeats the treatment-window protocol for every two-month pre-tax block from February–March 2014 through May–June 2016. Each run fits only earlier months and excludes the month immediately preceding the block, as the policy case excludes July 2016. The earliest training set has 24 months. There are **28** windows. The observed gaps under their own minimax weights are positive in **21** windows and at least as large as the actual **+1.766328** in **10**. The median absolute placebo gap is **1.214519** log points. At fit slack 0.10, no placebo window admits zero with spillover fixed to zero. Among the **21** windows with a finite positive Victoria-down threshold, **14** have a threshold at least as large as the actual **0.955360**. At the actual zero-spillover slack of 0.491667, **13 of 28** admit zero. The placebo windows overlap and use different lengths of fit history. These counts provide descriptive pre-tax scale, without a placebo randomization or sampling interpretation.
 
 The rolling fit-slack calibration re-evaluates the no-spillover forecast interval at each window's own optimum plus the given slack. It summarizes whether the observed two-month outcome lies inside that interval and how far it lies outside when missed. Increasing slack to 0.10 reduces the median residual budget needed to absorb the forecast gap from **1.214519** to **0.672834** log points. The median interval width rises to **0.472398**, and **0 of 28** windows bracket zero. At the actual policy window's zero-spillover slack of **0.491667**, **13 of 28** bracket zero, versus **14 of 28** at the median rolling crossing slack of **0.584283**. These summaries show the predictive limits of an in-sample fit allowance.
 
 Fitting once through June 2015 gives a worst error of **0.820647** on training months and **4.596842** on the final 12 pre-tax months. With weights frozen, the **11** overlapping two-month average forecast gaps run from **+1.232524** to **+4.489090** log points. Their median absolute gap is **3.094481**. **10 of 11** reach the actual minimax gap of **+1.766328** and all 11 exceed the default lower endpoint of **+0.732961**. These two-month averages use the same cumulative-index scale and horizon as the policy window. The expanding fits and this longer fixed holdout expose different degrees of forecasting drift.
+
+### Equal-length calibration and backtest
+
+Every two-month target uses the preceding 24 training months and a one-month gap. Forecasts are conditional on observed contemporaneous donor outcomes. The eight disjoint target blocks from March–April 2014 through May–June 2015 select the lowest mean absolute gap among the three existing anchors. January 2012 ranks first at **0.566711** log points, followed by January 2013 at **0.675065** and the published 2007 base at **0.702883**. The budget rule takes the maximum absolute early gap at the selected anchor, giving **0.756354** log points. This retrospective replay fixes the anchor and budget before evaluating the six later nonoverlapping blocks from July–August 2015 through May–June 2016. Each new fit uses the 24 training months available at that origin. [Abadie, p. 397](https://economics.mit.edu/sites/default/files/publications/jel.20191450.pdf#page=7)
+
+The fixed budget covers **0 of 6** later pre-tax forecast gaps, which run from **+1.376472** to **+3.052228** log points. Target periods are disjoint, the training windows overlap, and outcomes can be serially dependent. The coverage count is descriptive. Using the same design for August–September 2016 yields an observed **+1.766328** gap after training on July 2014–June 2016. That observed gap combines any treatment effect and forecasting error. Direct evaluation requires an untreated comparison setting where the target no-tax outcome is observed. [Fold-by-fold estimates](blocked_calibration.csv)
 
 Victoria’s median absolute two-month change before the tax is **0.176848** log points, with a 90th percentile of **0.716967**. **2 of 52** absolute changes reach the default threshold of 0.955360, and no observed two-month fall reaches it. `results.json` also records differences between consecutive two-month averages. All these benchmarks describe observed changes over time. The sensitivity radius instead represents a hypothetical difference between observed and no-tax Victoria prices over August–September 2016.
 
@@ -54,6 +64,12 @@ Let `e` be the difference between Vancouver’s untreated two-month outcome and 
 | 3.094481, fixed holdout median absolute forecast gap | 0.000000 |
 
 At `B = 0.366480`, the original witness weights offset an observed gap of **+0.732961** with a spillover correction of **−0.366480** and a counterfactual prediction error of **+0.366480**. The historical medians serve as benchmarks for the assumed post-window error bound. Their overlap and the different training lengths preclude a formal coverage interpretation. The historical forecasts cannot identify the post-policy residual.
+
+### One viable weight versus simultaneous prediction validity
+
+The comparison fixes the same January 2012 weight set at the **2.029956** absolute cap, then fixes one Victoria shift at a time. At a given shift, suppose the adjusted gaps range from `L` to `U`. Requiring at least one admissible weight with error within `B` gives `[L − B, U + B]`. Requiring one common treatment effect to fit every admissible weight gives `[U − B, L + B]` when its endpoints are ordered. Reversed endpoints mean the simultaneous restriction is infeasible. [Quantifier comparison table](weight_quantifiers.csv) · [Proof and relation to Wei](../paper/method.md)
+
+With zero spillover and the early-block budget **0.756354**, at least one weight allows zero in **[−0.023393, +2.796474]**. The simultaneous interval is **[+1.283766, +1.489315]**. Zero first becomes feasible at budgets of **0.732961** under the at-least-one restriction and **2.040120** under the simultaneous restriction. With the same early-block budget and the fixed Victoria shift **−0.955360**, the simultaneous restriction is infeasible. The late-block misses caution against using this early budget as a dependable error bound. Wei’s method scales each weight’s allowance by its pre-treatment fit and uses a different weight domain and inferential procedure. [Wei, §3.1](https://arxiv.org/html/2608.13466v1#S3.SS1)
 
 ## Simulation design
 
@@ -74,4 +90,4 @@ An effect-set inclusion indicator checks whether the true effect falls inside th
 
 Monte Carlo rates use the standard error `sqrt(p * (1 - p) / n)` and means use the empirical standard deviation divided by `sqrt(n)`. A plug-in standard error of zero at an observed rate of 0% or 100% records the observed trial outcomes. These simulations assess the geometry and behavior of assumption-indexed sets in controlled designs. The rates provide neither sampling coverage for the Vancouver analysis nor evidence of which exposure assumptions hold there.
 
-The [semisynthetic stress study](stress-study.md) uses real pre-policy donor histories and known near-zero effects. It varies post-window weights, the untreated outcome residual, and whether spillovers exceed the modeled budget. It reports interval inclusion, wrong-sign declarations and widths with Monte Carlo standard errors.
+The [semisynthetic stress study](stress-study.md) uses real pre-policy donor histories and known near-zero effects. It varies post-window weights, the untreated outcome residual, and whether spillovers exceed the modeled budget. It reports interval inclusion, correct signs, wrong signs, abstentions and widths, with paired Monte Carlo comparisons.

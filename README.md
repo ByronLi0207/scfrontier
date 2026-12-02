@@ -5,7 +5,7 @@
 *August–September 2016 mean new-home price gap. The curve is the minimum Victoria decline under the stated fit and exposure restrictions.*
 
 <!-- study-summary:start -->
-scfrontier computes how much signed donor spillover could erase a synthetic-control gap. For Vancouver’s August–September 2016 new-home prices, allowing **0.10 extra log points** of pre-tax fit error lets a hypothetical **0.96-log-point Victoria decline** erase the gap. Open `docs/index.html` and move the fit slider to inspect the exact comparison weights and the gap they offset.
+scfrontier computes how much signed donor spillover could erase a synthetic-control gap. For Vancouver’s August–September 2016 new-home prices, the minimum Victoria decline is about **0.96 log points** at **0.10 extra log points** of pre-tax fit error if the corrected comparison exactly predicts no-tax Vancouver prices. Open `docs/index.html` and move the fit slider to inspect the exact comparison weights and the gap they offset.
 <!-- study-summary:end -->
 
 ## Quick start
@@ -57,7 +57,7 @@ The example allows only donor 1 to decline. Its exact radius is `0.25`, attained
 | `breakdown(tolerance, lower_exposure=None, upper_exposure=None)` | Threshold and an original-unit witness. Status `zero` means no spillover is required. Status `finite` gives a positive radius. Status `wrong_direction` means only the opposite direction has admissible exposure. Status `no_exposure` means neither direction has admissible exposure. The last two statuses have `radius=None` and no witness. |
 | `tolerance_to_zero()` | Smallest absolute fit limit admitting zero spillover and zero gap, or `None` if the observed donor simplex cannot attain the treated outcome |
 
-The solver checks returned weights, caps, and zero-gap residuals in original outcome units. The fit and zero-gap acceptance allowances are at most `1e-8` outcome units and shrink for small coefficient scales. Inputs close to these tolerances may be numerically ambiguous. Infeasible fit limits and invalid arguments raise `ValueError`. A failure to certify a computed result raises `RuntimeError`. [Numerical checks](validation/verification.md).
+The solver checks fit caps and zero-gap witnesses in original outcome units. For up to four donors and three distinct pre-period residual rows, it enumerates vertices exactly as rationals before rounding the answer to floating point. Larger problems use linear programs in the original weight coordinates and check optimal objectives against dual bounds. A result that cannot be certified to the documented numerical precision raises `RuntimeError`. Infeasible fit limits and invalid arguments raise `ValueError`. [Numerical checks](validation/verification.md).
 
 ## Data and study design
 
@@ -77,17 +77,17 @@ The demo also refits after excluding Victoria, uses the published base and an al
 | Zero-gap witness | 76.72% Victoria and 23.28% Toronto and Oshawa. Observed gap +0.733, correction −0.733, adjusted gap 0.000 log points. Pre-tax error 2.030 log points. |
 | Extra fit error that admits zero without spillover | 0.492 log points |
 | Last pre-tax year held out | Maximum monthly error 4.597 log points. 10 of 11 overlapping two-month gaps matched or exceeded the observed gap. They ranged from +1.233 to +4.489 log points. |
-| Rolling two-month placebos | 10 of 28 best-fit placebo gaps reached the actual best-fit gap. At +0.10, 0 of 28 admitted zero without spillover. |
+| Rolling two-month placebos | 10 of 28 best-fit placebo gaps reached the actual best-fit gap. At +0.10, 0 of 28 admitted zero without spillover. Among 21 placebos with finite downward thresholds, 14 reached the actual window’s threshold. |
 | Victoria’s two-month pre-tax changes | Median absolute change 0.177 log points. 2 of 52 absolute changes reach the default threshold and 0 of 52 were declines of that size. |
-| Alternative index anchors at +0.10 | Victoria thresholds 0.281 log points using the published 2007-base index and 1.553 log points using January 2013 cumulative changes. |
+| Alternative index anchors at +0.10 | Victoria thresholds ≈0.281 log points using the published 2007-base index and ≈1.553 log points using January 2013 cumulative changes. |
 
 At +0.10 fit allowance and the exact boundary cap (about 0.96 log points), the lowest gap is +1.241 log points when only spillover varies around the fixed minimax weights, +0.733 when only the weights vary, and 0.000 when both vary. The first two intervals preserve a positive gap and the joint interval permits zero.
 
-At the common absolute pre-tax cap of 2.030 log points, removing Victoria leaves no feasible weights because the best remaining fit error is 2.500. At the default fit allowance, an additive post-window counterfactual error of up to 0.733 log points makes zero possible without donor spillover. The median absolute rolling two-month gap was 1.215. The rolling gaps are descriptive benchmarks for extrapolation. [Fit and residual comparisons](validation/README.md).
+At the common absolute pre-tax cap of 2.030 log points, removing Victoria leaves no feasible weights because the best remaining fit error is 2.500. At the default fit allowance, a post-window counterfactual error budget of about 0.733 log points is the threshold for reaching zero without donor spillover. The median absolute rolling two-month gap was 1.215. The rolling gaps are descriptive benchmarks for extrapolation. [Fit and residual comparisons](validation/README.md). The equal-length pre-tax backtest put 0 of 6 subsequent forecast errors within the frozen 0.756-log-point budget.
 
 The solver is checked against an exact analytic example and independent low-dimensional enumeration. The simulation uses 400 repetitions per scenario and seed `20261202`. At the stipulated budgets, the joint range included the true null in 100.0% of sparse-shift runs (MCSE 0.00 percentage points) and 5.5% of runs with a misspecified exposure set (MCSE 1.14 percentage points). Only the joint range admitted zero in 100.0% of sparse-shift runs. The three methods agreed on whether zero was attainable in 100.0% of runs with a positive effect and no spillover.
 
-The original correctly specified simulations place the true weights and spillover inside the assumed sets by construction. In the semi-synthetic design with a small negative effect, post-period weight drift, counterfactual error and an understated spillover cap, the joint analysis declared the wrong sign in 88.25% of 400 runs and had mean width 0.923 log points. [Semi-synthetic stress study](validation/stress-study.md).
+The original correctly specified simulations place the true weights and spillover inside the assumed sets by construction. In the semi-synthetic design with a small negative effect, post-period weight drift, counterfactual error and an understated spillover cap, the joint analysis declared the wrong sign in 88.25% of 400 runs and had mean width 0.923 log points. [Semi-synthetic stress study](validation/stress-study.md). With a stable small positive effect, the joint range abstained in 400 of 400 runs. [Sign decisions and abstention across budgets](validation/sign_grid.png).
 <!-- validation-summary:end -->
 
 The [machine-readable results](validation/results.json) include the full frontiers, witness weights and shifts, rolling placebo windows, historical Victoria changes, leave-one-out refits, three-way comparisons, and the simulation estimates with Monte Carlo standard errors. The [rolling window figure](validation/placebos.png) places the actual gap alongside pre-tax placebo gaps. The [simulation figure](validation/simulation.png) compares the proportion of runs whose attainable interval contains the true effect across the simulated scenarios.

@@ -18,11 +18,11 @@
     <h1>Spillover sensitivity in synthetic control</h1>
     <p class="byline">ByronLi0207 · version 0.1.0 · 2 December 2026</p>
     <p>Vancouver’s new-home price index was higher than its synthetic comparison in August–September 2016, just after British Columbia’s foreign-buyer tax took effect. Both series measure cumulative log changes from January 2012. How far could the gap shrink if the tax also shifted prices in a comparison city?</p>
-    <p id="study-finding">The curve gives the smallest donor price shift that makes zero attainable at each pre-tax fit allowance.</p>
+    <p>At each fit allowance, the frontier gives the smallest donor price shift that admits zero. Spillovers are measured relative to the donor prices that would have prevailed without the tax.</p>
 
     <figure aria-labelledby="chart-title">
       <div class="controls">
-        <label for="scenario">Scenario</label>
+        <label for="scenario">Donor and index setup</label>
         <select id="scenario" aria-describedby="scenario-description"></select>
         <div class="range-control">
           <label for="slack">Extra pre-tax fit error</label>
@@ -30,6 +30,7 @@
           <output id="slack-value" for="slack">+0.10</output>
         </div>
       </div>
+      <p class="chart-assumption"><strong>Prediction error is zero on this curve.</strong> The spillover-adjusted comparison must match Vancouver’s no-tax price. <span id="budget-summary"></span></p>
       <svg id="chart" width="100%" height="310" role="img" aria-labelledby="chart-title chart-description">
         <title id="chart-title">Minimum spillover cap by extra pre-tax fit error</title>
         <desc id="chart-description">The chart compares the fit allowance with the minimum spillover cap that admits a zero gap.</desc>
@@ -45,8 +46,18 @@
         </table>
       </div>
       <p id="unattainable" hidden></p>
-      <figcaption id="fit-units">All scenarios share a vertical scale. Both axes use log points, or 100 times the natural log ratio. The lines connect solved slider positions. The no-spillover crossing is solved separately.</figcaption>
+      <figcaption id="fit-units">Both axes use log points, or 100 times the natural log ratio. The line connects solved thresholds on a shared scale. Sufficient caps are rounded upward. <a href="study-data.js" download>Download the full-precision values.</a></figcaption>
     </figure>
+
+    <details class="budget-detail">
+      <summary>Compare prediction error allowances</summary>
+      <table>
+        <caption id="budget-caption"></caption>
+        <thead><tr><th scope="col">Allowed prediction error</th><th scope="col">Minimum Victoria decline</th></tr></thead>
+        <tbody id="budget-rows"></tbody>
+      </table>
+      <p>The allowances describe departures from the no-tax comparison. The pre-tax forecast errors provide a reference scale for those departures.</p>
+    </details>
 
     <div class="fit-context">
       <p id="scenario-description"></p>
@@ -57,11 +68,12 @@
     <noscript><p>The interactive controls require JavaScript. The <a href="frontier.png">static figure</a> shows the Victoria-decline scenario.</p></noscript>
 
     <h2 id="method">Method</h2>
+    <p><a href="method.md" download>Download the full derivation and worked examples (Markdown).</a></p>
     <p>For each donor let <em>w</em><sub>j</sub> be a nonnegative weight, with Σ<sub>j</sub> <em>w</em><sub>j</sub> = 1. Let <em>e</em>(<em>w</em>) = max<sub>t</sub> |<em>Y</em><sub>t</sub> − Σ<sub>j</sub> <em>X</em><sub>tj</sub><em>w</em><sub>j</sub>| over pre-tax months. The fit allowance <em>δ</em> keeps the weights in <em>W</em>(<em>δ</em>) = {<em>w</em> on the simplex: <em>e</em>(<em>w</em>) ≤ min<sub>v</sub> <em>e</em>(<em>v</em>) + <em>δ</em>}.</p>
     <p>Write <em>G</em>(<em>w</em>) = <em>y</em> − <em>z</em><sup>⊤</sup><em>w</em> for the difference between Vancouver and the weighted observed donor outcomes. If a donor’s observed outcome is its untreated outcome plus <em>b</em><sub>j</sub>, the adjusted gap is <em>G</em>(<em>w</em>) + <em>b</em><sup>⊤</sup><em>w</em>. Each scenario assigns lower and upper exposures <em>ℓ</em><sub>j</sub>, <em>u</em><sub>j</sub> ≥ 0 with −<em>rℓ</em><sub>j</sub> ≤ <em>b</em><sub>j</sub> ≤ <em>ru</em><sub>j</sub>.</p>
     <p>At cap <em>r</em>, the exact attainable interval is [min<sub><em>w</em>∈<em>W</em>(<em>δ</em>)</sub> {<em>G</em>(<em>w</em>) − <em>rℓ</em><sup>⊤</sup><em>w</em>}, max<sub><em>w</em>∈<em>W</em>(<em>δ</em>)</sub> {<em>G</em>(<em>w</em>) + <em>ru</em><sup>⊤</sup><em>w</em>}]. Each endpoint is a linear program. Nonnegative weights attain it with donor shifts at the corresponding box endpoints. The domain of weights and shifts is connected, so all intermediate gaps are attainable.</p>
-    <p>If the zero-spillover interval already includes zero, the threshold is zero. For an entirely positive interval, the smallest cap is the minimum of <em>G</em>(<em>w</em>)/(<em>ℓ</em><sup>⊤</sup><em>w</em>) over admissible weights with positive downward exposure. For an entirely negative interval, use −<em>G</em>(<em>w</em>)/(<em>u</em><sup>⊤</sup><em>w</em>) and positive upward exposure. The threshold is infinite when the needed direction has zero exposure for every admissible weight. The package solves the ratios by the Charnes–Cooper linear-program transformation.</p>
-    <p>The chart sets post-window counterfactual error to zero. The validation analysis also allows the untreated Vancouver outcome to differ from the spillover-corrected synthetic control by a residual of up to <em>B</em> log points in either direction. An attainable gap interval [<em>L</em>, <em>U</em>] then expands to [<em>L</em> − <em>B</em>, <em>U</em> + <em>B</em>].</p>
+    <p>If the zero-spillover interval already includes zero, the threshold is zero. For an entirely positive interval, the smallest cap is the minimum of <em>G</em>(<em>w</em>)/(<em>ℓ</em><sup>⊤</sup><em>w</em>) over admissible weights with positive downward exposure. For an entirely negative interval, use −<em>G</em>(<em>w</em>)/(<em>u</em><sup>⊤</sup><em>w</em>) and positive upward exposure. The threshold is infinite when the needed direction has zero exposure for every admissible weight. The package solves linear programs in the original weights to minimize these ratios. The derivation gives the equivalent Charnes–Cooper formulation.</p>
+    <p>If the untreated Vancouver outcome may differ from the spillover-corrected synthetic control by up to <em>B</em> log points in either direction, an attainable gap interval [<em>L</em>, <em>U</em>] expands to [<em>L</em> − <em>B</em>, <em>U</em> + <em>B</em>].</p>
 
     <h2 id="validation">Validation</h2>
     <table class="validation-table">
@@ -73,7 +85,7 @@
     <p id="extrapolation" hidden></p>
     <p id="calibration"></p>
     <p>The historical changes use the same index and units as the threshold. They measure movements between two observed dates. The spillover threshold instead compares one observed outcome with its unobserved no-tax counterpart. Gordon describes cooling across connected markets, and the British Columbia Real Estate Association reports brief spikes in the capital region’s foreign transaction share. These sources make opposing directions worth checking and leave the August–September new-home price spillover unidentified. <a href="https://doi.org/10.3138/cpp.2019-009">Gordon</a>, <a href="https://web.bcrea.bc.ca/Connections/articles/2017-07_article3.html">BCREA analysis</a>.</p>
-    <p>The repository checks both endpoints and the zero threshold against enumerated low-dimensional examples. It also simulates known effects and spillovers to compare weight-only, spillover-only, and joint ranges. The <a href="study-data.js" download>computed study data</a> include the exact values used here.</p>
+    <p>The repository checks both endpoints and the zero threshold against enumerated low-dimensional examples. It also simulates known effects and spillovers to compare weight-only, spillover-only, and joint ranges.</p>
 
     <h2 id="limitations">Limitations</h2>
     <p>The plotted ranges are conditional on the allowed weights and exposure patterns. A causal reading requires some admissible weights to recover Vancouver’s untreated outcome after removing donor shifts. It also requires a valid pre-tax fit period and adequate restrictions on interference. The holdout and placebo checks assess extrapolation within the available panel. They cannot identify the no-tax counterfactual in the actual post-tax window.</p>

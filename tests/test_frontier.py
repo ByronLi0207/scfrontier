@@ -176,3 +176,66 @@ def test_zero_fit_tolerance_does_not_drop_a_smaller_donor_residual() -> None:
     assert_allclose(result.weights, [0, 0, 1], atol=1e-12)
     assert result.pre_error == pytest.approx(0.0, abs=1e-12)
     assert model.tolerance_to_zero() == pytest.approx(1 / 11)
+
+
+def test_weights_just_outside_the_absolute_cap_do_not_supply_exposure() -> None:
+    model = SyntheticControl([0], [[1, 1.0000000001]], 2, [1, 1])
+    result = model.breakdown(1, lower_exposure=[0, 1])
+    assert result.status == "no_exposure"
+    assert result.radius is None
+    assert_allclose(model.gap_range(1, 10, [0, 1]), [1, 1], rtol=0, atol=1e-13)
+
+
+@pytest.mark.parametrize(("pre_gap", "cap"), [(1, 1e-9), (1, 1e-10), (1e10, 1), (1e8, 0.1)])
+def test_tiny_feasible_weight_has_finite_original_space_threshold(pre_gap: float, cap: float) -> None:
+    model = SyntheticControl([0], [[pre_gap, 0]], 1, [0, 0])
+    result = model.breakdown(cap, lower_exposure=[1, 0])
+    expected = pre_gap / cap
+    assert result.status == "finite"
+    assert result.radius == pytest.approx(expected, rel=1e-12)
+    assert result.weights[0] == pytest.approx(cap / pre_gap, rel=1e-12, abs=0)
+    assert model.gap_range(cap, expected * 0.99, [1, 0])[0] == pytest.approx(0.01)
+    assert model.gap_range(cap, expected, [1, 0])[0] == pytest.approx(0, abs=1e-12)
+
+
+def test_small_strictly_positive_gap_is_not_zero() -> None:
+    first_weight = 0.50000000025
+    model = SyntheticControl([first_weight], [[1, 0]], 0, [-1, 1])
+    observed = 2 * first_weight - 1
+    assert model.breakdown(0).status == "no_exposure"
+    result = model.breakdown(0, lower_exposure=[1e-12, 0])
+    assert result.status == "finite"
+    assert result.radius == pytest.approx(observed / (first_weight * 1e-12), rel=1e-10)
+    assert result.gap == pytest.approx(observed, abs=1e-16)
+    assert result.adjusted_gap == pytest.approx(0, abs=1e-16)
+
+
+def test_extrema_distinguish_small_reachable_gaps_with_a_giant_coefficient() -> None:
+    constrained = SyntheticControl([0], [[1, 0, 0]], 0, [-1e22, -1, 1])
+    assert constrained.gap_range(0) == (-1, 1)
+    assert constrained.breakdown(0).status == "zero"
+    simplex = SyntheticControl([0], [[0, 0, 0]], 0, [-1, 1, -1e22])
+    assert simplex.gap_range(0) == (-1, 1e22)
+    assert simplex.breakdown(0, [1, 1, 1]).status == "zero"
+
+
+@pytest.mark.parametrize(("offset", "difference"), [(1e9, 1), (1e8, 0.1), (1e6, 0.001), (1e4, 1e-5)])
+def test_common_outcome_offset_preserves_distinct_endpoints(offset: float, difference: float) -> None:
+    model = SyntheticControl([0], [[0, 0]], offset, [0, difference])
+    assert model.gap_range(0) == (offset - difference, offset)
+    assert model.breakdown(0, [1, 1]).radius == offset - difference
+
+
+@pytest.mark.parametrize(("pre_gap", "cap"), [(1, 1e-9), (1e10, 1)])
+def test_original_weight_lp_certifies_a_large_radius(pre_gap: float, cap: float) -> None:
+    # Five donors bypass small-polytope enumeration. One sparse active row
+    # forces a very small first weight and stresses dual cancellation.
+    model = SyntheticControl([0], [[pre_gap, 0, 0, 0, 0]], 1, [0, 0, 0, 0, 0])
+    exposure = [1, 0, 0, 0, 0]
+    result = model.breakdown(cap, exposure)
+    expected = pre_gap / cap
+    assert result.status == "finite"
+    assert result.radius == pytest.approx(expected, rel=1e-12)
+    assert result.pre_error == pytest.approx(cap, rel=1e-12, abs=0)
+    assert model.gap_range(cap, 0.99 * expected, exposure)[0] == pytest.approx(0.01)
+    assert model.gap_range(cap, expected, exposure)[0] == pytest.approx(0, abs=1e-12)

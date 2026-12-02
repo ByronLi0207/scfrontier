@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
@@ -12,6 +13,7 @@ from markdown_it import MarkdownIt
 from playwright.sync_api import Page, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+CAP_TEXT = re.compile(r"up to (\d+(?:\.\d+)?) log points")
 
 
 def check_local_links(page: Page, page_path: Path, root: Path) -> int:
@@ -55,6 +57,7 @@ def check_grid(page: Page, results: dict) -> int:
                     slack: document.getElementById('slack-value').textContent,
                     witness: !document.getElementById('witness').hidden,
                     unavailable: !document.getElementById('unattainable').hidden,
+                    readout: document.getElementById('readout').textContent,
                     equation: document.getElementById('equation').textContent,
                     fit: document.getElementById('witness-fit').textContent,
                     weights: Array.from(document.querySelectorAll('#weights tr'),
@@ -74,24 +77,31 @@ def check_grid(page: Page, results: dict) -> int:
             assert seen["witness"] == (radius is not None)
             assert seen["unavailable"] == (radius is None)
             if radius is not None:
+                if radius > 0:
+                    displayed_cap = CAP_TEXT.search(seen["readout"])
+                    assert displayed_cap, seen["readout"]
+                    assert 0 <= float(displayed_cap.group(1)) - radius <= 0.001000000001, (name, point["slack"])
                 assert f"{point['pre_error']:.3f}" in seen["fit"]
-                correction_sign = "−" if point["correction"] < -1e-9 else "+"
-                assert seen["equation"] == (
-                    f"{signed_display(point['gap'])} observed gap {correction_sign} "
-                    f"{abs(point['correction']):.3f} spillover correction = 0.000 log points."
-                )
+                equation = re.fullmatch(r"(\S+) observed gap ([−+]) (\S+) spillover correction ≈ 0 log points\.",
+                                        seen["equation"])
+                assert equation, seen["equation"]
+                gap, correction_sign, correction = equation.groups()
+                assert abs(numeric_display(gap) - point["gap"]) <= 0.000501
+                assert abs(numeric_display(correction_sign + correction) - point["correction"]) <= 0.000501
                 expected = {donor: weight for donor, weight in point["weights"].items() if weight > 1e-10}
                 assert {row[0] for row in seen["weights"]} == expected.keys()
                 for donor, weight, shift in seen["weights"]:
-                    assert abs(float(weight.removesuffix("%")) / 100 - expected[donor]) <= 0.000051
-                    assert abs(float(shift.replace("−", "-")) - point["spillover"].get(donor, 0)) <= 0.000501
+                    assert weight.startswith("≈")
+                    assert abs(numeric_display(weight.removesuffix("%")) / 100 - expected[donor]) <= 0.000051
+                    actual_shift = point["spillover"].get(donor, 0)
+                    assert shift.startswith("≈") == (actual_shift != 0)
+                    assert abs(numeric_display(shift) - actual_shift) <= 0.000000501
             count += 1
     return count
 
 
-def signed_display(value: float) -> str:
-    magnitude = f"{abs(value):.3f}"
-    return magnitude if float(magnitude) == 0 else ("−" if value < 0 else "+") + magnitude
+def numeric_display(value: str) -> float:
+    return float(value.removeprefix("≈").replace("−", "-"))
 
 
 def readme_preview() -> str:
@@ -136,6 +146,19 @@ def main() -> None:
         assert page.locator("#slack").get_attribute("aria-valuetext") is not None
         assert_no_horizontal_overflow(page)
         links = check_local_links(page, article, article.parent)
+        assert (ROOT / "docs/method.md").read_bytes() == (ROOT / "paper/method.md").read_bytes()
+        assert "Prediction error is zero" in page.locator(".chart-assumption").inner_text()
+        error_cases = results["diagnostics"]["counterfactual_error"]
+        budget_readout = CAP_TEXT.search(page.locator("#budget-summary").inner_text())
+        assert budget_readout and float(budget_readout.group(1)) >= error_cases["zero_spillover_budget"]
+        page.locator(".budget-detail summary").click()
+        budget_rows = page.locator("#budget-rows tr").all()
+        assert len(budget_rows) == 3
+        for element, case in zip(budget_rows, error_cases["rows"][:3], strict=True):
+            shown_budget, shown_radius = map(numeric_display, element.locator("td").all_text_contents())
+            assert abs(shown_budget - case["budget"]) <= 0.000501
+            assert abs(shown_radius - case["radius"]) <= 0.000501
+        page.locator(".budget-detail summary").click()
         if args.screenshots:
             page.screenshot(path=args.screenshots / "demo.png")
         # A positive threshold near the exact crossing must retain its magnitude and sign.
@@ -145,8 +168,9 @@ def main() -> None:
         page.locator("#slack").fill("49")
         assert near_crossing["radius"] > 0
         near_crossing_readout = page.locator("#readout").inner_text()
-        expected_shift = f"−{near_crossing['radius']:.2g} log points"
-        assert expected_shift in near_crossing_readout, near_crossing_readout
+        displayed_cap = CAP_TEXT.search(near_crossing_readout)
+        assert displayed_cap and "decline" in near_crossing_readout, near_crossing_readout
+        assert 0 <= float(displayed_cap.group(1)) - near_crossing["radius"] < 0.00001
         page.locator("#slack").press("Home")
         assert page.locator("#slack-value").inner_text() == "+0.00"
         page.locator("#slack").press("End")
@@ -159,6 +183,17 @@ def main() -> None:
         )
         page.locator("#scenario").select_option("base_2013")
         assert float(page.locator("#chart").get_attribute("data-y-max")) == y_max
+        alternative = results["scenarios"]["base_2013"]["frontier"]
+        default_index = next(i for i, row in enumerate(alternative) if row["slack"] == results["meta"]["default_slack"])
+        page.locator("#slack").fill(str(default_index))
+        readout = page.locator("#readout").inner_text()
+        displayed = CAP_TEXT.search(readout)
+        assert displayed is not None, readout
+        displayed_cap = float(displayed.group(1))
+        point = alternative[default_index]
+        rounded_gap = point["gap"] - displayed_cap * point["weights"]["Victoria"]
+        assert displayed_cap >= point["radius"], (readout, point["radius"], rounded_gap)
+        assert rounded_gap <= 1e-10, rounded_gap
         if common := results["comparisons"].get("common_fit_cap"):
             assert "changes the index anchor" in page.locator("#common-fit").inner_text()
             page.locator("#scenario").select_option("victoria_excluded")
@@ -173,7 +208,8 @@ def main() -> None:
         count = check_grid(page, results)
         assert not errors, errors
         print(f"Chrome article: {count} selections match Python results, including every displayed witness.")
-        print("Chrome article: small positive threshold and shared chart scale checked.")
+        print("Chrome article: verified sufficient rounded caps, the near-crossing and 2013 cases, and the shared chart scale.")
+        print("Chrome article: prediction-error cases and downloadable derivation checked.")
         print(f"Chrome article: {links} local assets/links resolve. No script errors. Keyboard, standalone file, and desktop width checked.")
 
         page.set_viewport_size({"width": 390, "height": 1250})

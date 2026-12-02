@@ -43,6 +43,19 @@
     return `${value < 0 ? "−" : "+"}${number}`;
   }
 
+  function sufficientCap(radius) {
+    if (radius === 0) return "0";
+    const decimals = Math.min(12, Math.max(3, 2 - Math.floor(Math.log10(radius))));
+    const factor = 10 ** decimals;
+    const steps = Math.ceil(radius * factor);
+    const cap = (steps / factor).toFixed(decimals);
+    return Number(cap) >= radius ? cap : ((steps + 1) / factor).toFixed(decimals);
+  }
+
+  function approximate(value, display) {
+    return value === 0 ? "0" : `≈${display}`;
+  }
+
   function element(name, attributes, label) {
     const node = document.createElementNS(svgNamespace, name);
     for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
@@ -115,7 +128,7 @@
       element("line", { x1: markerX, x2: markerX, y1: bottom, y2: bottom - 29, stroke: "#9b9b9b" });
       element("circle", { cx: markerX, cy: bottom, r: 3, fill: "#5a5a5a" });
       element("text", { x: labelX, y: bottom - 48, "text-anchor": anchor }, "Zero with no spillover");
-      element("text", { x: labelX, y: bottom - 32, "text-anchor": anchor }, `+${zero.toFixed(3)} extra fit error`);
+      element("text", { x: labelX, y: bottom - 32, "text-anchor": anchor }, `≈${zero.toFixed(3)} extra fit error`);
     }
     if (selected.radius !== null) {
       const X = x(selected.slack);
@@ -126,7 +139,7 @@
       if (selected.radius > 0 && !nearZeroAnnotation) {
         const closeToRight = X > right - 25;
         const labelY = Y > bottom - 43 ? Y - 28 : Y - 8;
-        element("text", { x: X + (closeToRight ? -8 : 8), y: labelY, "text-anchor": closeToRight ? "end" : "start", "font-weight": 600 }, magnitude(selected.radius, 2, true));
+        element("text", { x: X + (closeToRight ? -8 : 8), y: labelY, "text-anchor": closeToRight ? "end" : "start", "font-weight": 600 }, approximate(selected.radius, magnitude(selected.radius, 2, true)));
       }
     }
   }
@@ -141,7 +154,7 @@
     if (!comparison) return;
     const row = comparison.rows.find(candidate => candidate.scenario === scenarioId);
     const cap = comparison.cap.toFixed(3);
-    const atCap = `At the common pre-tax fit cap of ${cap} log points,`;
+    const atCap = `At the common pre-tax fit cap (about ${cap} log points),`;
     let message;
     if (row.status === "different_anchor") {
       message = `The common ${cap}-log-point fit cap applies to January 2012 anchor scenarios. This scenario changes the index anchor.`;
@@ -151,7 +164,7 @@
       const gap = `the no-spillover gap is [${signed(row.lower)}, ${signed(row.upper)}]`;
       const threshold = row.radius === null
         ? "no finite cap makes it zero."
-        : `a spillover cap of ${magnitude(row.radius, 3, true)} log points makes zero possible.`;
+        : `a cap of ${sufficientCap(row.radius)} log points is sufficient for zero.`;
       message = `${atCap} ${gap} and ${threshold}`;
     }
     set("common-fit", message);
@@ -188,29 +201,34 @@
 
     const shift = point.spillover.Victoria ?? 0;
     const individual = ["victoria_down", "victoria_up", "victoria_both", "base_2007", "base_2013"].includes(select.value);
+    const cap = sufficientCap(point.radius);
     const statement = point.radius === 0
       ? `At ${allowance}, a zero gap is attainable with zero spillover.`
       : individual
-        ? `At ${allowance}, a shift of ${signed(shift, 2, true)} log points in Victoria can erase the gap.`
-        : `At ${allowance}, a cap of ${magnitude(point.radius, 2, true)} log points per exposed donor can erase the gap.`;
+        ? `At ${allowance}, allowing Victoria to ${shift < 0 ? "decline" : "rise"} by up to ${cap} log points admits zero.`
+        : `At ${allowance}, allowing up to ${cap} log points of spillover per exposed donor admits zero.`;
     set("readout", statement);
     set("chart-description", statement);
-    set("equation", `${signed(point.gap)} observed gap ${point.correction < -1e-9 ? "−" : "+"} ${Math.abs(point.correction).toFixed(3)} spillover correction = ${point.adjusted_gap.toFixed(3).replace("-0.000", "0.000")} log points.`);
-    set("witness-fit", `Weights that reach zero. Maximum pre-tax error ${point.pre_error.toFixed(3)} log points.`);
+    set("equation", `${signed(point.gap, 3, true)} observed gap ${point.correction < 0 ? "−" : "+"} ${magnitude(point.correction, 3, true)} spillover correction ≈ 0 log points.`);
+    set("witness-fit", `One zero-gap solution. Maximum pre-tax error ≈${point.pre_error.toFixed(3)} log points.`);
     const weights = get("weights");
     weights.replaceChildren();
     for (const [donor, weight] of Object.entries(point.weights).sort((a, b) => b[1] - a[1])) {
       if (weight <= 1e-10) continue;
-      tableRow(weights, [donor, `${magnitude(weight * 100, 2, true)}%`, signed(point.spillover[donor] ?? 0, 3, true)]);
+      const change = point.spillover[donor] ?? 0;
+      tableRow(weights, [donor, `${approximate(weight, magnitude(weight * 100, 2, true))}%`, approximate(change, signed(change, 6, true))]);
     }
   }
 
   function renderStudySummary() {
-    const drop = Math.abs(initial.spillover.Victoria).toFixed(2);
-    const p = get("study-finding");
-    const result = document.createElement("strong");
-    result.textContent = `A ${drop}-log-point decline in Victoria can erase the gap`;
-    p.replaceChildren(result, ` with ${initial.slack.toFixed(2)} extra log points of pre-tax fit error.`);
+    const drop = magnitude(initial.radius, 3, true);
+    const errors = diagnostics.counterfactual_error;
+    const threshold = sufficientCap(errors.zero_spillover_budget);
+    set("budget-summary", `In the default scenario at +${initial.slack.toFixed(2)} fit error, allowing up to ${threshold} log points of prediction error admits zero with no donor spillover.`);
+    set("budget-caption", `Default scenario at +${initial.slack.toFixed(2)} extra fit error, in log points.`);
+    for (const row of errors.rows.slice(0, 3)) {
+      tableRow(get("budget-rows"), [approximate(row.budget, magnitude(row.budget, 3, true)), approximate(row.radius, magnitude(row.radius, 3, true))]);
+    }
 
     const placebos = diagnostics.placebos;
     const volatility = diagnostics.victoria_volatility;
@@ -219,7 +237,8 @@
       ["Last pre-tax year, held-out maximum error", `${diagnostics.holdout.holdout_max_error.toFixed(2)} log points`],
       ["Placebo best-fit gaps as large as the actual gap", `${placebos.fit_gaps_at_least_actual} of ${placebos.count}`],
       ["Placebo zeros with no spillover at the default fit allowance", `${placebos.zero_no_spillover_at_default} of ${placebos.count}`],
-      ["Victoria threshold using published 2007-base indexes", `${base.radius === null ? "No finite threshold" : `${base.radius.toFixed(2)} log points`}`],
+      ["Victoria threshold using published 2007-base indexes", base.radius === null ? "No finite threshold" : `${approximate(base.radius, magnitude(base.radius, 3, true))} log points`],
+      ["Finite downward placebo thresholds as large as the actual threshold", `${placebos.finite_downward_above_actual} of ${placebos.finite_downward}`],
     ];
     const holdout = diagnostics.holdout.two_month;
     if (holdout) {
@@ -227,9 +246,15 @@
         "Held-out two-month gaps as large as the actual gap",
         `${holdout.at_least_actual_gap} of ${holdout.count}. Observed range [${signed(holdout.min)}, ${signed(holdout.max)}] log points.`,
       ]);
-      const errors = diagnostics.counterfactual_error;
-      set("extrapolation", `A residual counterfactual error allowance of ${errors.zero_spillover_budget.toFixed(3)} log points would already admit zero at the default fit allowance. The rolling pre-tax two-month forecasts had a median absolute gap of ${placebos.fit_gap_abs_median.toFixed(3)} log points. These gaps give a descriptive scale for possible extrapolation error.`);
+      set("extrapolation", `The rolling pre-tax two-month forecasts had a median absolute gap of ${placebos.fit_gap_abs_median.toFixed(3)} log points. The gaps give a descriptive scale for extrapolation error.`);
       get("extrapolation").hidden = false;
+    }
+    const block = diagnostics.blocked_calibration;
+    if (block) {
+      rows.push([
+        "Later equal-length forecasts inside the frozen pre-tax prediction allowance",
+        `${block.backtest_covered} of ${block.backtest_count}, with a ${block.error_budget.toFixed(3)}-log-point allowance.`,
+      ]);
     }
     if (data.stress_simulation) {
       const stress = data.stress_simulation.rows.find(row => row.scenario === "combined_negative" && row.method === "joint");
@@ -237,6 +262,13 @@
         "Joint wrong-sign rate for a small negative effect under combined stress",
         `${(100 * stress.incorrect_sign).toFixed(1)}% across ${data.stress_simulation.repetitions_per_scenario} runs`,
       ]);
+      const stable = data.stress_simulation.rows.find(row => row.scenario === "stable_positive" && row.method === "joint");
+      if (stable.abstain_count !== undefined) {
+        rows.push([
+          "Joint range abstentions for a small positive effect under stable conditions",
+          `${stable.abstain_count} of ${data.stress_simulation.repetitions_per_scenario}`,
+        ]);
+      }
     }
     for (const row of rows) tableRow(get("validation-rows"), row);
     const comparison = data.comparisons;

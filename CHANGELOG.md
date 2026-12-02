@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Solve small ill-scaled panels with rational vertices and larger thresholds with certified linear programs in the original weights.
+- Show sufficient rounded caps beside the counterfactual error assumption and its sensitivity.
+- Backtest a fixed-length calibration and report decision, error, and abstention tradeoffs across the semi-synthetic grid.
 - Preserve small positive exposures and certify fit caps and zero-gap witnesses in original outcome units.
 - Compare scenarios on common plot axes and report exact common fit caps for the fixed normalization.
 - Report two-month prediction errors, sensitivity to a separate post-period error budget, and semi-synthetic stress tests with violated assumptions.

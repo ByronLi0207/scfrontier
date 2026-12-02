@@ -61,7 +61,17 @@ $$
 
 The minimum is attained even though $\{w:s(w)>0\}$ can be relatively open. Compactness gives $m=\min_{\mathcal W_d}h(w)>0$. Pick any $w_0$ with $s(w_0)>0$ and set $R=h(w_0)/s(w_0)$. Every candidate with ratio at most $R$ satisfies $s(w)\ge m/R>0$. This nonempty sublevel set is compact, and the ratio is continuous there.
 
-To compute the minimum, set $E=e_*+d$, $v=w/s(w)$ and $t=1/s(w)$. The Charnes–Cooper transformation yields the linear program
+An original-weight computation starts with any feasible $w$ with $s(w)>0$ and its ratio $r=h(w)/s(w)$. Solve
+
+$$
+q(r)=\min_{u\in\mathcal W_d}\{h(u)-rs(u)\}.
+$$
+
+A negative optimum supplies a weight $u$ with positive exposure and a strictly smaller ratio $h(u)/s(u)$. A certified nonnegative lower bound for $q(r)$ shows that every feasible ratio is at least $r$. Together with the ratio witness this establishes optimality. The general solver uses this original-weight computation and compares the witness with a linear-program dual bound. [Dinkelbach, fractional programming](https://pubsonline.informs.org/doi/10.1287/mnsc.13.7.492)
+
+For exact enumeration on small polytopes, the ratio can be minimized over vertices with positive exposure. For any convex mixture of vertices, a lower bound $h(v)\ge r\,s(v)$ at the exposed vertices extends to unexposed vertices because $h(v)>0$ there. Linearity extends the bound to the mixture. An exposed vertex with ratio $r$ then attains it.
+
+An equivalent lifted computation sets $E=e_*+d$, $v=w/s(w)$ and $t=1/s(w)$. The Charnes–Cooper transformation yields the linear program
 
 $$
 \begin{aligned}
@@ -93,10 +103,16 @@ Let $e=y^0-(z-b)^\top w$ be the difference between the treated unit's untreated 
 
 For erasure, replace the test at radius zero by $L_d(0)\le q$ and $U_d(0)\ge -q$. If $L_d(0)>q$, the downward ratio is $[G(w)-q]/[(a^-)^\top w]$. If $U_d(0)<-q$, the upward ratio is $[-G(w)-q]/[(a^+)^\top w]$. The same transformation applies using a shifted treated outcome. Optimizing in this way keeps the in-sample allowance $d$ and the post-period prediction allowance $q$ distinct. Rolling pre-policy prediction errors supply descriptive values for $q$. The assumption that any chosen $q$ bounds the unobserved post-policy error is an additional modeling decision. [Application calibration](../validation/README.md).
 
+### Simultaneous validity at a fixed common spillover
+
+Fix one spillover vector $b$ for all weights and let $L_b$ and $U_b$ be the minimum and maximum of $\Delta(w,b)$ over $\mathcal W_d$. A common candidate effect $\tau$ determines the same treated no-policy outcome $y^0=y-\tau$ for each comparison. For any particular $w$ the prediction-error restriction is $|\Delta(w,b)-\tau|\le q$. The set of effects satisfying that restriction for some admissible weight is the union $[L_b-q,U_b+q]$, using the connected range of $\Delta(w,b)$. Requiring it for every admissible weight gives the intersection $[U_b-q,L_b+q]$. When $U_b-q>L_b+q$ the simultaneous set is empty. This is infeasibility of the maintained restriction.
+
+The reported comparison fixes the Vancouver panel, its near-optimal weight set and a common spillover vector at each of two values. The constant error budget isolates the effect of changing the quantifier over weights. Wei’s Assumption 3.1 imposes simultaneous validity over the full donor simplex and scales each weight’s allowance by its own pre-treatment fit. His framework projects the joint treatment and spillover compatibility set and also develops inference. The fixed-shift calculation here illustrates the quantifier difference in a simpler model. [Numerical comparison](../validation/weight_quantifiers.csv) · [Wei, §§3.1 and 4](https://arxiv.org/html/2608.13466v1#S3.SS1)
+
 ## Interpretation and prior work
 
 The bound is sharp for the specified observed panel and feasible set. A causal interpretation additionally requires some admissible weights to reconstruct the treated unit's no-policy post-window mean from the no-policy donor means, stable policy-free pre-window outcomes for fitting, and a spillover vector compatible with the box. Changes in the normalization or fit window change which weights qualify. Out-of-window errors and placebo windows diagnose extrapolation, while historical donor movements give a descriptive scale for possible magnitudes. None of these quantities identifies the spillover signs or provides a calibrated probability for the frontier. In the housing application, the outcome describes indexed new-home prices including land over the selected short window. The result is conditional on that outcome and design. [Statistics Canada historical table](https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810005201)
 
 SynthBounds computes the range across near-optimal weights under a relative squared-loss allowance. Koo and Guo develop inference for a weight-uncertainty estimand based on the point of the interval closest to zero. O’Riordan and Gilligan-Lee study donor screening and bound spillover bias when screening fails. Wei develops a broader partial-identification framework using fit-scaled validity bounds and restrictions on interference. This project uses additive minimax-fit slack and a specified directional spillover box to report a minimum erasure magnitude and an attaining pair at each fit allowance. [SynthBounds](https://github.com/apwheele/SynthBounds/blob/main/report.md) · [Weight uncertainty](https://arxiv.org/abs/2511.02632v3) · [Donor selection and spillover sensitivity](https://arxiv.org/html/2406.11399v1#S3.SS4.SSS3) · [Treatment effects under unknown interference](https://arxiv.org/abs/2608.13466)
 
-Ferguson and Ross's constrained error-space analysis finds the best pre-treatment fit subject to an exact post-treatment outcome match. That is the optimization underlying the zero-spillover fit frontier, with this project's choice of maximum absolute loss and additive slack. They calibrate misspecification by applying the procedure to other units. Our application reports both rolling time placebos for fit slack and a separate post-period error budget, with donor spillovers allowed by a directional box. [Ferguson and Ross, §4.1 and Appendix C.1](https://arxiv.org/html/2012.15367v3#S4.SS1).
+Ferguson and Ross's constrained error-space analysis minimizes pre-treatment prediction error subject to exactly matching a post-treatment control outcome. Their metric reports the extra Euclidean pre-fit error as a ratio to the best pre-fit error. The zero-spillover crossing here uses the same constrained-fit idea with maximum absolute error and additive slack. Their placebos calibrate misspecification across control units. The Vancouver application reports descriptive rolling time placebos, a separate post-period error budget, and explicit directional spillover constraints. [Ferguson and Ross, §4.1 and Appendix C.1](https://arxiv.org/html/2012.15367v3#S4.SS1).

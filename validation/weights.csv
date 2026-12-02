@@ -1,1434 +1,1434 @@
 scenario,slack,donor,weight,spillover
-victoria_down,0.0,Charlottetown,0.27815472267508073,0
-victoria_down,0.0,Toronto and Oshawa,0.17199193097696788,0
-victoria_down,0.0,Victoria,0.5498533463479515,-3.212361370920479
-victoria_down,0.01,Charlottetown,0.24638729501706372,0
-victoria_down,0.01,Toronto and Oshawa,0.17879314328667306,0
-victoria_down,0.01,Victoria,0.5748195616962631,-2.8721499216096937
-victoria_down,0.02,Charlottetown,0.21461986735904484,0
-victoria_down,0.02,Toronto and Oshawa,0.18559435559637863,0
-victoria_down,0.02,Victoria,0.5997857770445765,-2.56026122563028
-victoria_down,0.03,Charlottetown,0.1828524397010296,0
-victoria_down,0.03,Toronto and Oshawa,0.19239556790608348,0
-victoria_down,0.03,Victoria,0.6247519923928869,-2.2732997982097465
-victoria_down,0.04,Charlottetown,0.15108501204301214,0
-victoria_down,0.04,Toronto and Oshawa,0.19919678021578874,0
-victoria_down,0.04,Victoria,0.6497182077411991,-2.008392057166701
-victoria_down,0.05,Charlottetown,0.11931758438499394,0
-victoria_down,0.05,Toronto and Oshawa,0.20599799252549417,0
-victoria_down,0.05,Victoria,0.674684423089512,-1.7630897597472939
-victoria_down,0.06,Charlottetown,0.08755015672697833,0
-victoria_down,0.06,Toronto and Oshawa,0.2127992048351991,0
-victoria_down,0.06,Victoria,0.6996506384378228,-1.535294113923285
-victoria_down,0.07,Charlottetown,0.05578272906895952,0
-victoria_down,0.07,Toronto and Oshawa,0.2196004171449046,0
-victoria_down,0.07,Victoria,0.7246168537861359,-1.3231955778734323
-victoria_down,0.08,Charlottetown,0.02401530141094269,0
-victoria_down,0.08,Toronto and Oshawa,0.22640162945460976,0
-victoria_down,0.08,Victoria,0.7495830691344475,-1.125225689985821
-victoria_down,0.09,Toronto and Oshawa,0.23178787806218698,0
-victoria_down,0.09,Victoria,0.768212121937813,-0.9784728159642323
-victoria_down,0.1,Toronto and Oshawa,0.23279071253161474,0
-victoria_down,0.1,Victoria,0.7672092874683853,-0.955359684788419
-victoria_down,0.11,Toronto and Oshawa,0.23379354700104243,0
-victoria_down,0.11,Victoria,0.7662064529989577,-0.9321860512648414
-victoria_down,0.12,Toronto and Oshawa,0.2347963814704701,0
-victoria_down,0.12,Victoria,0.7652036185295298,-0.9089516775201852
-victoria_down,0.13,Toronto and Oshawa,0.23579921593989783,0
-victoria_down,0.13,Victoria,0.7642007840601022,-0.885656324432528
-victoria_down,0.14,Toronto and Oshawa,0.2368020504093256,0
-victoria_down,0.14,Victoria,0.7631979495906746,-0.8622997516231293
-victoria_down,0.15,Toronto and Oshawa,0.23780488487875326,0
-victoria_down,0.15,Victoria,0.7621951151212468,-0.8388817174481669
-victoria_down,0.16,Toronto and Oshawa,0.238807719348181,0
-victoria_down,0.16,Victoria,0.761192280651819,-0.8154019789903979
+victoria_down,0.0,Charlottetown,0.27815472267507974,0
+victoria_down,0.0,Toronto and Oshawa,0.17199193097696805,0
+victoria_down,0.0,Victoria,0.5498533463479521,-3.2123613709204673
+victoria_down,0.01,Charlottetown,0.246387295017062,0
+victoria_down,0.01,Toronto and Oshawa,0.17879314328667342,0
+victoria_down,0.01,Victoria,0.5748195616962647,-2.872149921609677
+victoria_down,0.02,Charlottetown,0.21461986735904268,0
+victoria_down,0.02,Toronto and Oshawa,0.18559435559637888,0
+victoria_down,0.02,Victoria,0.599785777044578,-2.5602612256302644
+victoria_down,0.03,Charlottetown,0.1828524397010338,0
+victoria_down,0.03,Toronto and Oshawa,0.19239556790608228,0
+victoria_down,0.03,Victoria,0.6247519923928836,-2.273299798209789
+victoria_down,0.04,Charlottetown,0.15108501204301,0
+victoria_down,0.04,Toronto and Oshawa,0.1991967802157892,0
+victoria_down,0.04,Victoria,0.6497182077412009,-2.008392057166685
+victoria_down,0.05,Charlottetown,0.11931758438499418,0
+victoria_down,0.05,Toronto and Oshawa,0.20599799252549375,0
+victoria_down,0.05,Victoria,0.6746844230895122,-1.7630897597473043
+victoria_down,0.06,Charlottetown,0.08755015672697668,0
+victoria_down,0.06,Toronto and Oshawa,0.2127992048351994,0
+victoria_down,0.06,Victoria,0.699650638437824,-1.5352941139232736
+victoria_down,0.07,Charlottetown,0.05578272906895818,0
+victoria_down,0.07,Toronto and Oshawa,0.2196004171449049,0
+victoria_down,0.07,Victoria,0.724616853786137,-1.3231955778734235
+victoria_down,0.08,Charlottetown,0.02401530141094678,0
+victoria_down,0.08,Toronto and Oshawa,0.22640162945460887,0
+victoria_down,0.08,Victoria,0.7495830691344442,-1.1252256899858453
+victoria_down,0.09,Toronto and Oshawa,0.231787878062187,0
+victoria_down,0.09,Victoria,0.7682121219378132,-0.9784728159642332
+victoria_down,0.1,Toronto and Oshawa,0.23279071253161465,0
+victoria_down,0.1,Victoria,0.7672092874683852,-0.9553596847884197
+victoria_down,0.11,Toronto and Oshawa,0.23379354700104227,0
+victoria_down,0.11,Victoria,0.7662064529989575,-0.9321860512648434
+victoria_down,0.12,Toronto and Oshawa,0.23479638147047013,0
+victoria_down,0.12,Victoria,0.7652036185295299,-0.9089516775201857
+victoria_down,0.13,Toronto and Oshawa,0.23579921593989775,0
+victoria_down,0.13,Victoria,0.7642007840601021,-0.8856563244325293
+victoria_down,0.14,Toronto and Oshawa,0.23680205040932556,0
+victoria_down,0.14,Victoria,0.7631979495906746,-0.8622997516231299
+victoria_down,0.15,Toronto and Oshawa,0.23780488487875312,0
+victoria_down,0.15,Victoria,0.7621951151212465,-0.8388817174481672
+victoria_down,0.16,Toronto and Oshawa,0.23880771934818096,0
+victoria_down,0.16,Victoria,0.761192280651819,-0.815401978990399
 victoria_down,0.17,Toronto and Oshawa,0.23981055381760868,0
 victoria_down,0.17,Victoria,0.7601894461823914,-0.7918602920507714
-victoria_down,0.18,Toronto and Oshawa,0.2408133882870364,0
-victoria_down,0.18,Victoria,0.7591866117129636,-0.7682564111399448
-victoria_down,0.19,Toronto and Oshawa,0.2418162227564641,0
-victoria_down,0.19,Victoria,0.758183777243536,-0.7445900894697676
-victoria_down,0.2,Toronto and Oshawa,0.2428190572258918,0
-victoria_down,0.2,Victoria,0.757180942774108,-0.7208610789446663
-victoria_down,0.21,Toronto and Oshawa,0.24382189169531956,0
-victoria_down,0.21,Victoria,0.7561781083046807,-0.6970691301529918
-victoria_down,0.22,Toronto and Oshawa,0.2448247261647473,0
-victoria_down,0.22,Victoria,0.7551752738352527,-0.6732139923582582
-victoria_down,0.23,Toronto and Oshawa,0.24582756063417494,0
-victoria_down,0.23,Victoria,0.7541724393658248,-0.6492954134903579
-victoria_down,0.24,Toronto and Oshawa,0.24683039510360266,0
-victoria_down,0.24,Victoria,0.7531696048963973,-0.6253131401366684
-victoria_down,0.25,Toronto and Oshawa,0.24783322957303042,0
-victoria_down,0.25,Victoria,0.7521667704269696,-0.6012669175331032
-victoria_down,0.26,Toronto and Oshawa,0.24883606404245812,0
-victoria_down,0.26,Victoria,0.7511639359575418,-0.5771564895551002
+victoria_down,0.18,Toronto and Oshawa,0.24081338828703636,0
+victoria_down,0.18,Victoria,0.7591866117129635,-0.7682564111399455
+victoria_down,0.19,Toronto and Oshawa,0.24181622275646408,0
+victoria_down,0.19,Victoria,0.7581837772435359,-0.7445900894697677
+victoria_down,0.2,Toronto and Oshawa,0.24281905722589187,0
+victoria_down,0.2,Victoria,0.7571809427741083,-0.7208610789446672
+victoria_down,0.21,Toronto and Oshawa,0.24382189169531954,0
+victoria_down,0.21,Victoria,0.7561781083046804,-0.6970691301529909
+victoria_down,0.22,Toronto and Oshawa,0.24482472616474704,0
+victoria_down,0.22,Victoria,0.7551752738352526,-0.6732139923582618
+victoria_down,0.23,Toronto and Oshawa,0.24582756063417502,0
+victoria_down,0.23,Victoria,0.7541724393658251,-0.6492954134903581
+victoria_down,0.24,Toronto and Oshawa,0.2468303951036026,0
+victoria_down,0.24,Victoria,0.7531696048963973,-0.6253131401366696
+victoria_down,0.25,Toronto and Oshawa,0.24783322957303033,0
+victoria_down,0.25,Victoria,0.7521667704269696,-0.601266917533105
+victoria_down,0.26,Toronto and Oshawa,0.24883606404245825,0
+victoria_down,0.26,Victoria,0.7511639359575419,-0.5771564895550989
 victoria_down,0.27,Toronto and Oshawa,0.24983889851188584,0
-victoria_down,0.27,Victoria,0.7501611014881141,-0.5529815987085186
-victoria_down,0.28,Toronto and Oshawa,0.2508417329813135,0
-victoria_down,0.28,Victoria,0.7491582670186866,-0.5287419861204791
-victoria_down,0.29,Toronto and Oshawa,0.25184456745074124,0
-victoria_down,0.29,Victoria,0.7481554325492588,-0.5044373915301101
+victoria_down,0.27,Victoria,0.7501611014881143,-0.5529815987085203
+victoria_down,0.28,Toronto and Oshawa,0.25084173298131346,0
+victoria_down,0.28,Victoria,0.7491582670186864,-0.5287419861204786
+victoria_down,0.29,Toronto and Oshawa,0.25184456745074135,0
+victoria_down,0.29,Victoria,0.7481554325492589,-0.5044373915301095
 victoria_down,0.3,Toronto and Oshawa,0.2528474019201689,0
 victoria_down,0.3,Victoria,0.7471525980798311,-0.48006755327925715
-victoria_down,0.31,Toronto and Oshawa,0.2538502363895967,0
-victoria_down,0.31,Victoria,0.7461497636104033,-0.45563220830306383
+victoria_down,0.31,Toronto and Oshawa,0.2538502363895966,0
+victoria_down,0.31,Victoria,0.7461497636104031,-0.45563220830306456
 victoria_down,0.32,Toronto and Oshawa,0.25485307085902437,0
-victoria_down,0.32,Victoria,0.7451469291409757,-0.4311310921205361
-victoria_down,0.33,Toronto and Oshawa,0.2558559053284521,0
-victoria_down,0.33,Victoria,0.7441440946715479,-0.4065639388249693
-victoria_down,0.34,Toronto and Oshawa,0.2568587397978798,0
-victoria_down,0.34,Victoria,0.7431412602021202,-0.3819304810743567
+victoria_down,0.32,Victoria,0.7451469291409755,-0.4311310921205344
+victoria_down,0.33,Toronto and Oshawa,0.255855905328452,0
+victoria_down,0.33,Victoria,0.7441440946715477,-0.40656393882497055
+victoria_down,0.34,Toronto and Oshawa,0.2568587397978797,0
+victoria_down,0.34,Victoria,0.7431412602021201,-0.38193048107435795
 victoria_down,0.35,Toronto and Oshawa,0.25786157426730755,0
-victoria_down,0.35,Victoria,0.7421384257326925,-0.3572304500816718
-victoria_down,0.36,Toronto and Oshawa,0.2588644087367352,0
-victoria_down,0.36,Victoria,0.7411355912632648,-0.33246357560510376
+victoria_down,0.35,Victoria,0.7421384257326926,-0.357230450081673
+victoria_down,0.36,Toronto and Oshawa,0.25886440873673516,0
+victoria_down,0.36,Victoria,0.7411355912632647,-0.3324635756051038
 victoria_down,0.37,Toronto and Oshawa,0.25986724320616295,0
 victoria_down,0.37,Victoria,0.7401327567938369,-0.3076295859381924
 victoria_down,0.38,Toronto and Oshawa,0.2608700776755906,0
 victoria_down,0.38,Victoria,0.7391299223244093,-0.2827282078999046
 victoria_down,0.39,Toronto and Oshawa,0.26187291214501834,0
-victoria_down,0.39,Victoria,0.7381270878549817,-0.2577591668246022
-victoria_down,0.4,Toronto and Oshawa,0.26287574661444607,0
-victoria_down,0.4,Victoria,0.7371242533855538,-0.23272218655195426
-victoria_down,0.41,Toronto and Oshawa,0.26387858108387385,0
-victoria_down,0.41,Victoria,0.7361214189161264,-0.2076169894167562
-victoria_down,0.42,Toronto and Oshawa,0.26488141555330147,0
-victoria_down,0.42,Victoria,0.7351185844466985,-0.18244329623865801
-victoria_down,0.43,Toronto and Oshawa,0.26588425002272925,0
-victoria_down,0.43,Victoria,0.7341157499772707,-0.1572008263118144
-victoria_down,0.44,Toronto and Oshawa,0.26688708449215687,0
-victoria_down,0.44,Victoria,0.733112915507843,-0.1318892973944685
-victoria_down,0.45,Toronto and Oshawa,0.26788991896158465,0
-victoria_down,0.45,Victoria,0.7321100810384154,-0.10650842569840453
-victoria_down,0.46,Toronto and Oshawa,0.2688927534310124,0
-victoria_down,0.46,Victoria,0.7311072465689876,-0.08105792587836853
-victoria_down,0.47,Toronto and Oshawa,0.26989558790044005,0
-victoria_down,0.47,Victoria,0.7301044120995598,-0.055537511021357136
-victoria_down,0.48,Toronto and Oshawa,0.2708984223698677,0
-victoria_down,0.48,Victoria,0.7291015776301322,-0.02994689263584638
-victoria_down,0.49,Toronto and Oshawa,0.2719012568392955,0
-victoria_down,0.49,Victoria,0.7280987431607046,-0.004285780640910558
-victoria_down,0.5,Charlottetown,0.003969415897772652,0
-victoria_down,0.5,London,0.00022074006991371894,0
-victoria_down,0.5,St. Catharines-Niagara,0.00042523534936443234,0
-victoria_down,0.5,Toronto and Oshawa,0.27156026892453494,0
-victoria_down,0.5,Victoria,0.723824339758413,0
-victoria_down,0.51,Charlottetown,0.008633232242914436,0
-victoria_down,0.51,London,0.0005156373810730269,0
-victoria_down,0.51,St. Catharines-Niagara,0.0009617153481344694,0
-victoria_down,0.51,Toronto and Oshawa,0.2709177313754526,0
-victoria_down,0.51,Victoria,0.7189716836524243,0
-victoria_down,0.52,Charlottetown,0.013191803249990364,0
-victoria_down,0.52,London,0.0008421103362233262,0
-victoria_down,0.52,St. Catharines-Niagara,0.0015257321985058428,0
-victoria_down,0.52,Toronto and Oshawa,0.27024083100652285,0
-victoria_down,0.52,Victoria,0.7141995232087567,0
-victoria_down,0.53,Charlottetown,0.017648354351586376,0
-victoria_down,0.53,Edmonton,2.3973840267690547e-06,0
-victoria_down,0.53,London,0.0011967844787722152,0
-victoria_down,0.53,St. Catharines-Niagara,0.0021162298763660278,0
-victoria_down,0.53,Toronto and Oshawa,0.269531691891901,0
-victoria_down,0.53,Victoria,0.7095045420173466,0
-victoria_down,0.54,Charlottetown,0.0219084419068858,0
-victoria_down,0.54,Edmonton,0.00040164641928565104,0
-victoria_down,0.54,London,0.0012119970941848698,0
-victoria_down,0.54,St. Catharines-Niagara,0.002723019813644218,0
-victoria_down,0.54,Toronto and Oshawa,0.26893568931812406,0
-victoria_down,0.54,Victoria,0.7048192054478745,0
-victoria_down,0.55,Charlottetown,0.02603586827748328,0
-victoria_down,0.55,Edmonton,0.0009546545006242602,0
-victoria_down,0.55,London,0.0011126499839508295,0
-victoria_down,0.55,St. Catharines-Niagara,0.0033509160219544754,0
-victoria_down,0.55,Toronto and Oshawa,0.26836506011566613,0
-victoria_down,0.55,Victoria,0.7001808511003202,0
-victoria_down,0.56,Charlottetown,0.030035209215794167,0
-victoria_down,0.56,Edmonton,0.0016561181677422177,0
-victoria_down,0.56,London,0.0009026945445731118,0
-victoria_down,0.56,St. Catharines-Niagara,0.0039991905033457354,0
-victoria_down,0.56,Toronto and Oshawa,0.2678189291056619,0
-victoria_down,0.56,Victoria,0.6955878584628823,0
-victoria_down,0.57,Charlottetown,0.03391083243025263,0
-victoria_down,0.57,Edmonton,0.0025009750907357287,0
-victoria_down,0.57,London,0.0005859025159245712,0
-victoria_down,0.57,St. Catharines-Niagara,0.0046671483594707165,0
-victoria_down,0.57,Toronto and Oshawa,0.26729646090066805,0
-victoria_down,0.57,Victoria,0.6910386807029476,0
-victoria_down,0.58,Charlottetown,0.03766690927624549,0
-victoria_down,0.58,Edmonton,0.003484390519888316,0
-victoria_down,0.58,London,0.00016587607696781355,0
-victoria_down,0.58,St. Catharines-Niagara,0.005354125931569201,0
-victoria_down,0.58,Toronto and Oshawa,0.266796857668603,0
-victoria_down,0.58,Victoria,0.6865318405267257,0
-victoria_down,0.59,Charlottetown,0.04133923784767701,0
-victoria_down,0.59,Edmonton,0.004092620896832636,0
-victoria_down,0.59,St. Catharines-Niagara,0.005811626386603109,0
-victoria_down,0.59,St. John's,0.00030630040929731925,0
-victoria_down,0.59,Toronto and Oshawa,0.2663166232997051,0
-victoria_down,0.59,Victoria,0.6821335911598844,0
-victoria_down,0.6,Charlottetown,0.04492312881732248,0
-victoria_down,0.6,Edmonton,0.00445293549452959,0
-victoria_down,0.6,St. Catharines-Niagara,0.006103034995186843,0
-victoria_down,0.6,St. John's,0.0008398802076548027,0
+victoria_down,0.39,Victoria,0.7381270878549816,-0.25775916682460165
+victoria_down,0.4,Toronto and Oshawa,0.262875746614446,0
+victoria_down,0.4,Victoria,0.737124253385554,-0.2327221865519566
+victoria_down,0.41,Toronto and Oshawa,0.2638785810838737,0
+victoria_down,0.41,Victoria,0.7361214189161259,-0.2076169894167569
+victoria_down,0.42,Toronto and Oshawa,0.2648814155533016,0
+victoria_down,0.42,Victoria,0.7351185844466988,-0.18244329623865796
+victoria_down,0.43,Toronto and Oshawa,0.2658842500227292,0
+victoria_down,0.43,Victoria,0.7341157499772709,-0.15720082631181678
+victoria_down,0.44,Toronto and Oshawa,0.2668870844921571,0
+victoria_down,0.44,Victoria,0.7331129155078433,-0.13188929739446661
+victoria_down,0.45,Toronto and Oshawa,0.2678899189615847,0
+victoria_down,0.45,Victoria,0.7321100810384155,-0.10650842569840452
+victoria_down,0.46,Toronto and Oshawa,0.26889275343101227,0
+victoria_down,0.46,Victoria,0.7311072465689875,-0.08105792587836975
+victoria_down,0.47,Toronto and Oshawa,0.26989558790044016,0
+victoria_down,0.47,Victoria,0.73010441209956,-0.05553751102135651
+victoria_down,0.48,Toronto and Oshawa,0.2708984223698678,0
+victoria_down,0.48,Victoria,0.7291015776301323,-0.029946892635846375
+victoria_down,0.49,Toronto and Oshawa,0.27190125683929545,0
+victoria_down,0.49,Victoria,0.7280987431607046,-0.004285780640911168
+victoria_down,0.5,Charlottetown,0.003969415897770851,0
+victoria_down,0.5,London,0.00022074006991361743,0
+victoria_down,0.5,St. Catharines-Niagara,0.00042523534936423946,0
+victoria_down,0.5,Toronto and Oshawa,0.2715602689245354,0
+victoria_down,0.5,Victoria,0.7238243397584155,0
+victoria_down,0.51,Charlottetown,0.008633232242912778,0
+victoria_down,0.51,London,0.0005156373810729292,0
+victoria_down,0.51,St. Catharines-Niagara,0.0009617153481342817,0
+victoria_down,0.51,Toronto and Oshawa,0.27091773137545316,0
+victoria_down,0.51,Victoria,0.7189716836524268,0
+victoria_down,0.52,Charlottetown,0.013191803249989066,0
+victoria_down,0.52,London,0.000842110336223236,0
+victoria_down,0.52,St. Catharines-Niagara,0.0015257321985056931,0
+victoria_down,0.52,Toronto and Oshawa,0.27024083100652335,0
+victoria_down,0.52,Victoria,0.7141995232087588,0
+victoria_down,0.53,Charlottetown,0.017648354351585214,0
+victoria_down,0.53,Edmonton,2.3973840267480415e-06,0
+victoria_down,0.53,London,0.0011967844787721383,0
+victoria_down,0.53,St. Catharines-Niagara,0.00211622987636589,0
+victoria_down,0.53,Toronto and Oshawa,0.2695316918919015,0
+victoria_down,0.53,Victoria,0.7095045420173487,0
+victoria_down,0.54,Charlottetown,0.021908441906884676,0
+victoria_down,0.54,Edmonton,0.00040164641928562816,0
+victoria_down,0.54,London,0.0012119970941847585,0
+victoria_down,0.54,St. Catharines-Niagara,0.0027230198136441027,0
+victoria_down,0.54,Toronto and Oshawa,0.2689356893181245,0
+victoria_down,0.54,Victoria,0.7048192054478764,0
+victoria_down,0.55,Charlottetown,0.026035868277482565,0
+victoria_down,0.55,Edmonton,0.0009546545006242386,0
+victoria_down,0.55,London,0.0011126499839507595,0
+victoria_down,0.55,St. Catharines-Niagara,0.0033509160219544107,0
+victoria_down,0.55,Toronto and Oshawa,0.26836506011566647,0
+victoria_down,0.55,Victoria,0.7001808511003216,0
+victoria_down,0.56,Charlottetown,0.030035209215793324,0
+victoria_down,0.56,Edmonton,0.0016561181677422416,0
+victoria_down,0.56,London,0.0009026945445729869,0
+victoria_down,0.56,St. Catharines-Niagara,0.003999190503345682,0
+victoria_down,0.56,Toronto and Oshawa,0.26781892910566213,0
+victoria_down,0.56,Victoria,0.6955878584628834,0
+victoria_down,0.57,Charlottetown,0.03391083243025199,0
+victoria_down,0.57,Edmonton,0.0025009750907356606,0
+victoria_down,0.57,London,0.0005859025159244644,0
+victoria_down,0.57,St. Catharines-Niagara,0.004667148359470695,0
+victoria_down,0.57,Toronto and Oshawa,0.26729646090066833,0
+victoria_down,0.57,Victoria,0.691038680702949,0
+victoria_down,0.58,Charlottetown,0.037666909276244276,0
+victoria_down,0.58,Edmonton,0.003484390519888161,0
+victoria_down,0.58,London,0.00016587607696793753,0
+victoria_down,0.58,St. Catharines-Niagara,0.00535412593156897,0
+victoria_down,0.58,Toronto and Oshawa,0.2667968576686033,0
+victoria_down,0.58,Victoria,0.6865318405267273,0
+victoria_down,0.59,Charlottetown,0.04133923784767654,0
+victoria_down,0.59,Edmonton,0.0040926208968325795,0
+victoria_down,0.59,St. Catharines-Niagara,0.0058116263866030545,0
+victoria_down,0.59,St. John's,0.00030630040929733573,0
+victoria_down,0.59,Toronto and Oshawa,0.2663166232997052,0
+victoria_down,0.59,Victoria,0.682133591159885,0
+victoria_down,0.6,Charlottetown,0.04492312881732239,0
+victoria_down,0.6,Edmonton,0.004452935494529575,0
+victoria_down,0.6,St. Catharines-Niagara,0.006103034995186833,0
+victoria_down,0.6,St. John's,0.0008398802076548067,0
 victoria_down,0.6,Toronto and Oshawa,0.26585579023995043,0
-victoria_down,0.6,Victoria,0.6778252302453558,0
-victoria_up,0.5,Charlottetown,0.003969415897772652,0
-victoria_up,0.5,London,0.00022074006991371894,0
-victoria_up,0.5,St. Catharines-Niagara,0.00042523534936443234,0
-victoria_up,0.5,Toronto and Oshawa,0.27156026892453494,0
-victoria_up,0.5,Victoria,0.723824339758413,0
-victoria_up,0.51,Charlottetown,0.008633232242914436,0
-victoria_up,0.51,London,0.0005156373810730269,0
-victoria_up,0.51,St. Catharines-Niagara,0.0009617153481344694,0
-victoria_up,0.51,Toronto and Oshawa,0.2709177313754526,0
-victoria_up,0.51,Victoria,0.7189716836524243,0
-victoria_up,0.52,Charlottetown,0.013191803249990364,0
-victoria_up,0.52,London,0.0008421103362233262,0
-victoria_up,0.52,St. Catharines-Niagara,0.0015257321985058428,0
-victoria_up,0.52,Toronto and Oshawa,0.27024083100652285,0
-victoria_up,0.52,Victoria,0.7141995232087567,0
-victoria_up,0.53,Charlottetown,0.017648354351586376,0
-victoria_up,0.53,Edmonton,2.3973840267690547e-06,0
-victoria_up,0.53,London,0.0011967844787722152,0
-victoria_up,0.53,St. Catharines-Niagara,0.0021162298763660278,0
-victoria_up,0.53,Toronto and Oshawa,0.269531691891901,0
-victoria_up,0.53,Victoria,0.7095045420173466,0
-victoria_up,0.54,Charlottetown,0.0219084419068858,0
-victoria_up,0.54,Edmonton,0.00040164641928565104,0
-victoria_up,0.54,London,0.0012119970941848698,0
-victoria_up,0.54,St. Catharines-Niagara,0.002723019813644218,0
-victoria_up,0.54,Toronto and Oshawa,0.26893568931812406,0
-victoria_up,0.54,Victoria,0.7048192054478745,0
-victoria_up,0.55,Charlottetown,0.02603586827748328,0
-victoria_up,0.55,Edmonton,0.0009546545006242602,0
-victoria_up,0.55,London,0.0011126499839508295,0
-victoria_up,0.55,St. Catharines-Niagara,0.0033509160219544754,0
-victoria_up,0.55,Toronto and Oshawa,0.26836506011566613,0
-victoria_up,0.55,Victoria,0.7001808511003202,0
-victoria_up,0.56,Charlottetown,0.030035209215794167,0
-victoria_up,0.56,Edmonton,0.0016561181677422177,0
-victoria_up,0.56,London,0.0009026945445731118,0
-victoria_up,0.56,St. Catharines-Niagara,0.0039991905033457354,0
-victoria_up,0.56,Toronto and Oshawa,0.2678189291056619,0
-victoria_up,0.56,Victoria,0.6955878584628823,0
-victoria_up,0.57,Charlottetown,0.03391083243025263,0
-victoria_up,0.57,Edmonton,0.0025009750907357287,0
-victoria_up,0.57,London,0.0005859025159245712,0
-victoria_up,0.57,St. Catharines-Niagara,0.0046671483594707165,0
-victoria_up,0.57,Toronto and Oshawa,0.26729646090066805,0
-victoria_up,0.57,Victoria,0.6910386807029476,0
-victoria_up,0.58,Charlottetown,0.03766690927624549,0
-victoria_up,0.58,Edmonton,0.003484390519888316,0
-victoria_up,0.58,London,0.00016587607696781355,0
-victoria_up,0.58,St. Catharines-Niagara,0.005354125931569201,0
-victoria_up,0.58,Toronto and Oshawa,0.266796857668603,0
-victoria_up,0.58,Victoria,0.6865318405267257,0
-victoria_up,0.59,Charlottetown,0.04133923784767701,0
-victoria_up,0.59,Edmonton,0.004092620896832636,0
-victoria_up,0.59,St. Catharines-Niagara,0.005811626386603109,0
-victoria_up,0.59,St. John's,0.00030630040929731925,0
-victoria_up,0.59,Toronto and Oshawa,0.2663166232997051,0
-victoria_up,0.59,Victoria,0.6821335911598844,0
-victoria_up,0.6,Charlottetown,0.04492312881732248,0
-victoria_up,0.6,Edmonton,0.00445293549452959,0
-victoria_up,0.6,St. Catharines-Niagara,0.006103034995186843,0
-victoria_up,0.6,St. John's,0.0008398802076548027,0
+victoria_down,0.6,Victoria,0.6778252302453559,0
+victoria_up,0.5,Charlottetown,0.003969415897770851,0
+victoria_up,0.5,London,0.00022074006991361743,0
+victoria_up,0.5,St. Catharines-Niagara,0.00042523534936423946,0
+victoria_up,0.5,Toronto and Oshawa,0.2715602689245354,0
+victoria_up,0.5,Victoria,0.7238243397584155,0
+victoria_up,0.51,Charlottetown,0.008633232242912778,0
+victoria_up,0.51,London,0.0005156373810729292,0
+victoria_up,0.51,St. Catharines-Niagara,0.0009617153481342817,0
+victoria_up,0.51,Toronto and Oshawa,0.27091773137545316,0
+victoria_up,0.51,Victoria,0.7189716836524268,0
+victoria_up,0.52,Charlottetown,0.013191803249989066,0
+victoria_up,0.52,London,0.000842110336223236,0
+victoria_up,0.52,St. Catharines-Niagara,0.0015257321985056931,0
+victoria_up,0.52,Toronto and Oshawa,0.27024083100652335,0
+victoria_up,0.52,Victoria,0.7141995232087588,0
+victoria_up,0.53,Charlottetown,0.017648354351585214,0
+victoria_up,0.53,Edmonton,2.3973840267480415e-06,0
+victoria_up,0.53,London,0.0011967844787721383,0
+victoria_up,0.53,St. Catharines-Niagara,0.00211622987636589,0
+victoria_up,0.53,Toronto and Oshawa,0.2695316918919015,0
+victoria_up,0.53,Victoria,0.7095045420173487,0
+victoria_up,0.54,Charlottetown,0.021908441906884676,0
+victoria_up,0.54,Edmonton,0.00040164641928562816,0
+victoria_up,0.54,London,0.0012119970941847585,0
+victoria_up,0.54,St. Catharines-Niagara,0.0027230198136441027,0
+victoria_up,0.54,Toronto and Oshawa,0.2689356893181245,0
+victoria_up,0.54,Victoria,0.7048192054478764,0
+victoria_up,0.55,Charlottetown,0.026035868277482565,0
+victoria_up,0.55,Edmonton,0.0009546545006242386,0
+victoria_up,0.55,London,0.0011126499839507595,0
+victoria_up,0.55,St. Catharines-Niagara,0.0033509160219544107,0
+victoria_up,0.55,Toronto and Oshawa,0.26836506011566647,0
+victoria_up,0.55,Victoria,0.7001808511003216,0
+victoria_up,0.56,Charlottetown,0.030035209215793324,0
+victoria_up,0.56,Edmonton,0.0016561181677422416,0
+victoria_up,0.56,London,0.0009026945445729869,0
+victoria_up,0.56,St. Catharines-Niagara,0.003999190503345682,0
+victoria_up,0.56,Toronto and Oshawa,0.26781892910566213,0
+victoria_up,0.56,Victoria,0.6955878584628834,0
+victoria_up,0.57,Charlottetown,0.03391083243025199,0
+victoria_up,0.57,Edmonton,0.0025009750907356606,0
+victoria_up,0.57,London,0.0005859025159244644,0
+victoria_up,0.57,St. Catharines-Niagara,0.004667148359470695,0
+victoria_up,0.57,Toronto and Oshawa,0.26729646090066833,0
+victoria_up,0.57,Victoria,0.691038680702949,0
+victoria_up,0.58,Charlottetown,0.037666909276244276,0
+victoria_up,0.58,Edmonton,0.003484390519888161,0
+victoria_up,0.58,London,0.00016587607696793753,0
+victoria_up,0.58,St. Catharines-Niagara,0.00535412593156897,0
+victoria_up,0.58,Toronto and Oshawa,0.2667968576686033,0
+victoria_up,0.58,Victoria,0.6865318405267273,0
+victoria_up,0.59,Charlottetown,0.04133923784767654,0
+victoria_up,0.59,Edmonton,0.0040926208968325795,0
+victoria_up,0.59,St. Catharines-Niagara,0.0058116263866030545,0
+victoria_up,0.59,St. John's,0.00030630040929733573,0
+victoria_up,0.59,Toronto and Oshawa,0.2663166232997052,0
+victoria_up,0.59,Victoria,0.682133591159885,0
+victoria_up,0.6,Charlottetown,0.04492312881732239,0
+victoria_up,0.6,Edmonton,0.004452935494529575,0
+victoria_up,0.6,St. Catharines-Niagara,0.006103034995186833,0
+victoria_up,0.6,St. John's,0.0008398802076548067,0
 victoria_up,0.6,Toronto and Oshawa,0.26585579023995043,0
-victoria_up,0.6,Victoria,0.6778252302453558,0
-victoria_both,0.0,Charlottetown,0.27815472267508073,0
-victoria_both,0.0,Toronto and Oshawa,0.17199193097696788,0
-victoria_both,0.0,Victoria,0.5498533463479515,-3.212361370920479
-victoria_both,0.01,Charlottetown,0.24638729501706372,0
-victoria_both,0.01,Toronto and Oshawa,0.17879314328667306,0
-victoria_both,0.01,Victoria,0.5748195616962631,-2.8721499216096937
-victoria_both,0.02,Charlottetown,0.21461986735904484,0
-victoria_both,0.02,Toronto and Oshawa,0.18559435559637863,0
-victoria_both,0.02,Victoria,0.5997857770445765,-2.56026122563028
-victoria_both,0.03,Charlottetown,0.1828524397010296,0
-victoria_both,0.03,Toronto and Oshawa,0.19239556790608348,0
-victoria_both,0.03,Victoria,0.6247519923928869,-2.2732997982097465
-victoria_both,0.04,Charlottetown,0.15108501204301214,0
-victoria_both,0.04,Toronto and Oshawa,0.19919678021578874,0
-victoria_both,0.04,Victoria,0.6497182077411991,-2.008392057166701
-victoria_both,0.05,Charlottetown,0.11931758438499394,0
-victoria_both,0.05,Toronto and Oshawa,0.20599799252549417,0
-victoria_both,0.05,Victoria,0.674684423089512,-1.7630897597472939
-victoria_both,0.06,Charlottetown,0.08755015672697833,0
-victoria_both,0.06,Toronto and Oshawa,0.2127992048351991,0
-victoria_both,0.06,Victoria,0.6996506384378228,-1.535294113923285
-victoria_both,0.07,Charlottetown,0.05578272906895952,0
-victoria_both,0.07,Toronto and Oshawa,0.2196004171449046,0
-victoria_both,0.07,Victoria,0.7246168537861359,-1.3231955778734323
-victoria_both,0.08,Charlottetown,0.02401530141094269,0
-victoria_both,0.08,Toronto and Oshawa,0.22640162945460976,0
-victoria_both,0.08,Victoria,0.7495830691344475,-1.125225689985821
-victoria_both,0.09,Toronto and Oshawa,0.23178787806218698,0
-victoria_both,0.09,Victoria,0.768212121937813,-0.9784728159642323
-victoria_both,0.1,Toronto and Oshawa,0.23279071253161474,0
-victoria_both,0.1,Victoria,0.7672092874683853,-0.955359684788419
-victoria_both,0.11,Toronto and Oshawa,0.23379354700104243,0
-victoria_both,0.11,Victoria,0.7662064529989577,-0.9321860512648414
-victoria_both,0.12,Toronto and Oshawa,0.2347963814704701,0
-victoria_both,0.12,Victoria,0.7652036185295298,-0.9089516775201852
-victoria_both,0.13,Toronto and Oshawa,0.23579921593989783,0
-victoria_both,0.13,Victoria,0.7642007840601022,-0.885656324432528
-victoria_both,0.14,Toronto and Oshawa,0.2368020504093256,0
-victoria_both,0.14,Victoria,0.7631979495906746,-0.8622997516231293
-victoria_both,0.15,Toronto and Oshawa,0.23780488487875326,0
-victoria_both,0.15,Victoria,0.7621951151212468,-0.8388817174481669
-victoria_both,0.16,Toronto and Oshawa,0.238807719348181,0
-victoria_both,0.16,Victoria,0.761192280651819,-0.8154019789903979
+victoria_up,0.6,Victoria,0.6778252302453559,0
+victoria_both,0.0,Charlottetown,0.27815472267507974,0
+victoria_both,0.0,Toronto and Oshawa,0.17199193097696805,0
+victoria_both,0.0,Victoria,0.5498533463479521,-3.2123613709204673
+victoria_both,0.01,Charlottetown,0.246387295017062,0
+victoria_both,0.01,Toronto and Oshawa,0.17879314328667342,0
+victoria_both,0.01,Victoria,0.5748195616962647,-2.872149921609677
+victoria_both,0.02,Charlottetown,0.21461986735904268,0
+victoria_both,0.02,Toronto and Oshawa,0.18559435559637888,0
+victoria_both,0.02,Victoria,0.599785777044578,-2.5602612256302644
+victoria_both,0.03,Charlottetown,0.1828524397010338,0
+victoria_both,0.03,Toronto and Oshawa,0.19239556790608228,0
+victoria_both,0.03,Victoria,0.6247519923928836,-2.273299798209789
+victoria_both,0.04,Charlottetown,0.15108501204301,0
+victoria_both,0.04,Toronto and Oshawa,0.1991967802157892,0
+victoria_both,0.04,Victoria,0.6497182077412009,-2.008392057166685
+victoria_both,0.05,Charlottetown,0.11931758438499418,0
+victoria_both,0.05,Toronto and Oshawa,0.20599799252549375,0
+victoria_both,0.05,Victoria,0.6746844230895122,-1.7630897597473043
+victoria_both,0.06,Charlottetown,0.08755015672697668,0
+victoria_both,0.06,Toronto and Oshawa,0.2127992048351994,0
+victoria_both,0.06,Victoria,0.699650638437824,-1.5352941139232736
+victoria_both,0.07,Charlottetown,0.05578272906895818,0
+victoria_both,0.07,Toronto and Oshawa,0.2196004171449049,0
+victoria_both,0.07,Victoria,0.724616853786137,-1.3231955778734235
+victoria_both,0.08,Charlottetown,0.02401530141094678,0
+victoria_both,0.08,Toronto and Oshawa,0.22640162945460887,0
+victoria_both,0.08,Victoria,0.7495830691344442,-1.1252256899858453
+victoria_both,0.09,Toronto and Oshawa,0.231787878062187,0
+victoria_both,0.09,Victoria,0.7682121219378132,-0.9784728159642332
+victoria_both,0.1,Toronto and Oshawa,0.23279071253161465,0
+victoria_both,0.1,Victoria,0.7672092874683852,-0.9553596847884197
+victoria_both,0.11,Toronto and Oshawa,0.23379354700104227,0
+victoria_both,0.11,Victoria,0.7662064529989575,-0.9321860512648434
+victoria_both,0.12,Toronto and Oshawa,0.23479638147047013,0
+victoria_both,0.12,Victoria,0.7652036185295299,-0.9089516775201857
+victoria_both,0.13,Toronto and Oshawa,0.23579921593989775,0
+victoria_both,0.13,Victoria,0.7642007840601021,-0.8856563244325293
+victoria_both,0.14,Toronto and Oshawa,0.23680205040932556,0
+victoria_both,0.14,Victoria,0.7631979495906746,-0.8622997516231299
+victoria_both,0.15,Toronto and Oshawa,0.23780488487875312,0
+victoria_both,0.15,Victoria,0.7621951151212465,-0.8388817174481672
+victoria_both,0.16,Toronto and Oshawa,0.23880771934818096,0
+victoria_both,0.16,Victoria,0.761192280651819,-0.815401978990399
 victoria_both,0.17,Toronto and Oshawa,0.23981055381760868,0
 victoria_both,0.17,Victoria,0.7601894461823914,-0.7918602920507714
-victoria_both,0.18,Toronto and Oshawa,0.2408133882870364,0
-victoria_both,0.18,Victoria,0.7591866117129636,-0.7682564111399448
-victoria_both,0.19,Toronto and Oshawa,0.2418162227564641,0
-victoria_both,0.19,Victoria,0.758183777243536,-0.7445900894697676
-victoria_both,0.2,Toronto and Oshawa,0.2428190572258918,0
-victoria_both,0.2,Victoria,0.757180942774108,-0.7208610789446663
-victoria_both,0.21,Toronto and Oshawa,0.24382189169531956,0
-victoria_both,0.21,Victoria,0.7561781083046807,-0.6970691301529918
-victoria_both,0.22,Toronto and Oshawa,0.2448247261647473,0
-victoria_both,0.22,Victoria,0.7551752738352527,-0.6732139923582582
-victoria_both,0.23,Toronto and Oshawa,0.24582756063417494,0
-victoria_both,0.23,Victoria,0.7541724393658248,-0.6492954134903579
-victoria_both,0.24,Toronto and Oshawa,0.24683039510360266,0
-victoria_both,0.24,Victoria,0.7531696048963973,-0.6253131401366684
-victoria_both,0.25,Toronto and Oshawa,0.24783322957303042,0
-victoria_both,0.25,Victoria,0.7521667704269696,-0.6012669175331032
-victoria_both,0.26,Toronto and Oshawa,0.24883606404245812,0
-victoria_both,0.26,Victoria,0.7511639359575418,-0.5771564895551002
+victoria_both,0.18,Toronto and Oshawa,0.24081338828703636,0
+victoria_both,0.18,Victoria,0.7591866117129635,-0.7682564111399455
+victoria_both,0.19,Toronto and Oshawa,0.24181622275646408,0
+victoria_both,0.19,Victoria,0.7581837772435359,-0.7445900894697677
+victoria_both,0.2,Toronto and Oshawa,0.24281905722589187,0
+victoria_both,0.2,Victoria,0.7571809427741083,-0.7208610789446672
+victoria_both,0.21,Toronto and Oshawa,0.24382189169531954,0
+victoria_both,0.21,Victoria,0.7561781083046804,-0.6970691301529909
+victoria_both,0.22,Toronto and Oshawa,0.24482472616474704,0
+victoria_both,0.22,Victoria,0.7551752738352526,-0.6732139923582618
+victoria_both,0.23,Toronto and Oshawa,0.24582756063417502,0
+victoria_both,0.23,Victoria,0.7541724393658251,-0.6492954134903581
+victoria_both,0.24,Toronto and Oshawa,0.2468303951036026,0
+victoria_both,0.24,Victoria,0.7531696048963973,-0.6253131401366696
+victoria_both,0.25,Toronto and Oshawa,0.24783322957303033,0
+victoria_both,0.25,Victoria,0.7521667704269696,-0.601266917533105
+victoria_both,0.26,Toronto and Oshawa,0.24883606404245825,0
+victoria_both,0.26,Victoria,0.7511639359575419,-0.5771564895550989
 victoria_both,0.27,Toronto and Oshawa,0.24983889851188584,0
-victoria_both,0.27,Victoria,0.7501611014881141,-0.5529815987085186
-victoria_both,0.28,Toronto and Oshawa,0.2508417329813135,0
-victoria_both,0.28,Victoria,0.7491582670186866,-0.5287419861204791
-victoria_both,0.29,Toronto and Oshawa,0.25184456745074124,0
-victoria_both,0.29,Victoria,0.7481554325492588,-0.5044373915301101
+victoria_both,0.27,Victoria,0.7501611014881143,-0.5529815987085203
+victoria_both,0.28,Toronto and Oshawa,0.25084173298131346,0
+victoria_both,0.28,Victoria,0.7491582670186864,-0.5287419861204786
+victoria_both,0.29,Toronto and Oshawa,0.25184456745074135,0
+victoria_both,0.29,Victoria,0.7481554325492589,-0.5044373915301095
 victoria_both,0.3,Toronto and Oshawa,0.2528474019201689,0
 victoria_both,0.3,Victoria,0.7471525980798311,-0.48006755327925715
-victoria_both,0.31,Toronto and Oshawa,0.2538502363895967,0
-victoria_both,0.31,Victoria,0.7461497636104033,-0.45563220830306383
+victoria_both,0.31,Toronto and Oshawa,0.2538502363895966,0
+victoria_both,0.31,Victoria,0.7461497636104031,-0.45563220830306456
 victoria_both,0.32,Toronto and Oshawa,0.25485307085902437,0
-victoria_both,0.32,Victoria,0.7451469291409757,-0.4311310921205361
-victoria_both,0.33,Toronto and Oshawa,0.2558559053284521,0
-victoria_both,0.33,Victoria,0.7441440946715479,-0.4065639388249693
-victoria_both,0.34,Toronto and Oshawa,0.2568587397978798,0
-victoria_both,0.34,Victoria,0.7431412602021202,-0.3819304810743567
+victoria_both,0.32,Victoria,0.7451469291409755,-0.4311310921205344
+victoria_both,0.33,Toronto and Oshawa,0.255855905328452,0
+victoria_both,0.33,Victoria,0.7441440946715477,-0.40656393882497055
+victoria_both,0.34,Toronto and Oshawa,0.2568587397978797,0
+victoria_both,0.34,Victoria,0.7431412602021201,-0.38193048107435795
 victoria_both,0.35,Toronto and Oshawa,0.25786157426730755,0
-victoria_both,0.35,Victoria,0.7421384257326925,-0.3572304500816718
-victoria_both,0.36,Toronto and Oshawa,0.2588644087367352,0
-victoria_both,0.36,Victoria,0.7411355912632648,-0.33246357560510376
+victoria_both,0.35,Victoria,0.7421384257326926,-0.357230450081673
+victoria_both,0.36,Toronto and Oshawa,0.25886440873673516,0
+victoria_both,0.36,Victoria,0.7411355912632647,-0.3324635756051038
 victoria_both,0.37,Toronto and Oshawa,0.25986724320616295,0
 victoria_both,0.37,Victoria,0.7401327567938369,-0.3076295859381924
 victoria_both,0.38,Toronto and Oshawa,0.2608700776755906,0
 victoria_both,0.38,Victoria,0.7391299223244093,-0.2827282078999046
 victoria_both,0.39,Toronto and Oshawa,0.26187291214501834,0
-victoria_both,0.39,Victoria,0.7381270878549817,-0.2577591668246022
-victoria_both,0.4,Toronto and Oshawa,0.26287574661444607,0
-victoria_both,0.4,Victoria,0.7371242533855538,-0.23272218655195426
-victoria_both,0.41,Toronto and Oshawa,0.26387858108387385,0
-victoria_both,0.41,Victoria,0.7361214189161264,-0.2076169894167562
-victoria_both,0.42,Toronto and Oshawa,0.26488141555330147,0
-victoria_both,0.42,Victoria,0.7351185844466985,-0.18244329623865801
-victoria_both,0.43,Toronto and Oshawa,0.26588425002272925,0
-victoria_both,0.43,Victoria,0.7341157499772707,-0.1572008263118144
-victoria_both,0.44,Toronto and Oshawa,0.26688708449215687,0
-victoria_both,0.44,Victoria,0.733112915507843,-0.1318892973944685
-victoria_both,0.45,Toronto and Oshawa,0.26788991896158465,0
-victoria_both,0.45,Victoria,0.7321100810384154,-0.10650842569840453
-victoria_both,0.46,Toronto and Oshawa,0.2688927534310124,0
-victoria_both,0.46,Victoria,0.7311072465689876,-0.08105792587836853
-victoria_both,0.47,Toronto and Oshawa,0.26989558790044005,0
-victoria_both,0.47,Victoria,0.7301044120995598,-0.055537511021357136
-victoria_both,0.48,Toronto and Oshawa,0.2708984223698677,0
-victoria_both,0.48,Victoria,0.7291015776301322,-0.02994689263584638
-victoria_both,0.49,Toronto and Oshawa,0.2719012568392955,0
-victoria_both,0.49,Victoria,0.7280987431607046,-0.004285780640910558
-victoria_both,0.5,Charlottetown,0.003969415897772652,0
-victoria_both,0.5,London,0.00022074006991371894,0
-victoria_both,0.5,St. Catharines-Niagara,0.00042523534936443234,0
-victoria_both,0.5,Toronto and Oshawa,0.27156026892453494,0
-victoria_both,0.5,Victoria,0.723824339758413,0
-victoria_both,0.51,Charlottetown,0.008633232242914436,0
-victoria_both,0.51,London,0.0005156373810730269,0
-victoria_both,0.51,St. Catharines-Niagara,0.0009617153481344694,0
-victoria_both,0.51,Toronto and Oshawa,0.2709177313754526,0
-victoria_both,0.51,Victoria,0.7189716836524243,0
-victoria_both,0.52,Charlottetown,0.013191803249990364,0
-victoria_both,0.52,London,0.0008421103362233262,0
-victoria_both,0.52,St. Catharines-Niagara,0.0015257321985058428,0
-victoria_both,0.52,Toronto and Oshawa,0.27024083100652285,0
-victoria_both,0.52,Victoria,0.7141995232087567,0
-victoria_both,0.53,Charlottetown,0.017648354351586376,0
-victoria_both,0.53,Edmonton,2.3973840267690547e-06,0
-victoria_both,0.53,London,0.0011967844787722152,0
-victoria_both,0.53,St. Catharines-Niagara,0.0021162298763660278,0
-victoria_both,0.53,Toronto and Oshawa,0.269531691891901,0
-victoria_both,0.53,Victoria,0.7095045420173466,0
-victoria_both,0.54,Charlottetown,0.0219084419068858,0
-victoria_both,0.54,Edmonton,0.00040164641928565104,0
-victoria_both,0.54,London,0.0012119970941848698,0
-victoria_both,0.54,St. Catharines-Niagara,0.002723019813644218,0
-victoria_both,0.54,Toronto and Oshawa,0.26893568931812406,0
-victoria_both,0.54,Victoria,0.7048192054478745,0
-victoria_both,0.55,Charlottetown,0.02603586827748328,0
-victoria_both,0.55,Edmonton,0.0009546545006242602,0
-victoria_both,0.55,London,0.0011126499839508295,0
-victoria_both,0.55,St. Catharines-Niagara,0.0033509160219544754,0
-victoria_both,0.55,Toronto and Oshawa,0.26836506011566613,0
-victoria_both,0.55,Victoria,0.7001808511003202,0
-victoria_both,0.56,Charlottetown,0.030035209215794167,0
-victoria_both,0.56,Edmonton,0.0016561181677422177,0
-victoria_both,0.56,London,0.0009026945445731118,0
-victoria_both,0.56,St. Catharines-Niagara,0.0039991905033457354,0
-victoria_both,0.56,Toronto and Oshawa,0.2678189291056619,0
-victoria_both,0.56,Victoria,0.6955878584628823,0
-victoria_both,0.57,Charlottetown,0.03391083243025263,0
-victoria_both,0.57,Edmonton,0.0025009750907357287,0
-victoria_both,0.57,London,0.0005859025159245712,0
-victoria_both,0.57,St. Catharines-Niagara,0.0046671483594707165,0
-victoria_both,0.57,Toronto and Oshawa,0.26729646090066805,0
-victoria_both,0.57,Victoria,0.6910386807029476,0
-victoria_both,0.58,Charlottetown,0.03766690927624549,0
-victoria_both,0.58,Edmonton,0.003484390519888316,0
-victoria_both,0.58,London,0.00016587607696781355,0
-victoria_both,0.58,St. Catharines-Niagara,0.005354125931569201,0
-victoria_both,0.58,Toronto and Oshawa,0.266796857668603,0
-victoria_both,0.58,Victoria,0.6865318405267257,0
-victoria_both,0.59,Charlottetown,0.04133923784767701,0
-victoria_both,0.59,Edmonton,0.004092620896832636,0
-victoria_both,0.59,St. Catharines-Niagara,0.005811626386603109,0
-victoria_both,0.59,St. John's,0.00030630040929731925,0
-victoria_both,0.59,Toronto and Oshawa,0.2663166232997051,0
-victoria_both,0.59,Victoria,0.6821335911598844,0
-victoria_both,0.6,Charlottetown,0.04492312881732248,0
-victoria_both,0.6,Edmonton,0.00445293549452959,0
-victoria_both,0.6,St. Catharines-Niagara,0.006103034995186843,0
-victoria_both,0.6,St. John's,0.0008398802076548027,0
+victoria_both,0.39,Victoria,0.7381270878549816,-0.25775916682460165
+victoria_both,0.4,Toronto and Oshawa,0.262875746614446,0
+victoria_both,0.4,Victoria,0.737124253385554,-0.2327221865519566
+victoria_both,0.41,Toronto and Oshawa,0.2638785810838737,0
+victoria_both,0.41,Victoria,0.7361214189161259,-0.2076169894167569
+victoria_both,0.42,Toronto and Oshawa,0.2648814155533016,0
+victoria_both,0.42,Victoria,0.7351185844466988,-0.18244329623865796
+victoria_both,0.43,Toronto and Oshawa,0.2658842500227292,0
+victoria_both,0.43,Victoria,0.7341157499772709,-0.15720082631181678
+victoria_both,0.44,Toronto and Oshawa,0.2668870844921571,0
+victoria_both,0.44,Victoria,0.7331129155078433,-0.13188929739446661
+victoria_both,0.45,Toronto and Oshawa,0.2678899189615847,0
+victoria_both,0.45,Victoria,0.7321100810384155,-0.10650842569840452
+victoria_both,0.46,Toronto and Oshawa,0.26889275343101227,0
+victoria_both,0.46,Victoria,0.7311072465689875,-0.08105792587836975
+victoria_both,0.47,Toronto and Oshawa,0.26989558790044016,0
+victoria_both,0.47,Victoria,0.73010441209956,-0.05553751102135651
+victoria_both,0.48,Toronto and Oshawa,0.2708984223698678,0
+victoria_both,0.48,Victoria,0.7291015776301323,-0.029946892635846375
+victoria_both,0.49,Toronto and Oshawa,0.27190125683929545,0
+victoria_both,0.49,Victoria,0.7280987431607046,-0.004285780640911168
+victoria_both,0.5,Charlottetown,0.003969415897770851,0
+victoria_both,0.5,London,0.00022074006991361743,0
+victoria_both,0.5,St. Catharines-Niagara,0.00042523534936423946,0
+victoria_both,0.5,Toronto and Oshawa,0.2715602689245354,0
+victoria_both,0.5,Victoria,0.7238243397584155,0
+victoria_both,0.51,Charlottetown,0.008633232242912778,0
+victoria_both,0.51,London,0.0005156373810729292,0
+victoria_both,0.51,St. Catharines-Niagara,0.0009617153481342817,0
+victoria_both,0.51,Toronto and Oshawa,0.27091773137545316,0
+victoria_both,0.51,Victoria,0.7189716836524268,0
+victoria_both,0.52,Charlottetown,0.013191803249989066,0
+victoria_both,0.52,London,0.000842110336223236,0
+victoria_both,0.52,St. Catharines-Niagara,0.0015257321985056931,0
+victoria_both,0.52,Toronto and Oshawa,0.27024083100652335,0
+victoria_both,0.52,Victoria,0.7141995232087588,0
+victoria_both,0.53,Charlottetown,0.017648354351585214,0
+victoria_both,0.53,Edmonton,2.3973840267480415e-06,0
+victoria_both,0.53,London,0.0011967844787721383,0
+victoria_both,0.53,St. Catharines-Niagara,0.00211622987636589,0
+victoria_both,0.53,Toronto and Oshawa,0.2695316918919015,0
+victoria_both,0.53,Victoria,0.7095045420173487,0
+victoria_both,0.54,Charlottetown,0.021908441906884676,0
+victoria_both,0.54,Edmonton,0.00040164641928562816,0
+victoria_both,0.54,London,0.0012119970941847585,0
+victoria_both,0.54,St. Catharines-Niagara,0.0027230198136441027,0
+victoria_both,0.54,Toronto and Oshawa,0.2689356893181245,0
+victoria_both,0.54,Victoria,0.7048192054478764,0
+victoria_both,0.55,Charlottetown,0.026035868277482565,0
+victoria_both,0.55,Edmonton,0.0009546545006242386,0
+victoria_both,0.55,London,0.0011126499839507595,0
+victoria_both,0.55,St. Catharines-Niagara,0.0033509160219544107,0
+victoria_both,0.55,Toronto and Oshawa,0.26836506011566647,0
+victoria_both,0.55,Victoria,0.7001808511003216,0
+victoria_both,0.56,Charlottetown,0.030035209215793324,0
+victoria_both,0.56,Edmonton,0.0016561181677422416,0
+victoria_both,0.56,London,0.0009026945445729869,0
+victoria_both,0.56,St. Catharines-Niagara,0.003999190503345682,0
+victoria_both,0.56,Toronto and Oshawa,0.26781892910566213,0
+victoria_both,0.56,Victoria,0.6955878584628834,0
+victoria_both,0.57,Charlottetown,0.03391083243025199,0
+victoria_both,0.57,Edmonton,0.0025009750907356606,0
+victoria_both,0.57,London,0.0005859025159244644,0
+victoria_both,0.57,St. Catharines-Niagara,0.004667148359470695,0
+victoria_both,0.57,Toronto and Oshawa,0.26729646090066833,0
+victoria_both,0.57,Victoria,0.691038680702949,0
+victoria_both,0.58,Charlottetown,0.037666909276244276,0
+victoria_both,0.58,Edmonton,0.003484390519888161,0
+victoria_both,0.58,London,0.00016587607696793753,0
+victoria_both,0.58,St. Catharines-Niagara,0.00535412593156897,0
+victoria_both,0.58,Toronto and Oshawa,0.2667968576686033,0
+victoria_both,0.58,Victoria,0.6865318405267273,0
+victoria_both,0.59,Charlottetown,0.04133923784767654,0
+victoria_both,0.59,Edmonton,0.0040926208968325795,0
+victoria_both,0.59,St. Catharines-Niagara,0.0058116263866030545,0
+victoria_both,0.59,St. John's,0.00030630040929733573,0
+victoria_both,0.59,Toronto and Oshawa,0.2663166232997052,0
+victoria_both,0.59,Victoria,0.682133591159885,0
+victoria_both,0.6,Charlottetown,0.04492312881732239,0
+victoria_both,0.6,Edmonton,0.004452935494529575,0
+victoria_both,0.6,St. Catharines-Niagara,0.006103034995186833,0
+victoria_both,0.6,St. John's,0.0008398802076548067,0
 victoria_both,0.6,Toronto and Oshawa,0.26585579023995043,0
-victoria_both,0.6,Victoria,0.6778252302453558,0
-west_down,0.0,Calgary,0,-3.212361370920479
-west_down,0.0,Charlottetown,0.27815472267508073,0
-west_down,0.0,Edmonton,0,-3.212361370920479
-west_down,0.0,Saskatoon,0,-3.212361370920479
-west_down,0.0,Toronto and Oshawa,0.17199193097696788,0
-west_down,0.0,Victoria,0.5498533463479515,-3.212361370920479
-west_down,0.01,Calgary,0,-2.8721499216096937
-west_down,0.01,Charlottetown,0.24638729501706372,0
-west_down,0.01,Edmonton,0,-2.8721499216096937
-west_down,0.01,Saskatoon,0,-2.8721499216096937
-west_down,0.01,Toronto and Oshawa,0.17879314328667306,0
-west_down,0.01,Victoria,0.5748195616962631,-2.8721499216096937
-west_down,0.02,Calgary,0,-2.56026122563028
-west_down,0.02,Charlottetown,0.21461986735904484,0
-west_down,0.02,Edmonton,0,-2.56026122563028
-west_down,0.02,Saskatoon,0,-2.56026122563028
-west_down,0.02,Toronto and Oshawa,0.18559435559637863,0
-west_down,0.02,Victoria,0.5997857770445765,-2.56026122563028
-west_down,0.03,Calgary,0,-2.2732997982097465
-west_down,0.03,Charlottetown,0.1828524397010296,0
-west_down,0.03,Edmonton,0,-2.2732997982097465
-west_down,0.03,Saskatoon,0,-2.2732997982097465
-west_down,0.03,Toronto and Oshawa,0.19239556790608348,0
-west_down,0.03,Victoria,0.6247519923928869,-2.2732997982097465
-west_down,0.04,Calgary,0,-2.008392057166701
-west_down,0.04,Charlottetown,0.15108501204301214,0
-west_down,0.04,Edmonton,0,-2.008392057166701
-west_down,0.04,Saskatoon,0,-2.008392057166701
-west_down,0.04,Toronto and Oshawa,0.19919678021578874,0
-west_down,0.04,Victoria,0.6497182077411991,-2.008392057166701
-west_down,0.05,Calgary,0,-1.7630897597472939
-west_down,0.05,Charlottetown,0.11931758438499394,0
-west_down,0.05,Edmonton,0,-1.7630897597472939
-west_down,0.05,Saskatoon,0,-1.7630897597472939
-west_down,0.05,Toronto and Oshawa,0.20599799252549417,0
-west_down,0.05,Victoria,0.674684423089512,-1.7630897597472939
-west_down,0.06,Calgary,0,-1.535294113923285
-west_down,0.06,Charlottetown,0.08755015672697833,0
-west_down,0.06,Edmonton,0,-1.535294113923285
-west_down,0.06,Saskatoon,0,-1.535294113923285
-west_down,0.06,Toronto and Oshawa,0.2127992048351991,0
-west_down,0.06,Victoria,0.6996506384378228,-1.535294113923285
-west_down,0.07,Calgary,0,-1.3231955778734323
-west_down,0.07,Charlottetown,0.05578272906895952,0
-west_down,0.07,Edmonton,0,-1.3231955778734323
-west_down,0.07,Saskatoon,0,-1.3231955778734323
-west_down,0.07,Toronto and Oshawa,0.2196004171449046,0
-west_down,0.07,Victoria,0.7246168537861359,-1.3231955778734323
-west_down,0.08,Calgary,0,-1.125225689985821
-west_down,0.08,Charlottetown,0.02401530141094269,0
-west_down,0.08,Edmonton,0,-1.125225689985821
-west_down,0.08,Saskatoon,0,-1.125225689985821
-west_down,0.08,Toronto and Oshawa,0.22640162945460976,0
-west_down,0.08,Victoria,0.7495830691344475,-1.125225689985821
-west_down,0.09,Calgary,0,-0.9784728159642323
-west_down,0.09,Edmonton,0,-0.9784728159642323
-west_down,0.09,Saskatoon,0,-0.9784728159642323
-west_down,0.09,Toronto and Oshawa,0.23178787806218698,0
-west_down,0.09,Victoria,0.768212121937813,-0.9784728159642323
-west_down,0.1,Calgary,0,-0.955359684788419
-west_down,0.1,Edmonton,0,-0.955359684788419
-west_down,0.1,Saskatoon,0,-0.955359684788419
-west_down,0.1,Toronto and Oshawa,0.23279071253161474,0
-west_down,0.1,Victoria,0.7672092874683853,-0.955359684788419
-west_down,0.11,Calgary,0,-0.9321860512648414
-west_down,0.11,Edmonton,0,-0.9321860512648414
-west_down,0.11,Saskatoon,0,-0.9321860512648414
-west_down,0.11,Toronto and Oshawa,0.23379354700104243,0
-west_down,0.11,Victoria,0.7662064529989577,-0.9321860512648414
-west_down,0.12,Calgary,0,-0.9089516775201852
-west_down,0.12,Edmonton,0,-0.9089516775201852
-west_down,0.12,Saskatoon,0,-0.9089516775201852
-west_down,0.12,Toronto and Oshawa,0.2347963814704701,0
-west_down,0.12,Victoria,0.7652036185295298,-0.9089516775201852
-west_down,0.13,Calgary,0,-0.885656324432528
-west_down,0.13,Edmonton,0,-0.885656324432528
-west_down,0.13,Saskatoon,0,-0.885656324432528
-west_down,0.13,Toronto and Oshawa,0.23579921593989783,0
-west_down,0.13,Victoria,0.7642007840601022,-0.885656324432528
-west_down,0.14,Calgary,0,-0.8622997516231293
-west_down,0.14,Edmonton,0,-0.8622997516231293
-west_down,0.14,Saskatoon,0,-0.8622997516231293
-west_down,0.14,Toronto and Oshawa,0.2368020504093256,0
-west_down,0.14,Victoria,0.7631979495906746,-0.8622997516231293
-west_down,0.15,Calgary,0,-0.8388817174481669
-west_down,0.15,Edmonton,0,-0.8388817174481669
-west_down,0.15,Saskatoon,0,-0.8388817174481669
-west_down,0.15,Toronto and Oshawa,0.23780488487875326,0
-west_down,0.15,Victoria,0.7621951151212468,-0.8388817174481669
-west_down,0.16,Calgary,0,-0.8154019789903979
-west_down,0.16,Edmonton,0,-0.8154019789903979
-west_down,0.16,Saskatoon,0,-0.8154019789903979
-west_down,0.16,Toronto and Oshawa,0.238807719348181,0
-west_down,0.16,Victoria,0.761192280651819,-0.8154019789903979
+victoria_both,0.6,Victoria,0.6778252302453559,0
+west_down,0.0,Calgary,0,-3.2123613709204673
+west_down,0.0,Charlottetown,0.27815472267507974,0
+west_down,0.0,Edmonton,0,-3.2123613709204673
+west_down,0.0,Saskatoon,0,-3.2123613709204673
+west_down,0.0,Toronto and Oshawa,0.17199193097696805,0
+west_down,0.0,Victoria,0.5498533463479521,-3.2123613709204673
+west_down,0.01,Calgary,0,-2.872149921609677
+west_down,0.01,Charlottetown,0.246387295017062,0
+west_down,0.01,Edmonton,0,-2.872149921609677
+west_down,0.01,Saskatoon,0,-2.872149921609677
+west_down,0.01,Toronto and Oshawa,0.17879314328667342,0
+west_down,0.01,Victoria,0.5748195616962647,-2.872149921609677
+west_down,0.02,Calgary,0,-2.560261225630297
+west_down,0.02,Charlottetown,0.21461986735904623,0
+west_down,0.02,Edmonton,0,-2.560261225630297
+west_down,0.02,Saskatoon,0,-2.560261225630297
+west_down,0.02,Toronto and Oshawa,0.18559435559637838,0
+west_down,0.02,Victoria,0.5997857770445764,-2.560261225630297
+west_down,0.03,Calgary,0,-2.273299798209723
+west_down,0.03,Charlottetown,0.18285243970102788,0
+west_down,0.03,Edmonton,0,-2.273299798209723
+west_down,0.03,Saskatoon,0,-2.273299798209723
+west_down,0.03,Toronto and Oshawa,0.19239556790608453,0
+west_down,0.03,Victoria,0.6247519923928896,-2.273299798209723
+west_down,0.04,Calgary,0,-2.0083920571666987
+west_down,0.04,Charlottetown,0.15108501204301175,0
+west_down,0.04,Edmonton,0,-2.0083920571666987
+west_down,0.04,Saskatoon,0,-2.0083920571666987
+west_down,0.04,Toronto and Oshawa,0.19919678021578877,0
+west_down,0.04,Victoria,0.6497182077411993,-2.0083920571666987
+west_down,0.05,Calgary,0,-1.7630897597472974
+west_down,0.05,Charlottetown,0.119317584384995,0
+west_down,0.05,Edmonton,0,-1.7630897597472974
+west_down,0.05,Saskatoon,0,-1.7630897597472974
+west_down,0.05,Toronto and Oshawa,0.20599799252549408,0
+west_down,0.05,Victoria,0.6746844230895109,-1.7630897597472974
+west_down,0.06,Calgary,0,-1.5352941139233014
+west_down,0.06,Charlottetown,0.08755015672698051,0
+west_down,0.06,Edmonton,0,-1.5352941139233014
+west_down,0.06,Saskatoon,0,-1.5352941139233014
+west_down,0.06,Toronto and Oshawa,0.2127992048351986,0
+west_down,0.06,Victoria,0.6996506384378214,-1.5352941139233014
+west_down,0.07,Calgary,0,-1.323195577873432
+west_down,0.07,Charlottetown,0.055782729068959556,0
+west_down,0.07,Edmonton,0,-1.323195577873432
+west_down,0.07,Saskatoon,0,-1.323195577873432
+west_down,0.07,Toronto and Oshawa,0.21960041714490466,0
+west_down,0.07,Victoria,0.724616853786136,-1.323195577873432
+west_down,0.08,Calgary,0,-1.1252256899858342
+west_down,0.08,Charlottetown,0.0240153014109448,0
+west_down,0.08,Edmonton,0,-1.1252256899858342
+west_down,0.08,Saskatoon,0,-1.1252256899858342
+west_down,0.08,Toronto and Oshawa,0.22640162945460923,0
+west_down,0.08,Victoria,0.7495830691344457,-1.1252256899858342
+west_down,0.09,Calgary,0,-0.9784728159642332
+west_down,0.09,Edmonton,0,-0.9784728159642332
+west_down,0.09,Saskatoon,0,-0.9784728159642332
+west_down,0.09,Toronto and Oshawa,0.231787878062187,0
+west_down,0.09,Victoria,0.7682121219378132,-0.9784728159642332
+west_down,0.1,Calgary,0,-0.9553596847884197
+west_down,0.1,Edmonton,0,-0.9553596847884197
+west_down,0.1,Saskatoon,0,-0.9553596847884197
+west_down,0.1,Toronto and Oshawa,0.23279071253161465,0
+west_down,0.1,Victoria,0.7672092874683852,-0.9553596847884197
+west_down,0.11,Calgary,0,-0.9321860512648434
+west_down,0.11,Edmonton,0,-0.9321860512648434
+west_down,0.11,Saskatoon,0,-0.9321860512648434
+west_down,0.11,Toronto and Oshawa,0.23379354700104227,0
+west_down,0.11,Victoria,0.7662064529989575,-0.9321860512648434
+west_down,0.12,Calgary,0,-0.9089516775201857
+west_down,0.12,Edmonton,0,-0.9089516775201857
+west_down,0.12,Saskatoon,0,-0.9089516775201857
+west_down,0.12,Toronto and Oshawa,0.23479638147047013,0
+west_down,0.12,Victoria,0.7652036185295299,-0.9089516775201857
+west_down,0.13,Calgary,0,-0.8856563244325293
+west_down,0.13,Edmonton,0,-0.8856563244325293
+west_down,0.13,Saskatoon,0,-0.8856563244325293
+west_down,0.13,Toronto and Oshawa,0.23579921593989775,0
+west_down,0.13,Victoria,0.7642007840601021,-0.8856563244325293
+west_down,0.14,Calgary,0,-0.8622997516231299
+west_down,0.14,Edmonton,0,-0.8622997516231299
+west_down,0.14,Saskatoon,0,-0.8622997516231299
+west_down,0.14,Toronto and Oshawa,0.23680205040932556,0
+west_down,0.14,Victoria,0.7631979495906746,-0.8622997516231299
+west_down,0.15,Calgary,0,-0.8388817174481672
+west_down,0.15,Edmonton,0,-0.8388817174481672
+west_down,0.15,Saskatoon,0,-0.8388817174481672
+west_down,0.15,Toronto and Oshawa,0.23780488487875312,0
+west_down,0.15,Victoria,0.7621951151212465,-0.8388817174481672
+west_down,0.16,Calgary,0,-0.815401978990399
+west_down,0.16,Edmonton,0,-0.815401978990399
+west_down,0.16,Saskatoon,0,-0.815401978990399
+west_down,0.16,Toronto and Oshawa,0.23880771934818096,0
+west_down,0.16,Victoria,0.761192280651819,-0.815401978990399
 west_down,0.17,Calgary,0,-0.7918602920507714
 west_down,0.17,Edmonton,0,-0.7918602920507714
 west_down,0.17,Saskatoon,0,-0.7918602920507714
 west_down,0.17,Toronto and Oshawa,0.23981055381760868,0
 west_down,0.17,Victoria,0.7601894461823914,-0.7918602920507714
-west_down,0.18,Calgary,0,-0.7682564111399448
-west_down,0.18,Edmonton,0,-0.7682564111399448
-west_down,0.18,Saskatoon,0,-0.7682564111399448
-west_down,0.18,Toronto and Oshawa,0.2408133882870364,0
-west_down,0.18,Victoria,0.7591866117129636,-0.7682564111399448
-west_down,0.19,Calgary,0,-0.7445900894697676
-west_down,0.19,Edmonton,0,-0.7445900894697676
-west_down,0.19,Saskatoon,0,-0.7445900894697676
-west_down,0.19,Toronto and Oshawa,0.2418162227564641,0
-west_down,0.19,Victoria,0.758183777243536,-0.7445900894697676
-west_down,0.2,Calgary,0,-0.7208610789446663
-west_down,0.2,Edmonton,0,-0.7208610789446663
-west_down,0.2,Saskatoon,0,-0.7208610789446663
-west_down,0.2,Toronto and Oshawa,0.2428190572258918,0
-west_down,0.2,Victoria,0.757180942774108,-0.7208610789446663
-west_down,0.21,Calgary,0,-0.6970691301529918
-west_down,0.21,Edmonton,0,-0.6970691301529918
-west_down,0.21,Saskatoon,0,-0.6970691301529918
-west_down,0.21,Toronto and Oshawa,0.24382189169531956,0
-west_down,0.21,Victoria,0.7561781083046807,-0.6970691301529918
-west_down,0.22,Calgary,0,-0.6732139923582582
-west_down,0.22,Edmonton,0,-0.6732139923582582
-west_down,0.22,Saskatoon,0,-0.6732139923582582
-west_down,0.22,Toronto and Oshawa,0.2448247261647473,0
-west_down,0.22,Victoria,0.7551752738352527,-0.6732139923582582
-west_down,0.23,Calgary,0,-0.6492954134903579
-west_down,0.23,Edmonton,0,-0.6492954134903579
-west_down,0.23,Saskatoon,0,-0.6492954134903579
-west_down,0.23,Toronto and Oshawa,0.24582756063417494,0
-west_down,0.23,Victoria,0.7541724393658248,-0.6492954134903579
-west_down,0.24,Calgary,0,-0.6253131401366684
-west_down,0.24,Edmonton,0,-0.6253131401366684
-west_down,0.24,Saskatoon,0,-0.6253131401366684
-west_down,0.24,Toronto and Oshawa,0.24683039510360266,0
-west_down,0.24,Victoria,0.7531696048963973,-0.6253131401366684
-west_down,0.25,Calgary,0,-0.6012669175331032
-west_down,0.25,Edmonton,0,-0.6012669175331032
-west_down,0.25,Saskatoon,0,-0.6012669175331032
-west_down,0.25,Toronto and Oshawa,0.24783322957303042,0
-west_down,0.25,Victoria,0.7521667704269696,-0.6012669175331032
-west_down,0.26,Calgary,0,-0.5771564895551002
-west_down,0.26,Edmonton,0,-0.5771564895551002
-west_down,0.26,Saskatoon,0,-0.5771564895551002
-west_down,0.26,Toronto and Oshawa,0.24883606404245812,0
-west_down,0.26,Victoria,0.7511639359575418,-0.5771564895551002
-west_down,0.27,Calgary,0,-0.5529815987085186
-west_down,0.27,Edmonton,0,-0.5529815987085186
-west_down,0.27,Saskatoon,0,-0.5529815987085186
+west_down,0.18,Calgary,0,-0.7682564111399455
+west_down,0.18,Edmonton,0,-0.7682564111399455
+west_down,0.18,Saskatoon,0,-0.7682564111399455
+west_down,0.18,Toronto and Oshawa,0.24081338828703636,0
+west_down,0.18,Victoria,0.7591866117129635,-0.7682564111399455
+west_down,0.19,Calgary,0,-0.7445900894697677
+west_down,0.19,Edmonton,0,-0.7445900894697677
+west_down,0.19,Saskatoon,0,-0.7445900894697677
+west_down,0.19,Toronto and Oshawa,0.24181622275646408,0
+west_down,0.19,Victoria,0.7581837772435359,-0.7445900894697677
+west_down,0.2,Calgary,0,-0.7208610789446672
+west_down,0.2,Edmonton,0,-0.7208610789446672
+west_down,0.2,Saskatoon,0,-0.7208610789446672
+west_down,0.2,Toronto and Oshawa,0.24281905722589187,0
+west_down,0.2,Victoria,0.7571809427741083,-0.7208610789446672
+west_down,0.21,Calgary,0,-0.6970691301529909
+west_down,0.21,Edmonton,0,-0.6970691301529909
+west_down,0.21,Saskatoon,0,-0.6970691301529909
+west_down,0.21,Toronto and Oshawa,0.24382189169531954,0
+west_down,0.21,Victoria,0.7561781083046804,-0.6970691301529909
+west_down,0.22,Calgary,0,-0.6732139923582618
+west_down,0.22,Edmonton,0,-0.6732139923582618
+west_down,0.22,Saskatoon,0,-0.6732139923582618
+west_down,0.22,Toronto and Oshawa,0.24482472616474704,0
+west_down,0.22,Victoria,0.7551752738352526,-0.6732139923582618
+west_down,0.23,Calgary,0,-0.6492954134903581
+west_down,0.23,Edmonton,0,-0.6492954134903581
+west_down,0.23,Saskatoon,0,-0.6492954134903581
+west_down,0.23,Toronto and Oshawa,0.24582756063417502,0
+west_down,0.23,Victoria,0.7541724393658251,-0.6492954134903581
+west_down,0.24,Calgary,0,-0.6253131401366696
+west_down,0.24,Edmonton,0,-0.6253131401366696
+west_down,0.24,Saskatoon,0,-0.6253131401366696
+west_down,0.24,Toronto and Oshawa,0.2468303951036026,0
+west_down,0.24,Victoria,0.7531696048963973,-0.6253131401366696
+west_down,0.25,Calgary,0,-0.6012669175331079
+west_down,0.25,Edmonton,0,-0.6012669175331079
+west_down,0.25,Saskatoon,0,-0.6012669175331079
+west_down,0.25,Toronto and Oshawa,0.2478332295730302,0
+west_down,0.25,Victoria,0.7521667704269697,-0.6012669175331079
+west_down,0.26,Calgary,0,-0.5771564895551013
+west_down,0.26,Edmonton,0,-0.5771564895551013
+west_down,0.26,Saskatoon,0,-0.5771564895551013
+west_down,0.26,Toronto and Oshawa,0.24883606404245814,0
+west_down,0.26,Victoria,0.7511639359575419,-0.5771564895551013
+west_down,0.27,Calgary,0,-0.5529815987085203
+west_down,0.27,Edmonton,0,-0.5529815987085203
+west_down,0.27,Saskatoon,0,-0.5529815987085203
 west_down,0.27,Toronto and Oshawa,0.24983889851188584,0
-west_down,0.27,Victoria,0.7501611014881141,-0.5529815987085186
-west_down,0.28,Calgary,0,-0.5287419861204791
-west_down,0.28,Edmonton,0,-0.5287419861204791
-west_down,0.28,Saskatoon,0,-0.5287419861204791
-west_down,0.28,Toronto and Oshawa,0.2508417329813135,0
-west_down,0.28,Victoria,0.7491582670186866,-0.5287419861204791
-west_down,0.29,Calgary,0,-0.5044373915301101
-west_down,0.29,Edmonton,0,-0.5044373915301101
-west_down,0.29,Saskatoon,0,-0.5044373915301101
-west_down,0.29,Toronto and Oshawa,0.25184456745074124,0
-west_down,0.29,Victoria,0.7481554325492588,-0.5044373915301101
-west_down,0.3,Calgary,0,-0.48006755327925715
-west_down,0.3,Edmonton,0,-0.48006755327925715
-west_down,0.3,Saskatoon,0,-0.48006755327925715
+west_down,0.27,Victoria,0.7501611014881143,-0.5529815987085203
+west_down,0.28,Calgary,0,-0.5287419861204786
+west_down,0.28,Edmonton,0,-0.5287419861204786
+west_down,0.28,Saskatoon,0,-0.5287419861204786
+west_down,0.28,Toronto and Oshawa,0.25084173298131346,0
+west_down,0.28,Victoria,0.7491582670186864,-0.5287419861204786
+west_down,0.29,Calgary,0,-0.5044373915301095
+west_down,0.29,Edmonton,0,-0.5044373915301095
+west_down,0.29,Saskatoon,0,-0.5044373915301095
+west_down,0.29,Toronto and Oshawa,0.25184456745074135,0
+west_down,0.29,Victoria,0.7481554325492589,-0.5044373915301095
+west_down,0.3,Calgary,0,-0.48006755327925554
+west_down,0.3,Edmonton,0,-0.48006755327925554
+west_down,0.3,Saskatoon,0,-0.48006755327925554
 west_down,0.3,Toronto and Oshawa,0.2528474019201689,0
-west_down,0.3,Victoria,0.7471525980798311,-0.48006755327925715
-west_down,0.31,Calgary,0,-0.45563220830306383
-west_down,0.31,Edmonton,0,-0.45563220830306383
-west_down,0.31,Saskatoon,0,-0.45563220830306383
-west_down,0.31,Toronto and Oshawa,0.2538502363895967,0
-west_down,0.31,Victoria,0.7461497636104033,-0.45563220830306383
-west_down,0.32,Calgary,0,-0.4311310921205361
-west_down,0.32,Edmonton,0,-0.4311310921205361
-west_down,0.32,Saskatoon,0,-0.4311310921205361
+west_down,0.3,Victoria,0.7471525980798309,-0.48006755327925554
+west_down,0.31,Calgary,0,-0.45563220830306456
+west_down,0.31,Edmonton,0,-0.45563220830306456
+west_down,0.31,Saskatoon,0,-0.45563220830306456
+west_down,0.31,Toronto and Oshawa,0.2538502363895966,0
+west_down,0.31,Victoria,0.7461497636104031,-0.45563220830306456
+west_down,0.32,Calgary,0,-0.43113109212053663
+west_down,0.32,Edmonton,0,-0.43113109212053663
+west_down,0.32,Saskatoon,0,-0.43113109212053663
 west_down,0.32,Toronto and Oshawa,0.25485307085902437,0
-west_down,0.32,Victoria,0.7451469291409757,-0.4311310921205361
-west_down,0.33,Calgary,0,-0.4065639388249693
-west_down,0.33,Edmonton,0,-0.4065639388249693
-west_down,0.33,Saskatoon,0,-0.4065639388249693
-west_down,0.33,Toronto and Oshawa,0.2558559053284521,0
-west_down,0.33,Victoria,0.7441440946715479,-0.4065639388249693
-west_down,0.34,Calgary,0,-0.3819304810743567
-west_down,0.34,Edmonton,0,-0.3819304810743567
-west_down,0.34,Saskatoon,0,-0.3819304810743567
-west_down,0.34,Toronto and Oshawa,0.2568587397978798,0
-west_down,0.34,Victoria,0.7431412602021202,-0.3819304810743567
+west_down,0.32,Victoria,0.7451469291409758,-0.43113109212053663
+west_down,0.33,Calgary,0,-0.40656393882496866
+west_down,0.33,Edmonton,0,-0.40656393882496866
+west_down,0.33,Saskatoon,0,-0.40656393882496866
+west_down,0.33,Toronto and Oshawa,0.25585590532845215,0
+west_down,0.33,Victoria,0.744144094671548,-0.40656393882496866
+west_down,0.34,Calgary,0,-0.38193048107435734
+west_down,0.34,Edmonton,0,-0.38193048107435734
+west_down,0.34,Saskatoon,0,-0.38193048107435734
+west_down,0.34,Toronto and Oshawa,0.25685873979787976,0
+west_down,0.34,Victoria,0.7431412602021201,-0.38193048107435734
 west_down,0.35,Calgary,0,-0.3572304500816718
 west_down,0.35,Edmonton,0,-0.3572304500816718
 west_down,0.35,Saskatoon,0,-0.3572304500816718
 west_down,0.35,Toronto and Oshawa,0.25786157426730755,0
 west_down,0.35,Victoria,0.7421384257326925,-0.3572304500816718
-west_down,0.36,Calgary,0,-0.33246357560510376
-west_down,0.36,Edmonton,0,-0.33246357560510376
-west_down,0.36,Saskatoon,0,-0.33246357560510376
+west_down,0.36,Calgary,0,-0.33246357560510487
+west_down,0.36,Edmonton,0,-0.33246357560510487
+west_down,0.36,Saskatoon,0,-0.33246357560510487
 west_down,0.36,Toronto and Oshawa,0.2588644087367352,0
-west_down,0.36,Victoria,0.7411355912632648,-0.33246357560510376
-west_down,0.37,Calgary,0,-0.3076295859381924
-west_down,0.37,Edmonton,0,-0.3076295859381924
-west_down,0.37,Saskatoon,0,-0.3076295859381924
-west_down,0.37,Toronto and Oshawa,0.25986724320616295,0
-west_down,0.37,Victoria,0.7401327567938369,-0.3076295859381924
+west_down,0.36,Victoria,0.7411355912632649,-0.33246357560510487
+west_down,0.37,Calgary,0,-0.3076295859381918
+west_down,0.37,Edmonton,0,-0.3076295859381918
+west_down,0.37,Saskatoon,0,-0.3076295859381918
+west_down,0.37,Toronto and Oshawa,0.259867243206163,0
+west_down,0.37,Victoria,0.740132756793837,-0.3076295859381918
 west_down,0.38,Calgary,0,-0.2827282078999046
 west_down,0.38,Edmonton,0,-0.2827282078999046
 west_down,0.38,Saskatoon,0,-0.2827282078999046
 west_down,0.38,Toronto and Oshawa,0.2608700776755906,0
 west_down,0.38,Victoria,0.7391299223244093,-0.2827282078999046
-west_down,0.39,Calgary,0,-0.2577591668246022
-west_down,0.39,Edmonton,0,-0.2577591668246022
-west_down,0.39,Saskatoon,0,-0.2577591668246022
-west_down,0.39,Toronto and Oshawa,0.26187291214501834,0
-west_down,0.39,Victoria,0.7381270878549817,-0.2577591668246022
-west_down,0.4,Calgary,0,-0.23272218655195426
-west_down,0.4,Edmonton,0,-0.23272218655195426
-west_down,0.4,Saskatoon,0,-0.23272218655195426
-west_down,0.4,Toronto and Oshawa,0.26287574661444607,0
-west_down,0.4,Victoria,0.7371242533855538,-0.23272218655195426
-west_down,0.41,Calgary,0,-0.2076169894167562
-west_down,0.41,Edmonton,0,-0.2076169894167562
-west_down,0.41,Saskatoon,0,-0.2076169894167562
-west_down,0.41,Toronto and Oshawa,0.26387858108387385,0
-west_down,0.41,Victoria,0.7361214189161264,-0.2076169894167562
-west_down,0.42,Calgary,0,-0.18244329623865801
-west_down,0.42,Edmonton,0,-0.18244329623865801
-west_down,0.42,Saskatoon,0,-0.18244329623865801
-west_down,0.42,Toronto and Oshawa,0.26488141555330147,0
-west_down,0.42,Victoria,0.7351185844466985,-0.18244329623865801
-west_down,0.43,Calgary,0,-0.1572008263118144
-west_down,0.43,Edmonton,0,-0.1572008263118144
-west_down,0.43,Saskatoon,0,-0.1572008263118144
+west_down,0.39,Calgary,0,-0.2577591668246004
+west_down,0.39,Edmonton,0,-0.2577591668246004
+west_down,0.39,Saskatoon,0,-0.2577591668246004
+west_down,0.39,Toronto and Oshawa,0.26187291214501845,0
+west_down,0.39,Victoria,0.7381270878549817,-0.2577591668246004
+west_down,0.4,Calgary,0,-0.2327221865519566
+west_down,0.4,Edmonton,0,-0.2327221865519566
+west_down,0.4,Saskatoon,0,-0.2327221865519566
+west_down,0.4,Toronto and Oshawa,0.262875746614446,0
+west_down,0.4,Victoria,0.737124253385554,-0.2327221865519566
+west_down,0.41,Calgary,0,-0.20761698941675558
+west_down,0.41,Edmonton,0,-0.20761698941675558
+west_down,0.41,Saskatoon,0,-0.20761698941675558
+west_down,0.41,Toronto and Oshawa,0.2638785810838739,0
+west_down,0.41,Victoria,0.7361214189161264,-0.20761698941675558
+west_down,0.42,Calgary,0,-0.18244329623865796
+west_down,0.42,Edmonton,0,-0.18244329623865796
+west_down,0.42,Saskatoon,0,-0.18244329623865796
+west_down,0.42,Toronto and Oshawa,0.2648814155533016,0
+west_down,0.42,Victoria,0.7351185844466988,-0.18244329623865796
+west_down,0.43,Calgary,0,-0.15720082631181498
+west_down,0.43,Edmonton,0,-0.15720082631181498
+west_down,0.43,Saskatoon,0,-0.15720082631181498
 west_down,0.43,Toronto and Oshawa,0.26588425002272925,0
-west_down,0.43,Victoria,0.7341157499772707,-0.1572008263118144
-west_down,0.44,Calgary,0,-0.1318892973944685
-west_down,0.44,Edmonton,0,-0.1318892973944685
-west_down,0.44,Saskatoon,0,-0.1318892973944685
-west_down,0.44,Toronto and Oshawa,0.26688708449215687,0
-west_down,0.44,Victoria,0.733112915507843,-0.1318892973944685
-west_down,0.45,Calgary,0,-0.10650842569840453
-west_down,0.45,Edmonton,0,-0.10650842569840453
-west_down,0.45,Saskatoon,0,-0.10650842569840453
+west_down,0.43,Victoria,0.7341157499772708,-0.15720082631181498
+west_down,0.44,Calgary,0,-0.13188929739446786
+west_down,0.44,Edmonton,0,-0.13188929739446786
+west_down,0.44,Saskatoon,0,-0.13188929739446786
+west_down,0.44,Toronto and Oshawa,0.2668870844921569,0
+west_down,0.44,Victoria,0.7331129155078431,-0.13188929739446786
+west_down,0.45,Calgary,0,-0.10650842569840395
+west_down,0.45,Edmonton,0,-0.10650842569840395
+west_down,0.45,Saskatoon,0,-0.10650842569840395
 west_down,0.45,Toronto and Oshawa,0.26788991896158465,0
-west_down,0.45,Victoria,0.7321100810384154,-0.10650842569840453
-west_down,0.46,Calgary,0,-0.08105792587836853
-west_down,0.46,Edmonton,0,-0.08105792587836853
-west_down,0.46,Saskatoon,0,-0.08105792587836853
-west_down,0.46,Toronto and Oshawa,0.2688927534310124,0
-west_down,0.46,Victoria,0.7311072465689876,-0.08105792587836853
-west_down,0.47,Calgary,0,-0.055537511021357136
-west_down,0.47,Edmonton,0,-0.055537511021357136
-west_down,0.47,Saskatoon,0,-0.055537511021357136
-west_down,0.47,Toronto and Oshawa,0.26989558790044005,0
-west_down,0.47,Victoria,0.7301044120995598,-0.055537511021357136
-west_down,0.48,Calgary,0,-0.02994689263584638
-west_down,0.48,Edmonton,0,-0.02994689263584638
-west_down,0.48,Saskatoon,0,-0.02994689263584638
-west_down,0.48,Toronto and Oshawa,0.2708984223698677,0
-west_down,0.48,Victoria,0.7291015776301322,-0.02994689263584638
-west_down,0.49,Calgary,0,-0.004285780640910558
-west_down,0.49,Edmonton,0,-0.004285780640910558
-west_down,0.49,Saskatoon,0,-0.004285780640910558
-west_down,0.49,Toronto and Oshawa,0.2719012568392955,0
-west_down,0.49,Victoria,0.7280987431607046,-0.004285780640910558
-west_down,0.5,Charlottetown,0.003969415897772652,0
-west_down,0.5,London,0.00022074006991371894,0
-west_down,0.5,St. Catharines-Niagara,0.00042523534936443234,0
-west_down,0.5,Toronto and Oshawa,0.27156026892453494,0
-west_down,0.5,Victoria,0.723824339758413,0
-west_down,0.51,Charlottetown,0.008633232242914436,0
-west_down,0.51,London,0.0005156373810730269,0
-west_down,0.51,St. Catharines-Niagara,0.0009617153481344694,0
-west_down,0.51,Toronto and Oshawa,0.2709177313754526,0
-west_down,0.51,Victoria,0.7189716836524243,0
-west_down,0.52,Charlottetown,0.013191803249990364,0
-west_down,0.52,London,0.0008421103362233262,0
-west_down,0.52,St. Catharines-Niagara,0.0015257321985058428,0
-west_down,0.52,Toronto and Oshawa,0.27024083100652285,0
-west_down,0.52,Victoria,0.7141995232087567,0
-west_down,0.53,Charlottetown,0.017648354351586376,0
-west_down,0.53,Edmonton,2.3973840267690547e-06,0
-west_down,0.53,London,0.0011967844787722152,0
-west_down,0.53,St. Catharines-Niagara,0.0021162298763660278,0
-west_down,0.53,Toronto and Oshawa,0.269531691891901,0
-west_down,0.53,Victoria,0.7095045420173466,0
-west_down,0.54,Charlottetown,0.0219084419068858,0
-west_down,0.54,Edmonton,0.00040164641928565104,0
-west_down,0.54,London,0.0012119970941848698,0
-west_down,0.54,St. Catharines-Niagara,0.002723019813644218,0
-west_down,0.54,Toronto and Oshawa,0.26893568931812406,0
-west_down,0.54,Victoria,0.7048192054478745,0
-west_down,0.55,Charlottetown,0.02603586827748328,0
-west_down,0.55,Edmonton,0.0009546545006242602,0
-west_down,0.55,London,0.0011126499839508295,0
-west_down,0.55,St. Catharines-Niagara,0.0033509160219544754,0
-west_down,0.55,Toronto and Oshawa,0.26836506011566613,0
-west_down,0.55,Victoria,0.7001808511003202,0
-west_down,0.56,Charlottetown,0.030035209215794167,0
-west_down,0.56,Edmonton,0.0016561181677422177,0
-west_down,0.56,London,0.0009026945445731118,0
-west_down,0.56,St. Catharines-Niagara,0.0039991905033457354,0
-west_down,0.56,Toronto and Oshawa,0.2678189291056619,0
-west_down,0.56,Victoria,0.6955878584628823,0
-west_down,0.57,Charlottetown,0.03391083243025263,0
-west_down,0.57,Edmonton,0.0025009750907357287,0
-west_down,0.57,London,0.0005859025159245712,0
-west_down,0.57,St. Catharines-Niagara,0.0046671483594707165,0
-west_down,0.57,Toronto and Oshawa,0.26729646090066805,0
-west_down,0.57,Victoria,0.6910386807029476,0
-west_down,0.58,Charlottetown,0.03766690927624549,0
-west_down,0.58,Edmonton,0.003484390519888316,0
-west_down,0.58,London,0.00016587607696781355,0
-west_down,0.58,St. Catharines-Niagara,0.005354125931569201,0
-west_down,0.58,Toronto and Oshawa,0.266796857668603,0
-west_down,0.58,Victoria,0.6865318405267257,0
-west_down,0.59,Charlottetown,0.04133923784767701,0
-west_down,0.59,Edmonton,0.004092620896832636,0
-west_down,0.59,St. Catharines-Niagara,0.005811626386603109,0
-west_down,0.59,St. John's,0.00030630040929731925,0
-west_down,0.59,Toronto and Oshawa,0.2663166232997051,0
-west_down,0.59,Victoria,0.6821335911598844,0
-west_down,0.6,Charlottetown,0.04492312881732248,0
-west_down,0.6,Edmonton,0.00445293549452959,0
-west_down,0.6,St. Catharines-Niagara,0.006103034995186843,0
-west_down,0.6,St. John's,0.0008398802076548027,0
+west_down,0.45,Victoria,0.7321100810384152,-0.10650842569840395
+west_down,0.46,Calgary,0,-0.08105792587836973
+west_down,0.46,Edmonton,0,-0.08105792587836973
+west_down,0.46,Saskatoon,0,-0.08105792587836973
+west_down,0.46,Toronto and Oshawa,0.2688927534310123,0
+west_down,0.46,Victoria,0.7311072465689877,-0.08105792587836973
+west_down,0.47,Calgary,0,-0.05553751102135713
+west_down,0.47,Edmonton,0,-0.05553751102135713
+west_down,0.47,Saskatoon,0,-0.05553751102135713
+west_down,0.47,Toronto and Oshawa,0.2698955879004401,0
+west_down,0.47,Victoria,0.7301044120995599,-0.05553751102135713
+west_down,0.48,Calgary,0,-0.029946892635846375
+west_down,0.48,Edmonton,0,-0.029946892635846375
+west_down,0.48,Saskatoon,0,-0.029946892635846375
+west_down,0.48,Toronto and Oshawa,0.2708984223698678,0
+west_down,0.48,Victoria,0.7291015776301323,-0.029946892635846375
+west_down,0.49,Calgary,0,-0.004285780640911168
+west_down,0.49,Edmonton,0,-0.004285780640911168
+west_down,0.49,Saskatoon,0,-0.004285780640911168
+west_down,0.49,Toronto and Oshawa,0.27190125683929545,0
+west_down,0.49,Victoria,0.7280987431607046,-0.004285780640911168
+west_down,0.5,Charlottetown,0.003969415897770851,0
+west_down,0.5,London,0.00022074006991361743,0
+west_down,0.5,St. Catharines-Niagara,0.00042523534936423946,0
+west_down,0.5,Toronto and Oshawa,0.2715602689245354,0
+west_down,0.5,Victoria,0.7238243397584155,0
+west_down,0.51,Charlottetown,0.008633232242912778,0
+west_down,0.51,London,0.0005156373810729292,0
+west_down,0.51,St. Catharines-Niagara,0.0009617153481342817,0
+west_down,0.51,Toronto and Oshawa,0.27091773137545316,0
+west_down,0.51,Victoria,0.7189716836524268,0
+west_down,0.52,Charlottetown,0.013191803249989066,0
+west_down,0.52,London,0.000842110336223236,0
+west_down,0.52,St. Catharines-Niagara,0.0015257321985056931,0
+west_down,0.52,Toronto and Oshawa,0.27024083100652335,0
+west_down,0.52,Victoria,0.7141995232087588,0
+west_down,0.53,Charlottetown,0.017648354351585214,0
+west_down,0.53,Edmonton,2.3973840267480415e-06,0
+west_down,0.53,London,0.0011967844787721383,0
+west_down,0.53,St. Catharines-Niagara,0.00211622987636589,0
+west_down,0.53,Toronto and Oshawa,0.2695316918919015,0
+west_down,0.53,Victoria,0.7095045420173487,0
+west_down,0.54,Charlottetown,0.021908441906884676,0
+west_down,0.54,Edmonton,0.00040164641928562816,0
+west_down,0.54,London,0.0012119970941847585,0
+west_down,0.54,St. Catharines-Niagara,0.0027230198136441027,0
+west_down,0.54,Toronto and Oshawa,0.2689356893181245,0
+west_down,0.54,Victoria,0.7048192054478764,0
+west_down,0.55,Charlottetown,0.026035868277482565,0
+west_down,0.55,Edmonton,0.0009546545006242386,0
+west_down,0.55,London,0.0011126499839507595,0
+west_down,0.55,St. Catharines-Niagara,0.0033509160219544107,0
+west_down,0.55,Toronto and Oshawa,0.26836506011566647,0
+west_down,0.55,Victoria,0.7001808511003216,0
+west_down,0.56,Charlottetown,0.030035209215793324,0
+west_down,0.56,Edmonton,0.0016561181677422416,0
+west_down,0.56,London,0.0009026945445729869,0
+west_down,0.56,St. Catharines-Niagara,0.003999190503345682,0
+west_down,0.56,Toronto and Oshawa,0.26781892910566213,0
+west_down,0.56,Victoria,0.6955878584628834,0
+west_down,0.57,Charlottetown,0.03391083243025199,0
+west_down,0.57,Edmonton,0.0025009750907356606,0
+west_down,0.57,London,0.0005859025159244644,0
+west_down,0.57,St. Catharines-Niagara,0.004667148359470695,0
+west_down,0.57,Toronto and Oshawa,0.26729646090066833,0
+west_down,0.57,Victoria,0.691038680702949,0
+west_down,0.58,Charlottetown,0.037666909276244276,0
+west_down,0.58,Edmonton,0.003484390519888161,0
+west_down,0.58,London,0.00016587607696793753,0
+west_down,0.58,St. Catharines-Niagara,0.00535412593156897,0
+west_down,0.58,Toronto and Oshawa,0.2667968576686033,0
+west_down,0.58,Victoria,0.6865318405267273,0
+west_down,0.59,Charlottetown,0.04133923784767654,0
+west_down,0.59,Edmonton,0.0040926208968325795,0
+west_down,0.59,St. Catharines-Niagara,0.0058116263866030545,0
+west_down,0.59,St. John's,0.00030630040929733573,0
+west_down,0.59,Toronto and Oshawa,0.2663166232997052,0
+west_down,0.59,Victoria,0.682133591159885,0
+west_down,0.6,Charlottetown,0.04492312881732239,0
+west_down,0.6,Edmonton,0.004452935494529575,0
+west_down,0.6,St. Catharines-Niagara,0.006103034995186833,0
+west_down,0.6,St. John's,0.0008398802076548067,0
 west_down,0.6,Toronto and Oshawa,0.26585579023995043,0
-west_down,0.6,Victoria,0.6778252302453558,0
-mixed,0.0,Charlottetown,0.27815472267508073,0
-mixed,0.0,Toronto and Oshawa,0.17199193097696788,0
-mixed,0.0,Victoria,0.5498533463479515,-3.212361370920479
-mixed,0.01,Charlottetown,0.24638729501706372,0
-mixed,0.01,Toronto and Oshawa,0.17879314328667306,0
-mixed,0.01,Victoria,0.5748195616962631,-2.8721499216096937
-mixed,0.02,Charlottetown,0.21461986735904484,0
-mixed,0.02,Toronto and Oshawa,0.18559435559637863,0
-mixed,0.02,Victoria,0.5997857770445765,-2.56026122563028
-mixed,0.03,Charlottetown,0.1828524397010296,0
-mixed,0.03,Toronto and Oshawa,0.19239556790608348,0
-mixed,0.03,Victoria,0.6247519923928869,-2.2732997982097465
-mixed,0.04,Charlottetown,0.15108501204301214,0
-mixed,0.04,Toronto and Oshawa,0.19919678021578874,0
-mixed,0.04,Victoria,0.6497182077411991,-2.008392057166701
-mixed,0.05,Charlottetown,0.11931758438499394,0
-mixed,0.05,Toronto and Oshawa,0.20599799252549417,0
-mixed,0.05,Victoria,0.674684423089512,-1.7630897597472939
-mixed,0.06,Charlottetown,0.08755015672697833,0
-mixed,0.06,Toronto and Oshawa,0.2127992048351991,0
-mixed,0.06,Victoria,0.6996506384378228,-1.535294113923285
-mixed,0.07,Charlottetown,0.05578272906895952,0
-mixed,0.07,Toronto and Oshawa,0.2196004171449046,0
-mixed,0.07,Victoria,0.7246168537861359,-1.3231955778734323
-mixed,0.08,Charlottetown,0.02401530141094269,0
-mixed,0.08,Toronto and Oshawa,0.22640162945460976,0
-mixed,0.08,Victoria,0.7495830691344475,-1.125225689985821
-mixed,0.09,Toronto and Oshawa,0.23178787806218698,0
-mixed,0.09,Victoria,0.768212121937813,-0.9784728159642323
-mixed,0.1,Toronto and Oshawa,0.23279071253161474,0
-mixed,0.1,Victoria,0.7672092874683853,-0.955359684788419
-mixed,0.11,Toronto and Oshawa,0.23379354700104243,0
-mixed,0.11,Victoria,0.7662064529989577,-0.9321860512648414
-mixed,0.12,Toronto and Oshawa,0.2347963814704701,0
-mixed,0.12,Victoria,0.7652036185295298,-0.9089516775201852
-mixed,0.13,Toronto and Oshawa,0.23579921593989783,0
-mixed,0.13,Victoria,0.7642007840601022,-0.885656324432528
-mixed,0.14,Toronto and Oshawa,0.2368020504093256,0
-mixed,0.14,Victoria,0.7631979495906746,-0.8622997516231293
-mixed,0.15,Toronto and Oshawa,0.23780488487875326,0
-mixed,0.15,Victoria,0.7621951151212468,-0.8388817174481669
-mixed,0.16,Toronto and Oshawa,0.238807719348181,0
-mixed,0.16,Victoria,0.761192280651819,-0.8154019789903979
+west_down,0.6,Victoria,0.6778252302453559,0
+mixed,0.0,Charlottetown,0.27815472267507974,0
+mixed,0.0,Toronto and Oshawa,0.17199193097696805,0
+mixed,0.0,Victoria,0.5498533463479521,-3.2123613709204673
+mixed,0.01,Charlottetown,0.246387295017062,0
+mixed,0.01,Toronto and Oshawa,0.17879314328667342,0
+mixed,0.01,Victoria,0.5748195616962647,-2.872149921609677
+mixed,0.02,Charlottetown,0.21461986735904268,0
+mixed,0.02,Toronto and Oshawa,0.18559435559637888,0
+mixed,0.02,Victoria,0.599785777044578,-2.5602612256302644
+mixed,0.03,Charlottetown,0.1828524397010338,0
+mixed,0.03,Toronto and Oshawa,0.19239556790608228,0
+mixed,0.03,Victoria,0.6247519923928836,-2.273299798209789
+mixed,0.04,Charlottetown,0.15108501204301,0
+mixed,0.04,Toronto and Oshawa,0.1991967802157892,0
+mixed,0.04,Victoria,0.6497182077412009,-2.008392057166685
+mixed,0.05,Charlottetown,0.11931758438499418,0
+mixed,0.05,Toronto and Oshawa,0.20599799252549375,0
+mixed,0.05,Victoria,0.6746844230895122,-1.7630897597473043
+mixed,0.06,Charlottetown,0.08755015672697668,0
+mixed,0.06,Toronto and Oshawa,0.2127992048351994,0
+mixed,0.06,Victoria,0.699650638437824,-1.5352941139232736
+mixed,0.07,Charlottetown,0.05578272906895818,0
+mixed,0.07,Toronto and Oshawa,0.2196004171449049,0
+mixed,0.07,Victoria,0.724616853786137,-1.3231955778734235
+mixed,0.08,Charlottetown,0.02401530141094678,0
+mixed,0.08,Toronto and Oshawa,0.22640162945460887,0
+mixed,0.08,Victoria,0.7495830691344442,-1.1252256899858453
+mixed,0.09,Toronto and Oshawa,0.231787878062187,0
+mixed,0.09,Victoria,0.7682121219378132,-0.9784728159642332
+mixed,0.1,Toronto and Oshawa,0.23279071253161465,0
+mixed,0.1,Victoria,0.7672092874683852,-0.9553596847884197
+mixed,0.11,Toronto and Oshawa,0.23379354700104227,0
+mixed,0.11,Victoria,0.7662064529989575,-0.9321860512648434
+mixed,0.12,Toronto and Oshawa,0.23479638147047013,0
+mixed,0.12,Victoria,0.7652036185295299,-0.9089516775201857
+mixed,0.13,Toronto and Oshawa,0.23579921593989775,0
+mixed,0.13,Victoria,0.7642007840601021,-0.8856563244325293
+mixed,0.14,Toronto and Oshawa,0.23680205040932556,0
+mixed,0.14,Victoria,0.7631979495906746,-0.8622997516231299
+mixed,0.15,Toronto and Oshawa,0.23780488487875312,0
+mixed,0.15,Victoria,0.7621951151212465,-0.8388817174481672
+mixed,0.16,Toronto and Oshawa,0.23880771934818096,0
+mixed,0.16,Victoria,0.761192280651819,-0.815401978990399
 mixed,0.17,Toronto and Oshawa,0.23981055381760868,0
 mixed,0.17,Victoria,0.7601894461823914,-0.7918602920507714
-mixed,0.18,Toronto and Oshawa,0.2408133882870364,0
-mixed,0.18,Victoria,0.7591866117129636,-0.7682564111399448
-mixed,0.19,Toronto and Oshawa,0.2418162227564641,0
-mixed,0.19,Victoria,0.758183777243536,-0.7445900894697676
-mixed,0.2,Toronto and Oshawa,0.2428190572258918,0
-mixed,0.2,Victoria,0.757180942774108,-0.7208610789446663
-mixed,0.21,Toronto and Oshawa,0.24382189169531956,0
-mixed,0.21,Victoria,0.7561781083046807,-0.6970691301529918
-mixed,0.22,Toronto and Oshawa,0.2448247261647473,0
-mixed,0.22,Victoria,0.7551752738352527,-0.6732139923582582
-mixed,0.23,Toronto and Oshawa,0.24582756063417494,0
-mixed,0.23,Victoria,0.7541724393658248,-0.6492954134903579
-mixed,0.24,Toronto and Oshawa,0.24683039510360266,0
-mixed,0.24,Victoria,0.7531696048963973,-0.6253131401366684
-mixed,0.25,Toronto and Oshawa,0.24783322957303042,0
-mixed,0.25,Victoria,0.7521667704269696,-0.6012669175331032
-mixed,0.26,Toronto and Oshawa,0.24883606404245812,0
-mixed,0.26,Victoria,0.7511639359575418,-0.5771564895551002
+mixed,0.18,Toronto and Oshawa,0.24081338828703636,0
+mixed,0.18,Victoria,0.7591866117129635,-0.7682564111399455
+mixed,0.19,Toronto and Oshawa,0.24181622275646408,0
+mixed,0.19,Victoria,0.7581837772435359,-0.7445900894697677
+mixed,0.2,Toronto and Oshawa,0.24281905722589187,0
+mixed,0.2,Victoria,0.7571809427741083,-0.7208610789446672
+mixed,0.21,Toronto and Oshawa,0.24382189169531954,0
+mixed,0.21,Victoria,0.7561781083046804,-0.6970691301529909
+mixed,0.22,Toronto and Oshawa,0.24482472616474704,0
+mixed,0.22,Victoria,0.7551752738352526,-0.6732139923582618
+mixed,0.23,Toronto and Oshawa,0.24582756063417502,0
+mixed,0.23,Victoria,0.7541724393658251,-0.6492954134903581
+mixed,0.24,Toronto and Oshawa,0.2468303951036026,0
+mixed,0.24,Victoria,0.7531696048963973,-0.6253131401366696
+mixed,0.25,Toronto and Oshawa,0.24783322957303033,0
+mixed,0.25,Victoria,0.7521667704269696,-0.601266917533105
+mixed,0.26,Toronto and Oshawa,0.24883606404245825,0
+mixed,0.26,Victoria,0.7511639359575419,-0.5771564895550989
 mixed,0.27,Toronto and Oshawa,0.24983889851188584,0
-mixed,0.27,Victoria,0.7501611014881141,-0.5529815987085186
-mixed,0.28,Toronto and Oshawa,0.2508417329813135,0
-mixed,0.28,Victoria,0.7491582670186866,-0.5287419861204791
-mixed,0.29,Toronto and Oshawa,0.25184456745074124,0
-mixed,0.29,Victoria,0.7481554325492588,-0.5044373915301101
+mixed,0.27,Victoria,0.7501611014881143,-0.5529815987085203
+mixed,0.28,Toronto and Oshawa,0.25084173298131346,0
+mixed,0.28,Victoria,0.7491582670186864,-0.5287419861204786
+mixed,0.29,Toronto and Oshawa,0.25184456745074135,0
+mixed,0.29,Victoria,0.7481554325492589,-0.5044373915301095
 mixed,0.3,Toronto and Oshawa,0.2528474019201689,0
 mixed,0.3,Victoria,0.7471525980798311,-0.48006755327925715
-mixed,0.31,Toronto and Oshawa,0.2538502363895967,0
-mixed,0.31,Victoria,0.7461497636104033,-0.45563220830306383
+mixed,0.31,Toronto and Oshawa,0.2538502363895966,0
+mixed,0.31,Victoria,0.7461497636104031,-0.45563220830306456
 mixed,0.32,Toronto and Oshawa,0.25485307085902437,0
-mixed,0.32,Victoria,0.7451469291409757,-0.4311310921205361
-mixed,0.33,Toronto and Oshawa,0.2558559053284521,0
-mixed,0.33,Victoria,0.7441440946715479,-0.4065639388249693
-mixed,0.34,Toronto and Oshawa,0.2568587397978798,0
-mixed,0.34,Victoria,0.7431412602021202,-0.3819304810743567
+mixed,0.32,Victoria,0.7451469291409755,-0.4311310921205344
+mixed,0.33,Toronto and Oshawa,0.255855905328452,0
+mixed,0.33,Victoria,0.7441440946715477,-0.40656393882497055
+mixed,0.34,Toronto and Oshawa,0.2568587397978797,0
+mixed,0.34,Victoria,0.7431412602021201,-0.38193048107435795
 mixed,0.35,Toronto and Oshawa,0.25786157426730755,0
-mixed,0.35,Victoria,0.7421384257326925,-0.3572304500816718
-mixed,0.36,Toronto and Oshawa,0.2588644087367352,0
-mixed,0.36,Victoria,0.7411355912632648,-0.33246357560510376
+mixed,0.35,Victoria,0.7421384257326926,-0.357230450081673
+mixed,0.36,Toronto and Oshawa,0.25886440873673516,0
+mixed,0.36,Victoria,0.7411355912632647,-0.3324635756051038
 mixed,0.37,Toronto and Oshawa,0.25986724320616295,0
 mixed,0.37,Victoria,0.7401327567938369,-0.3076295859381924
 mixed,0.38,Toronto and Oshawa,0.2608700776755906,0
 mixed,0.38,Victoria,0.7391299223244093,-0.2827282078999046
 mixed,0.39,Toronto and Oshawa,0.26187291214501834,0
-mixed,0.39,Victoria,0.7381270878549817,-0.2577591668246022
-mixed,0.4,Toronto and Oshawa,0.26287574661444607,0
-mixed,0.4,Victoria,0.7371242533855538,-0.23272218655195426
-mixed,0.41,Toronto and Oshawa,0.26387858108387385,0
-mixed,0.41,Victoria,0.7361214189161264,-0.2076169894167562
-mixed,0.42,Toronto and Oshawa,0.26488141555330147,0
-mixed,0.42,Victoria,0.7351185844466985,-0.18244329623865801
-mixed,0.43,Toronto and Oshawa,0.26588425002272925,0
-mixed,0.43,Victoria,0.7341157499772707,-0.1572008263118144
-mixed,0.44,Toronto and Oshawa,0.26688708449215687,0
-mixed,0.44,Victoria,0.733112915507843,-0.1318892973944685
-mixed,0.45,Toronto and Oshawa,0.26788991896158465,0
-mixed,0.45,Victoria,0.7321100810384154,-0.10650842569840453
-mixed,0.46,Toronto and Oshawa,0.2688927534310124,0
-mixed,0.46,Victoria,0.7311072465689876,-0.08105792587836853
-mixed,0.47,Toronto and Oshawa,0.26989558790044005,0
-mixed,0.47,Victoria,0.7301044120995598,-0.055537511021357136
-mixed,0.48,Toronto and Oshawa,0.2708984223698677,0
-mixed,0.48,Victoria,0.7291015776301322,-0.02994689263584638
-mixed,0.49,Toronto and Oshawa,0.2719012568392955,0
-mixed,0.49,Victoria,0.7280987431607046,-0.004285780640910558
-mixed,0.5,Charlottetown,0.003969415897772652,0
-mixed,0.5,London,0.00022074006991371894,0
-mixed,0.5,St. Catharines-Niagara,0.00042523534936443234,0
-mixed,0.5,Toronto and Oshawa,0.27156026892453494,0
-mixed,0.5,Victoria,0.723824339758413,0
-mixed,0.51,Charlottetown,0.008633232242914436,0
-mixed,0.51,London,0.0005156373810730269,0
-mixed,0.51,St. Catharines-Niagara,0.0009617153481344694,0
-mixed,0.51,Toronto and Oshawa,0.2709177313754526,0
-mixed,0.51,Victoria,0.7189716836524243,0
-mixed,0.52,Charlottetown,0.013191803249990364,0
-mixed,0.52,London,0.0008421103362233262,0
-mixed,0.52,St. Catharines-Niagara,0.0015257321985058428,0
-mixed,0.52,Toronto and Oshawa,0.27024083100652285,0
-mixed,0.52,Victoria,0.7141995232087567,0
-mixed,0.53,Charlottetown,0.017648354351586376,0
-mixed,0.53,Edmonton,2.3973840267690547e-06,0
-mixed,0.53,London,0.0011967844787722152,0
-mixed,0.53,St. Catharines-Niagara,0.0021162298763660278,0
-mixed,0.53,Toronto and Oshawa,0.269531691891901,0
-mixed,0.53,Victoria,0.7095045420173466,0
-mixed,0.54,Charlottetown,0.0219084419068858,0
-mixed,0.54,Edmonton,0.00040164641928565104,0
-mixed,0.54,London,0.0012119970941848698,0
-mixed,0.54,St. Catharines-Niagara,0.002723019813644218,0
-mixed,0.54,Toronto and Oshawa,0.26893568931812406,0
-mixed,0.54,Victoria,0.7048192054478745,0
-mixed,0.55,Charlottetown,0.02603586827748328,0
-mixed,0.55,Edmonton,0.0009546545006242602,0
-mixed,0.55,London,0.0011126499839508295,0
-mixed,0.55,St. Catharines-Niagara,0.0033509160219544754,0
-mixed,0.55,Toronto and Oshawa,0.26836506011566613,0
-mixed,0.55,Victoria,0.7001808511003202,0
-mixed,0.56,Charlottetown,0.030035209215794167,0
-mixed,0.56,Edmonton,0.0016561181677422177,0
-mixed,0.56,London,0.0009026945445731118,0
-mixed,0.56,St. Catharines-Niagara,0.0039991905033457354,0
-mixed,0.56,Toronto and Oshawa,0.2678189291056619,0
-mixed,0.56,Victoria,0.6955878584628823,0
-mixed,0.57,Charlottetown,0.03391083243025263,0
-mixed,0.57,Edmonton,0.0025009750907357287,0
-mixed,0.57,London,0.0005859025159245712,0
-mixed,0.57,St. Catharines-Niagara,0.0046671483594707165,0
-mixed,0.57,Toronto and Oshawa,0.26729646090066805,0
-mixed,0.57,Victoria,0.6910386807029476,0
-mixed,0.58,Charlottetown,0.03766690927624549,0
-mixed,0.58,Edmonton,0.003484390519888316,0
-mixed,0.58,London,0.00016587607696781355,0
-mixed,0.58,St. Catharines-Niagara,0.005354125931569201,0
-mixed,0.58,Toronto and Oshawa,0.266796857668603,0
-mixed,0.58,Victoria,0.6865318405267257,0
-mixed,0.59,Charlottetown,0.04133923784767701,0
-mixed,0.59,Edmonton,0.004092620896832636,0
-mixed,0.59,St. Catharines-Niagara,0.005811626386603109,0
-mixed,0.59,St. John's,0.00030630040929731925,0
-mixed,0.59,Toronto and Oshawa,0.2663166232997051,0
-mixed,0.59,Victoria,0.6821335911598844,0
-mixed,0.6,Charlottetown,0.04492312881732248,0
-mixed,0.6,Edmonton,0.00445293549452959,0
-mixed,0.6,St. Catharines-Niagara,0.006103034995186843,0
-mixed,0.6,St. John's,0.0008398802076548027,0
+mixed,0.39,Victoria,0.7381270878549816,-0.25775916682460165
+mixed,0.4,Toronto and Oshawa,0.262875746614446,0
+mixed,0.4,Victoria,0.737124253385554,-0.2327221865519566
+mixed,0.41,Toronto and Oshawa,0.2638785810838737,0
+mixed,0.41,Victoria,0.7361214189161259,-0.2076169894167569
+mixed,0.42,Toronto and Oshawa,0.2648814155533016,0
+mixed,0.42,Victoria,0.7351185844466988,-0.18244329623865796
+mixed,0.43,Toronto and Oshawa,0.2658842500227292,0
+mixed,0.43,Victoria,0.7341157499772709,-0.15720082631181678
+mixed,0.44,Toronto and Oshawa,0.2668870844921571,0
+mixed,0.44,Victoria,0.7331129155078433,-0.13188929739446661
+mixed,0.45,Toronto and Oshawa,0.2678899189615847,0
+mixed,0.45,Victoria,0.7321100810384155,-0.10650842569840452
+mixed,0.46,Toronto and Oshawa,0.26889275343101227,0
+mixed,0.46,Victoria,0.7311072465689875,-0.08105792587836975
+mixed,0.47,Toronto and Oshawa,0.26989558790044016,0
+mixed,0.47,Victoria,0.73010441209956,-0.05553751102135651
+mixed,0.48,Toronto and Oshawa,0.2708984223698678,0
+mixed,0.48,Victoria,0.7291015776301323,-0.029946892635846375
+mixed,0.49,Toronto and Oshawa,0.27190125683929545,0
+mixed,0.49,Victoria,0.7280987431607046,-0.004285780640911168
+mixed,0.5,Charlottetown,0.003969415897770851,0
+mixed,0.5,London,0.00022074006991361743,0
+mixed,0.5,St. Catharines-Niagara,0.00042523534936423946,0
+mixed,0.5,Toronto and Oshawa,0.2715602689245354,0
+mixed,0.5,Victoria,0.7238243397584155,0
+mixed,0.51,Charlottetown,0.008633232242912778,0
+mixed,0.51,London,0.0005156373810729292,0
+mixed,0.51,St. Catharines-Niagara,0.0009617153481342817,0
+mixed,0.51,Toronto and Oshawa,0.27091773137545316,0
+mixed,0.51,Victoria,0.7189716836524268,0
+mixed,0.52,Charlottetown,0.013191803249989066,0
+mixed,0.52,London,0.000842110336223236,0
+mixed,0.52,St. Catharines-Niagara,0.0015257321985056931,0
+mixed,0.52,Toronto and Oshawa,0.27024083100652335,0
+mixed,0.52,Victoria,0.7141995232087588,0
+mixed,0.53,Charlottetown,0.017648354351585214,0
+mixed,0.53,Edmonton,2.3973840267480415e-06,0
+mixed,0.53,London,0.0011967844787721383,0
+mixed,0.53,St. Catharines-Niagara,0.00211622987636589,0
+mixed,0.53,Toronto and Oshawa,0.2695316918919015,0
+mixed,0.53,Victoria,0.7095045420173487,0
+mixed,0.54,Charlottetown,0.021908441906884676,0
+mixed,0.54,Edmonton,0.00040164641928562816,0
+mixed,0.54,London,0.0012119970941847585,0
+mixed,0.54,St. Catharines-Niagara,0.0027230198136441027,0
+mixed,0.54,Toronto and Oshawa,0.2689356893181245,0
+mixed,0.54,Victoria,0.7048192054478764,0
+mixed,0.55,Charlottetown,0.026035868277482565,0
+mixed,0.55,Edmonton,0.0009546545006242386,0
+mixed,0.55,London,0.0011126499839507595,0
+mixed,0.55,St. Catharines-Niagara,0.0033509160219544107,0
+mixed,0.55,Toronto and Oshawa,0.26836506011566647,0
+mixed,0.55,Victoria,0.7001808511003216,0
+mixed,0.56,Charlottetown,0.030035209215793324,0
+mixed,0.56,Edmonton,0.0016561181677422416,0
+mixed,0.56,London,0.0009026945445729869,0
+mixed,0.56,St. Catharines-Niagara,0.003999190503345682,0
+mixed,0.56,Toronto and Oshawa,0.26781892910566213,0
+mixed,0.56,Victoria,0.6955878584628834,0
+mixed,0.57,Charlottetown,0.03391083243025199,0
+mixed,0.57,Edmonton,0.0025009750907356606,0
+mixed,0.57,London,0.0005859025159244644,0
+mixed,0.57,St. Catharines-Niagara,0.004667148359470695,0
+mixed,0.57,Toronto and Oshawa,0.26729646090066833,0
+mixed,0.57,Victoria,0.691038680702949,0
+mixed,0.58,Charlottetown,0.037666909276244276,0
+mixed,0.58,Edmonton,0.003484390519888161,0
+mixed,0.58,London,0.00016587607696793753,0
+mixed,0.58,St. Catharines-Niagara,0.00535412593156897,0
+mixed,0.58,Toronto and Oshawa,0.2667968576686033,0
+mixed,0.58,Victoria,0.6865318405267273,0
+mixed,0.59,Charlottetown,0.04133923784767654,0
+mixed,0.59,Edmonton,0.0040926208968325795,0
+mixed,0.59,St. Catharines-Niagara,0.0058116263866030545,0
+mixed,0.59,St. John's,0.00030630040929733573,0
+mixed,0.59,Toronto and Oshawa,0.2663166232997052,0
+mixed,0.59,Victoria,0.682133591159885,0
+mixed,0.6,Charlottetown,0.04492312881732239,0
+mixed,0.6,Edmonton,0.004452935494529575,0
+mixed,0.6,St. Catharines-Niagara,0.006103034995186833,0
+mixed,0.6,St. John's,0.0008398802076548067,0
 mixed,0.6,Toronto and Oshawa,0.26585579023995043,0
-mixed,0.6,Victoria,0.6778252302453558,0
-base_2007,0.0,Charlottetown,0.16543064363161428,0
-base_2007,0.0,Toronto and Oshawa,0.3021971233039299,0
-base_2007,0.0,Victoria,0.5323722330644546,-1.526661095740303
-base_2007,0.01,Charlottetown,0.13450768483385764,0
-base_2007,0.01,Ottawa-Gatineau,0.012033033899038105,0
-base_2007,0.01,Toronto and Oshawa,0.3084011798725136,0
-base_2007,0.01,Victoria,0.545058101394591,-1.3522782927720818
-base_2007,0.02,Charlottetown,0.10358472603610186,0
-base_2007,0.02,Ottawa-Gatineau,0.024066067798075283,0
-base_2007,0.02,Toronto and Oshawa,0.3146052364410969,0
-base_2007,0.02,Victoria,0.5577439697247263,-1.185828152091854
-base_2007,0.03,Charlottetown,0.07266176723834193,0
-base_2007,0.03,Ottawa-Gatineau,0.036099101697114076,0
-base_2007,0.03,Toronto and Oshawa,0.32080929300968114,0
-base_2007,0.03,Victoria,0.5704298380548632,-1.0267814269671491
-base_2007,0.04,Charlottetown,0.041738808440584516,0
-base_2007,0.04,Ottawa-Gatineau,0.048132135596151884,0
-base_2007,0.04,Toronto and Oshawa,0.3270133495782647,0
-base_2007,0.04,Victoria,0.583115706384999,-0.8746549263919898
-base_2007,0.05,Charlottetown,0.010815849642828671,0
-base_2007,0.05,Ottawa-Gatineau,0.060165169495189054,0
-base_2007,0.05,Toronto and Oshawa,0.3332174061468479,0
-base_2007,0.05,Victoria,0.5958015747151341,-0.7290066119704948
-base_2007,0.06,Ottawa-Gatineau,0.057155081436791245,0
-base_2007,0.06,St. John's,0.003428407695391798,0
-base_2007,0.06,Toronto and Oshawa,0.336190400979693,0
-base_2007,0.06,Victoria,0.6032261098881243,-0.6321382117815577
-base_2007,0.07,Ottawa-Gatineau,0.052243311268078005,0
-base_2007,0.07,St. John's,0.003987408943477022,0
-base_2007,0.07,Toronto and Oshawa,0.33966334395217856,0
-base_2007,0.07,Victoria,0.6041059358362659,-0.5440952816126284
-base_2007,0.08,Ottawa-Gatineau,0.04733154109936614,0
-base_2007,0.08,St. John's,0.004546410191562104,0
-base_2007,0.08,Toronto and Oshawa,0.3431362869246636,0
-base_2007,0.08,Victoria,0.6049857617844082,-0.4563084317001836
-base_2007,0.09,Ottawa-Gatineau,0.042419770930653126,0
-base_2007,0.09,St. John's,0.005105411439647301,0
-base_2007,0.09,Toronto and Oshawa,0.3466092298971489,0
-base_2007,0.09,Victoria,0.6058655877325498,-0.3687765464202102
-base_2007,0.1,Ottawa-Gatineau,0.0375080007619409,0
-base_2007,0.1,St. John's,0.0056644126877324185,0
-base_2007,0.1,Toronto and Oshawa,0.35008217286963406,0
-base_2007,0.1,Victoria,0.6067454136806918,-0.2814985166197352
-base_2007,0.11,Ottawa-Gatineau,0.03259623059322885,0
-base_2007,0.11,St. John's,0.006223413935817527,0
-base_2007,0.11,Toronto and Oshawa,0.3535551158421195,0
-base_2007,0.11,Victoria,0.6076252396288345,-0.19447323956985285
-base_2007,0.12,Ottawa-Gatineau,0.02768446042451583,0
-base_2007,0.12,St. John's,0.006782415183902726,0
-base_2007,0.12,Toronto and Oshawa,0.35702805881460487,0
-base_2007,0.12,Victoria,0.6085050655769761,-0.1076996189193
-base_2007,0.13,Charlottetown,0.024651816474347856,0
-base_2007,0.13,Ottawa-Gatineau,0.019490738715960056,0
-base_2007,0.13,Toronto and Oshawa,0.36202098652038095,0
-base_2007,0.13,Victoria,0.5938364582893113,-0.019849443740395063
-base_2007,0.14,Charlottetown,0.030800377224378353,0
-base_2007,0.14,Edmonton,0.002871313018292709,0
-base_2007,0.14,Ottawa-Gatineau,0.013987599097191338,0
-base_2007,0.14,St. Catharines-Niagara,0.0023971126631158663,0
-base_2007,0.14,Toronto and Oshawa,0.3612049866196711,0
-base_2007,0.14,Victoria,0.5887386113773503,0
-base_2007,0.15,Charlottetown,0.0377555956580882,0
-base_2007,0.15,Edmonton,0.006291342126940728,0
-base_2007,0.15,Ottawa-Gatineau,0.008688228066037864,0
-base_2007,0.15,St. Catharines-Niagara,0.005685314188801841,0
-base_2007,0.15,Toronto and Oshawa,0.3589932175502259,0
-base_2007,0.15,Victoria,0.5825863024099053,0
-base_2007,0.16,Charlottetown,0.04428657560480241,0
-base_2007,0.16,Edmonton,0.009432684016108146,0
-base_2007,0.16,Ottawa-Gatineau,0.0036914865469712156,0
-base_2007,0.16,St. Catharines-Niagara,0.009174591715056217,0
-base_2007,0.16,Toronto and Oshawa,0.3566539888177554,0
-base_2007,0.16,Victoria,0.5767606732993067,0
-base_2007,0.17,Charlottetown,0.042616357968550206,0
-base_2007,0.17,Edmonton,0.012305404503983227,0
-base_2007,0.17,St. Catharines-Niagara,0.012819115621634125,0
-base_2007,0.17,St. John's,0.0023208305137338266,0
-base_2007,0.17,Toronto and Oshawa,0.3537607407973087,0
-base_2007,0.17,Victoria,0.5761775505947899,0
-base_2007,0.18,Charlottetown,0.025984594256070394,0
-base_2007,0.18,Edmonton,0.014720829875964216,0
-base_2007,0.18,St. Catharines-Niagara,0.016354812414060116,0
-base_2007,0.18,St. John's,0.008106810426326317,0
-base_2007,0.18,Toronto and Oshawa,0.3502684102225525,0
-base_2007,0.18,Victoria,0.5845645428050266,0
-base_2007,0.19,Charlottetown,0.029698718376274184,0
-base_2007,0.19,Edmonton,0.016688731355514963,0
-base_2007,0.19,St. Catharines-Niagara,0.01969925432225341,0
-base_2007,0.19,St. John's,0.006314279956798054,0
-base_2007,0.19,Toronto and Oshawa,0.34840554574613153,0
-base_2007,0.19,Victoria,0.5791934702430278,0
-base_2007,0.2,Charlottetown,0.03325154302467859,0
-base_2007,0.2,Edmonton,0.018534800884390856,0
-base_2007,0.2,St. Catharines-Niagara,0.023167221107657003,0
-base_2007,0.2,St. John's,0.00459011749748256,0
-base_2007,0.2,Toronto and Oshawa,0.3464497833816914,0
-base_2007,0.2,Victoria,0.5740065341040995,0
-base_2007,0.21,Charlottetown,0.03665703130592349,0
-base_2007,0.21,Edmonton,0.0202695850084469,0
-base_2007,0.21,St. Catharines-Niagara,0.026748019673964264,0
-base_2007,0.21,St. John's,0.002928404680080157,0
-base_2007,0.21,Toronto and Oshawa,0.3444091649592321,0
-base_2007,0.21,Victoria,0.5689877943723529,0
-base_2007,0.22,Charlottetown,0.039927579878693574,0
-base_2007,0.22,Edmonton,0.02190244711302189,0
-base_2007,0.22,St. Catharines-Niagara,0.030432156526096526,0
-base_2007,0.22,St. John's,0.0013238870863459783,0
-base_2007,0.22,Toronto and Oshawa,0.3422908301388984,0
-base_2007,0.22,Victoria,0.5641230992569436,0
-base_2007,0.23,Charlottetown,0.042737617773674075,0
-base_2007,0.23,Edmonton,0.02325853729309831,0
-base_2007,0.23,St. Catharines-Niagara,0.033943821972991596,0
-base_2007,0.23,Toronto and Oshawa,0.3401646577954712,0
-base_2007,0.23,Victoria,0.5598953651647649,0
-base_2007,0.24,Charlottetown,0.04357063451136491,0
-base_2007,0.24,Edmonton,0.023525478766657948,0
-base_2007,0.24,St. Catharines-Niagara,0.035982962383429073,0
-base_2007,0.24,Toronto and Oshawa,0.33836365831334253,0
-base_2007,0.24,Victoria,0.5585572660252053,0
-base_2007,0.25,Charlottetown,0.044395697116430724,0
-base_2007,0.25,Edmonton,0.023783608402452108,0
-base_2007,0.25,St. Catharines-Niagara,0.03804891584699646,0
-base_2007,0.25,Toronto and Oshawa,0.33654792138363787,0
-base_2007,0.25,Victoria,0.5572238572504827,0
-base_2007,0.26,Charlottetown,0.04521313757261026,0
-base_2007,0.26,Edmonton,0.024033293982485854,0
-base_2007,0.26,St. Catharines-Niagara,0.04014056326019896,0
-base_2007,0.26,Toronto and Oshawa,0.334718062107107,0
-base_2007,0.26,Victoria,0.555894943077598,0
-base_2007,0.27,Charlottetown,0.046023269642353704,0
-base_2007,0.27,Edmonton,0.02427488310264866,0
-base_2007,0.27,St. Catharines-Niagara,0.042256846942754604,0
-base_2007,0.27,Toronto and Oshawa,0.3328746618240256,0
-base_2007,0.27,Victoria,0.5545703384882174,0
-base_2007,0.28,Charlottetown,0.046826390100020245,0
-base_2007,0.28,Edmonton,0.02450870453889024,0
-base_2007,0.28,St. Catharines-Niagara,0.0443967664805349,0
-base_2007,0.28,Toronto and Oshawa,0.3310182703990698,0
-base_2007,0.28,Victoria,0.5532498684814848,0
-base_2007,0.29,Charlottetown,0.04762277986625878,0
-base_2007,0.29,Edmonton,0.024735069503922343,0
-base_2007,0.29,St. Catharines-Niagara,0.046559374901612285,0
-base_2007,0.29,Toronto and Oshawa,0.329149408323102,0
-base_2007,0.29,Victoria,0.5519333674051047,0
-base_2007,0.3,Charlottetown,0.04841270505269087,0
-base_2007,0.3,Edmonton,0.0249542728045514,0
-base_2007,0.3,St. Catharines-Niagara,0.04874377515468327,0
-base_2007,0.3,Toronto and Oshawa,0.3272685686487593,0
-base_2007,0.3,Victoria,0.5506206783393152,0
-base_2007,0.31,Charlottetown,0.049196417925058536,0
-base_2007,0.31,Edmonton,0.025166593908683813,0
-base_2007,0.31,St. Catharines-Niagara,0.050949116862333874,0
-base_2007,0.31,Toronto and Oshawa,0.3253762187749795,0
-base_2007,0.31,Victoria,0.5493116525289442,0
-base_2007,0.32,Charlottetown,0.04997415779216785,0
-base_2007,0.32,Edmonton,0.02537229793012538,0
-base_2007,0.32,St. Catharines-Niagara,0.05317459332444469,0
-base_2007,0.32,Toronto and Oshawa,0.3234728020940412,0
-base_2007,0.32,Victoria,0.5480061488592207,0
-base_2007,0.33,Charlottetown,0.05068751591139016,0
-base_2007,0.33,Edmonton,0.025902365787919938,0
-base_2007,0.33,St. Catharines-Niagara,0.055099750565551595,0
+mixed,0.6,Victoria,0.6778252302453559,0
+base_2007,0.0,Charlottetown,0.165430643631613,0
+base_2007,0.0,Toronto and Oshawa,0.30219712330393017,0
+base_2007,0.0,Victoria,0.5323722330644562,-1.5266610957403373
+base_2007,0.01,Charlottetown,0.1345076848338518,0
+base_2007,0.01,Ottawa-Gatineau,0.012033033899040427,0
+base_2007,0.01,Toronto and Oshawa,0.3084011798725144,0
+base_2007,0.01,Victoria,0.545058101394593,-1.3522782927720531
+base_2007,0.02,Charlottetown,0.10358472603610001,0
+base_2007,0.02,Ottawa-Gatineau,0.024066067798076036,0
+base_2007,0.02,Toronto and Oshawa,0.3146052364410973,0
+base_2007,0.02,Victoria,0.5577439697247268,-1.1858281520918372
+base_2007,0.03,Charlottetown,0.07266176723833995,0
+base_2007,0.03,Ottawa-Gatineau,0.03609910169711457,0
+base_2007,0.03,Toronto and Oshawa,0.3208092930096815,0
+base_2007,0.03,Victoria,0.5704298380548637,-1.0267814269671403
+base_2007,0.04,Charlottetown,0.041738808440578236,0
+base_2007,0.04,Ottawa-Gatineau,0.0481321355961543,0
+base_2007,0.04,Toronto and Oshawa,0.327013349578266,0
+base_2007,0.04,Victoria,0.5831157063850015,-0.8746549263919609
+base_2007,0.05,Charlottetown,0.010815849642827174,0
+base_2007,0.05,Ottawa-Gatineau,0.0601651694951895,0
+base_2007,0.05,Toronto and Oshawa,0.33321740614684886,0
+base_2007,0.05,Victoria,0.5958015747151353,-0.7290066119704706
+base_2007,0.06,Ottawa-Gatineau,0.0571550814367903,0
+base_2007,0.06,St. John's,0.003428407695392047,0
+base_2007,0.06,Toronto and Oshawa,0.3361904009796934,0
+base_2007,0.06,Victoria,0.6032261098881244,-0.632138211781542
+base_2007,0.07,Ottawa-Gatineau,0.05224331126807897,0
+base_2007,0.07,St. John's,0.003987408943476778,0
+base_2007,0.07,Toronto and Oshawa,0.3396633439521781,0
+base_2007,0.07,Victoria,0.6041059358362658,-0.544095281612648
+base_2007,0.08,Ottawa-Gatineau,0.04733154109936542,0
+base_2007,0.08,St. John's,0.004546410191562155,0
+base_2007,0.08,Toronto and Oshawa,0.34313628692466425,0
+base_2007,0.08,Victoria,0.6049857617844085,-0.4563084317001707
+base_2007,0.09,Ottawa-Gatineau,0.04241977093065253,0
+base_2007,0.09,St. John's,0.0051054114396477945,0
+base_2007,0.09,Toronto and Oshawa,0.346609229897149,0
+base_2007,0.09,Victoria,0.6058655877325507,-0.3687765464202099
+base_2007,0.1,Ottawa-Gatineau,0.037508000761941024,0
+base_2007,0.1,St. John's,0.005664412687732258,0
+base_2007,0.1,Toronto and Oshawa,0.3500821728696344,0
+base_2007,0.1,Victoria,0.6067454136806918,-0.28149851661972636
+base_2007,0.11,Ottawa-Gatineau,0.0325962305932282,0
+base_2007,0.11,St. John's,0.006223413935817308,0
+base_2007,0.11,Toronto and Oshawa,0.35355511584212,0
+base_2007,0.11,Victoria,0.6076252396288337,-0.19447323956983237
+base_2007,0.12,Ottawa-Gatineau,0.02768446042451485,0
+base_2007,0.12,St. John's,0.00678241518390311,0
+base_2007,0.12,Toronto and Oshawa,0.35702805881460536,0
+base_2007,0.12,Victoria,0.6085050655769768,-0.10769961891928957
+base_2007,0.13,Charlottetown,0.024651816474347513,0
+base_2007,0.13,Ottawa-Gatineau,0.01949073871595986,0
+base_2007,0.13,Toronto and Oshawa,0.36202098652038134,0
+base_2007,0.13,Victoria,0.5938364582893114,-0.019849443740384297
+base_2007,0.14,Charlottetown,0.030800377224388033,0
+base_2007,0.14,Edmonton,0.00287131301829469,0
+base_2007,0.14,Ottawa-Gatineau,0.013987599097185445,0
+base_2007,0.14,St. Catharines-Niagara,0.00239711266311751,0
+base_2007,0.14,Toronto and Oshawa,0.36120498661966977,0
+base_2007,0.14,Victoria,0.5887386113773447,0
+base_2007,0.15,Charlottetown,0.03775559565808979,0
+base_2007,0.15,Edmonton,0.00629134212694101,0
+base_2007,0.15,Ottawa-Gatineau,0.008688228066037003,0
+base_2007,0.15,St. Catharines-Niagara,0.005685314188801963,0
+base_2007,0.15,Toronto and Oshawa,0.35899321755022573,0
+base_2007,0.15,Victoria,0.5825863024099045,0
+base_2007,0.16,Charlottetown,0.04428657560480085,0
+base_2007,0.16,Edmonton,0.009432684016110277,0
+base_2007,0.16,Ottawa-Gatineau,0.0036914865469718,0
+base_2007,0.16,St. Catharines-Niagara,0.009174591715053674,0
+base_2007,0.16,Toronto and Oshawa,0.3566539888177568,0
+base_2007,0.16,Victoria,0.5767606732993058,0
+base_2007,0.17,Charlottetown,0.042616357968552954,0
+base_2007,0.17,Edmonton,0.012305404503983373,0
+base_2007,0.17,St. Catharines-Niagara,0.012819115621634106,0
+base_2007,0.17,St. John's,0.002320830513732564,0
+base_2007,0.17,Toronto and Oshawa,0.3537607407973091,0
+base_2007,0.17,Victoria,0.5761775505947877,0
+base_2007,0.18,Charlottetown,0.02598459425607059,0
+base_2007,0.18,Edmonton,0.014720829875964256,0
+base_2007,0.18,St. Catharines-Niagara,0.016354812414060373,0
+base_2007,0.18,St. John's,0.008106810426326216,0
+base_2007,0.18,Toronto and Oshawa,0.3502684102225523,0
+base_2007,0.18,Victoria,0.5845645428050261,0
+base_2007,0.19,Charlottetown,0.02969871837627431,0
+base_2007,0.19,Edmonton,0.016688731355513787,0
+base_2007,0.19,St. Catharines-Niagara,0.019699254322254497,0
+base_2007,0.19,St. John's,0.0063142799567979845,0
+base_2007,0.19,Toronto and Oshawa,0.34840554574613103,0
+base_2007,0.19,Victoria,0.5791934702430287,0
+base_2007,0.2,Charlottetown,0.03325154302467793,0
+base_2007,0.2,Edmonton,0.0185348008843901,0
+base_2007,0.2,St. Catharines-Niagara,0.02316722110765658,0
+base_2007,0.2,St. John's,0.004590117497482795,0
+base_2007,0.2,Toronto and Oshawa,0.346449783381692,0
+base_2007,0.2,Victoria,0.5740065341041012,0
+base_2007,0.21,Charlottetown,0.036657031305923425,0
+base_2007,0.21,Edmonton,0.02026958500844732,0
+base_2007,0.21,St. Catharines-Niagara,0.02674801967396384,0
+base_2007,0.21,St. John's,0.002928404680080145,0
+base_2007,0.21,Toronto and Oshawa,0.3444091649592326,0
+base_2007,0.21,Victoria,0.5689877943723531,0
+base_2007,0.22,Charlottetown,0.039927579878693914,0
+base_2007,0.22,Edmonton,0.02190244711302085,0
+base_2007,0.22,St. Catharines-Niagara,0.03043215652609702,0
+base_2007,0.22,St. John's,0.001323887086345915,0
+base_2007,0.22,Toronto and Oshawa,0.3422908301388981,0
+base_2007,0.22,Victoria,0.5641230992569441,0
+base_2007,0.23,Charlottetown,0.04273761777367417,0
+base_2007,0.23,Edmonton,0.02325853729309895,0
+base_2007,0.23,St. Catharines-Niagara,0.03394382197299171,0
+base_2007,0.23,Toronto and Oshawa,0.34016465779547084,0
+base_2007,0.23,Victoria,0.5598953651647639,0
+base_2007,0.24,Charlottetown,0.04357063451136497,0
+base_2007,0.24,Edmonton,0.023525478766657858,0
+base_2007,0.24,St. Catharines-Niagara,0.03598296238342911,0
+base_2007,0.24,Toronto and Oshawa,0.33836365831334236,0
+base_2007,0.24,Victoria,0.5585572660252051,0
+base_2007,0.25,Charlottetown,0.04439569711643073,0
+base_2007,0.25,Edmonton,0.023783608402452344,0
+base_2007,0.25,St. Catharines-Niagara,0.03804891584699643,0
+base_2007,0.25,Toronto and Oshawa,0.33654792138363826,0
+base_2007,0.25,Victoria,0.5572238572504831,0
+base_2007,0.26,Charlottetown,0.045213137572610244,0
+base_2007,0.26,Edmonton,0.024033293982486277,0
+base_2007,0.26,St. Catharines-Niagara,0.04014056326019882,0
+base_2007,0.26,Toronto and Oshawa,0.33471806210710736,0
+base_2007,0.26,Victoria,0.5558949430775981,0
+base_2007,0.27,Charlottetown,0.046023269642354245,0
+base_2007,0.27,Edmonton,0.024274883102648737,0
+base_2007,0.27,St. Catharines-Niagara,0.04225684694275496,0
+base_2007,0.27,Toronto and Oshawa,0.33287466182402525,0
+base_2007,0.27,Victoria,0.5545703384882172,0
+base_2007,0.28,Charlottetown,0.04682639010001969,0
+base_2007,0.28,Edmonton,0.024508704538891448,0
+base_2007,0.28,St. Catharines-Niagara,0.044396766480533714,0
+base_2007,0.28,Toronto and Oshawa,0.3310182703990706,0
+base_2007,0.28,Victoria,0.5532498684814844,0
+base_2007,0.29,Charlottetown,0.04762277986625919,0
+base_2007,0.29,Edmonton,0.02473506950392163,0
+base_2007,0.29,St. Catharines-Niagara,0.046559374901612924,0
+base_2007,0.29,Toronto and Oshawa,0.32914940832310147,0
+base_2007,0.29,Victoria,0.5519333674051048,0
+base_2007,0.3,Charlottetown,0.048412705052692136,0
+base_2007,0.3,Edmonton,0.024954272804543765,0
+base_2007,0.3,St. Catharines-Niagara,0.04874377515469146,0
+base_2007,0.3,Toronto and Oshawa,0.32726856864875403,0
+base_2007,0.3,Victoria,0.5506206783393187,0
+base_2007,0.31,Charlottetown,0.04919641792505536,0
+base_2007,0.31,Edmonton,0.0251665939086914,0
+base_2007,0.31,St. Catharines-Niagara,0.050949116862327885,0
+base_2007,0.31,Toronto and Oshawa,0.3253762187749844,0
+base_2007,0.31,Victoria,0.5493116525289421,0
+base_2007,0.32,Charlottetown,0.04997415779216927,0
+base_2007,0.32,Edmonton,0.025372297930121683,0
+base_2007,0.32,St. Catharines-Niagara,0.0531745933244468,0
+base_2007,0.32,Toronto and Oshawa,0.3234728020940392,0
+base_2007,0.32,Victoria,0.5480061488592217,0
+base_2007,0.33,Charlottetown,0.05068751591139043,0
+base_2007,0.33,Edmonton,0.02590236578792006,0
+base_2007,0.33,St. Catharines-Niagara,0.05509975056555143,0
 base_2007,0.33,Toronto and Oshawa,0.3217640335196921,0
-base_2007,0.33,Victoria,0.5465463342154462,0
-base_2007,0.34,Charlottetown,0.051302785223112456,0
-base_2007,0.34,Edmonton,0.026948065008071127,0
-base_2007,0.34,St. Catharines-Niagara,0.0565393154957095,0
-base_2007,0.34,Toronto and Oshawa,0.3203688367798758,0
-base_2007,0.34,Victoria,0.5448409974932311,0
-base_2007,0.35,Charlottetown,0.05191013681695067,0
-base_2007,0.35,Edmonton,0.028002049269340325,0
-base_2007,0.35,St. Catharines-Niagara,0.057983269931499624,0
-base_2007,0.35,Toronto and Oshawa,0.3189725025476481,0
+base_2007,0.33,Victoria,0.546546334215446,0
+base_2007,0.34,Charlottetown,0.051302785223112525,0
+base_2007,0.34,Edmonton,0.026948065008070704,0
+base_2007,0.34,St. Catharines-Niagara,0.056539315495709896,0
+base_2007,0.34,Toronto and Oshawa,0.3203688367798756,0
+base_2007,0.34,Victoria,0.5448409974932313,0
+base_2007,0.35,Charlottetown,0.05191013681695031,0
+base_2007,0.35,Edmonton,0.028002049269341144,0
+base_2007,0.35,St. Catharines-Niagara,0.05798326993149898,0
+base_2007,0.35,Toronto and Oshawa,0.3189725025476488,0
 base_2007,0.35,Victoria,0.5431320414345613,0
-base_2007,0.36,Charlottetown,0.05250985850652758,0
-base_2007,0.36,Edmonton,0.029064017405693657,0
-base_2007,0.36,St. Catharines-Niagara,0.05943145431185509,0
-base_2007,0.36,Toronto and Oshawa,0.317575072171515,0
-base_2007,0.36,Victoria,0.5414195976044085,0
-base_2007,0.37,Charlottetown,0.053102224322877686,0
-base_2007,0.37,Edmonton,0.03013368267309297,0
-base_2007,0.37,St. Catharines-Niagara,0.06088371671663986,0
-base_2007,0.37,Toronto and Oshawa,0.3161765850199204,0
-base_2007,0.37,Victoria,0.539703791267469,0
-base_2007,0.38,Charlottetown,0.05368749532970158,0
-base_2007,0.38,Edmonton,0.031210771896424565,0
-base_2007,0.38,St. Catharines-Niagara,0.06233991241468343,0
-base_2007,0.38,Toronto and Oshawa,0.31477707859836446,0
-base_2007,0.38,Victoria,0.5379847417608258,0
-base_2007,0.39,Charlottetown,0.054265920381424256,0
-base_2007,0.39,Edmonton,0.03229502467626746,0
-base_2007,0.39,St. Catharines-Niagara,0.06379990344351703,0
-base_2007,0.39,Toronto and Oshawa,0.313376588658314,0
-base_2007,0.39,Victoria,0.5362625628404774,0
-base_2007,0.4,Charlottetown,0.05483773682869398,0
-base_2007,0.4,Edmonton,0.03338619265066875,0
-base_2007,0.4,St. Catharines-Niagara,0.06526355821825518,0
-base_2007,0.4,Toronto and Oshawa,0.3119751492985533,0
-base_2007,0.4,Victoria,0.5345373630038286,0
-base_2007,0.41,Charlottetown,0.05540317117551708,0
-base_2007,0.41,Edmonton,0.03448403880752072,0
-base_2007,0.41,St. Catharines-Niagara,0.06673075116728387,0
-base_2007,0.41,Toronto and Oshawa,0.31057279305959395,0
-base_2007,0.41,Victoria,0.5328092457900843,0
-base_2007,0.42,Charlottetown,0.055962439691857636,0
-base_2007,0.42,Edmonton,0.03558833684354083,0
-base_2007,0.42,St. Catharines-Niagara,0.06820136239264246,0
-base_2007,0.42,Toronto and Oshawa,0.30916955101168236,0
-base_2007,0.42,Victoria,0.5310783100602768,0
-base_2007,0.43,Charlottetown,0.05651574898518273,0
-base_2007,0.43,Edmonton,0.03669887056621166,0
-base_2007,0.43,St. Catharines-Niagara,0.06967527735316459,0
-base_2007,0.43,Toronto and Oshawa,0.30776545283690976,0
-base_2007,0.43,Victoria,0.5293446502585312,0
-base_2007,0.44,Charlottetown,0.057063296534127575,0
-base_2007,0.44,Edmonton,0.03781543333535836,0
-base_2007,0.44,St. Catharines-Niagara,0.07115238656862011,0
-base_2007,0.44,Toronto and Oshawa,0.30636052690588117,0
-base_2007,0.44,Victoria,0.5276083566560129,0
-base_2007,0.45,Charlottetown,0.05758669670037591,0
-base_2007,0.45,Edmonton,0.039042306389086456,0
-base_2007,0.45,St. Catharines-Niagara,0.07253169273260787,0
-base_2007,0.45,Toronto and Oshawa,0.30501960384103866,0
-base_2007,0.45,Victoria,0.525819700336891,0
-base_2007,0.46,Charlottetown,0.05782960320327541,0
-base_2007,0.46,Edmonton,0.04182188232350043,0
-base_2007,0.46,St. Catharines-Niagara,0.07242014891253669,0
-base_2007,0.46,Toronto and Oshawa,0.30463741767886093,0
-base_2007,0.46,Victoria,0.5232909478818264,0
-base_2007,0.47,Charlottetown,0.05806361266606116,0
-base_2007,0.47,Edmonton,0.04462696235316157,0
-base_2007,0.47,St. Catharines-Niagara,0.07229236407546029,0
-base_2007,0.47,Toronto and Oshawa,0.304266801724879,0
-base_2007,0.47,Victoria,0.520750259180438,0
-base_2007,0.48,Charlottetown,0.058289003402220756,0
-base_2007,0.48,Edmonton,0.047456748669630365,0
-base_2007,0.48,St. Catharines-Niagara,0.0721488462660795,0
-base_2007,0.48,Toronto and Oshawa,0.3039073940446793,0
-base_2007,0.48,Victoria,0.5181980076173899,0
-base_2007,0.49,Charlottetown,0.05850604223691791,0
-base_2007,0.49,Edmonton,0.05031047639668961,0
-base_2007,0.49,St. Catharines-Niagara,0.07199008255784417,0
-base_2007,0.49,Toronto and Oshawa,0.30355884764390695,0
-base_2007,0.49,Victoria,0.5156345511646414,0
-base_2007,0.5,Charlottetown,0.05871498509371102,0
-base_2007,0.5,Edmonton,0.05318741190846559,0
-base_2007,0.5,St. Catharines-Niagara,0.07181654012397301,0
-base_2007,0.5,Toronto and Oshawa,0.30322082970526365,0
-base_2007,0.5,Victoria,0.5130602331685868,0
-base_2007,0.51,Charlottetown,0.058916077545680665,0
-base_2007,0.51,Edmonton,0.05608685124958222,0
-base_2007,0.51,St. Catharines-Niagara,0.07162866724350299,0
-base_2007,0.51,Toronto and Oshawa,0.3028930208717908,0
-base_2007,0.51,Victoria,0.5104753830894432,0
-base_2007,0.52,Charlottetown,0.05910955533345365,0
-base_2007,0.52,Edmonton,0.05900811865019514,0
-base_2007,0.52,St. Catharines-Niagara,0.07142689424691284,0
-base_2007,0.52,Toronto and Oshawa,0.3025751145732028,0
-base_2007,0.52,Victoria,0.5078803171962356,0
-base_2007,0.53,Charlottetown,0.05929564485242706,0
-base_2007,0.53,Edmonton,0.06195056512933015,0
-base_2007,0.53,St. Catharines-Niagara,0.07121163440552042,0
-base_2007,0.53,Toronto and Oshawa,0.30226681639227226,0
-base_2007,0.53,Victoria,0.5052753392204501,0
-base_2007,0.54,Charlottetown,0.05947456361130248,0
-base_2007,0.54,Edmonton,0.06491356718045273,0
-base_2007,0.54,St. Catharines-Niagara,0.07098328476851012,0
-base_2007,0.54,Toronto and Oshawa,0.30196784346852784,0
-base_2007,0.54,Victoria,0.5026607409712067,0
-base_2007,0.55,Charlottetown,0.05964652066388601,0
-base_2007,0.55,Edmonton,0.06789652553368074,0
-base_2007,0.55,St. Catharines-Niagara,0.07074222695115823,0
-base_2007,0.55,Toronto and Oshawa,0.30167792393671666,0
+base_2007,0.36,Charlottetown,0.05250985850651812,0
+base_2007,0.36,Edmonton,0.029064017405716895,0
+base_2007,0.36,St. Catharines-Niagara,0.05943145431183899,0
+base_2007,0.36,Toronto and Oshawa,0.317575072171526,0
+base_2007,0.36,Victoria,0.5414195976043972,0
+base_2007,0.37,Charlottetown,0.053102224322874154,0
+base_2007,0.37,Edmonton,0.030133682673097004,0
+base_2007,0.37,St. Catharines-Niagara,0.06088371671663712,0
+base_2007,0.37,Toronto and Oshawa,0.3161765850199228,0
+base_2007,0.37,Victoria,0.5397037912674679,0
+base_2007,0.38,Charlottetown,0.053687495329701296,0
+base_2007,0.38,Edmonton,0.031210771896424624,0
+base_2007,0.38,St. Catharines-Niagara,0.06233991241468352,0
+base_2007,0.38,Toronto and Oshawa,0.3147770785983645,0
+base_2007,0.38,Victoria,0.5379847417608259,0
+base_2007,0.39,Charlottetown,0.054265920381450644,0
+base_2007,0.39,Edmonton,0.03229502467619268,0
+base_2007,0.39,St. Catharines-Niagara,0.06379990344356501,0
+base_2007,0.39,Toronto and Oshawa,0.3133765886582822,0
+base_2007,0.39,Victoria,0.5362625628405161,0
+base_2007,0.4,Charlottetown,0.054837736828696325,0
+base_2007,0.4,Edmonton,0.033386192650660576,0
+base_2007,0.4,St. Catharines-Niagara,0.06526355821826102,0
+base_2007,0.4,Toronto and Oshawa,0.3119751492985495,0
+base_2007,0.4,Victoria,0.534537363003833,0
+base_2007,0.41,Charlottetown,0.05540317117550833,0
+base_2007,0.41,Edmonton,0.03448403880754932,0
+base_2007,0.41,St. Catharines-Niagara,0.06673075116726408,0
+base_2007,0.41,Toronto and Oshawa,0.31057279305960683,0
+base_2007,0.41,Victoria,0.5328092457900695,0
+base_2007,0.42,Charlottetown,0.05596243969186297,0
+base_2007,0.42,Edmonton,0.03558833684352331,0
+base_2007,0.42,St. Catharines-Niagara,0.06820136239265394,0
+base_2007,0.42,Toronto and Oshawa,0.30916955101167487,0
+base_2007,0.42,Victoria,0.531078310060286,0
+base_2007,0.43,Charlottetown,0.05651574898518232,0
+base_2007,0.43,Edmonton,0.03669887056621237,0
+base_2007,0.43,St. Catharines-Niagara,0.0696752773531638,0
+base_2007,0.43,Toronto and Oshawa,0.30776545283691026,0
+base_2007,0.43,Victoria,0.5293446502585308,0
+base_2007,0.44,Charlottetown,0.05706329653412779,0
+base_2007,0.44,Edmonton,0.03781543333535723,0
+base_2007,0.44,St. Catharines-Niagara,0.07115238656862102,0
+base_2007,0.44,Toronto and Oshawa,0.3063605269058804,0
+base_2007,0.44,Victoria,0.5276083566560132,0
+base_2007,0.45,Charlottetown,0.057586696700375944,0
+base_2007,0.45,Edmonton,0.039042306389085894,0
+base_2007,0.45,St. Catharines-Niagara,0.07253169273260825,0
+base_2007,0.45,Toronto and Oshawa,0.3050196038410385,0
+base_2007,0.45,Victoria,0.5258197003368914,0
+base_2007,0.46,Charlottetown,0.05782960320327529,0
+base_2007,0.46,Edmonton,0.0418218823235012,0
+base_2007,0.46,St. Catharines-Niagara,0.0724201489125364,0
+base_2007,0.46,Toronto and Oshawa,0.30463741767886116,0
+base_2007,0.46,Victoria,0.5232909478818261,0
+base_2007,0.47,Charlottetown,0.058063612666061554,0
+base_2007,0.47,Edmonton,0.044626962353160625,0
+base_2007,0.47,St. Catharines-Niagara,0.07229236407546111,0
+base_2007,0.47,Toronto and Oshawa,0.3042668017248783,0
+base_2007,0.47,Victoria,0.5207502591804382,0
+base_2007,0.48,Charlottetown,0.05828900340222143,0
+base_2007,0.48,Edmonton,0.04745674866962908,0
+base_2007,0.48,St. Catharines-Niagara,0.07214884626608063,0
+base_2007,0.48,Toronto and Oshawa,0.3039073940446784,0
+base_2007,0.48,Victoria,0.5181980076173903,0
+base_2007,0.49,Charlottetown,0.05850604223691829,0
+base_2007,0.49,Edmonton,0.050310476396688536,0
+base_2007,0.49,St. Catharines-Niagara,0.07199008255784477,0
+base_2007,0.49,Toronto and Oshawa,0.3035588476439065,0
+base_2007,0.49,Victoria,0.5156345511646419,0
+base_2007,0.5,Charlottetown,0.058714985093711106,0
+base_2007,0.5,Edmonton,0.05318741190846572,0
+base_2007,0.5,St. Catharines-Niagara,0.07181654012397244,0
+base_2007,0.5,Toronto and Oshawa,0.3032208297052641,0
+base_2007,0.5,Victoria,0.513060233168587,0
+base_2007,0.51,Charlottetown,0.05891607754568063,0
+base_2007,0.51,Edmonton,0.05608685124958254,0
+base_2007,0.51,St. Catharines-Niagara,0.07162866724350277,0
+base_2007,0.51,Toronto and Oshawa,0.30289302087179093,0
+base_2007,0.51,Victoria,0.5104753830894428,0
+base_2007,0.52,Charlottetown,0.05910955533345346,0
+base_2007,0.52,Edmonton,0.059008118650195916,0
+base_2007,0.52,St. Catharines-Niagara,0.07142689424691195,0
+base_2007,0.52,Toronto and Oshawa,0.30257511457320346,0
+base_2007,0.52,Victoria,0.5078803171962354,0
+base_2007,0.53,Charlottetown,0.059295644852427214,0
+base_2007,0.53,Edmonton,0.061950565129331524,0
+base_2007,0.53,St. Catharines-Niagara,0.07121163440551932,0
+base_2007,0.53,Toronto and Oshawa,0.302266816392273,0
+base_2007,0.53,Victoria,0.5052753392204495,0
+base_2007,0.54,Charlottetown,0.05947456361130262,0
+base_2007,0.54,Edmonton,0.06491356718045348,0
+base_2007,0.54,St. Catharines-Niagara,0.07098328476850924,0
+base_2007,0.54,Toronto and Oshawa,0.3019678434685284,0
+base_2007,0.54,Victoria,0.5026607409712063,0
+base_2007,0.55,Charlottetown,0.05964652066388624,0
+base_2007,0.55,Edmonton,0.06789652553367967,0
+base_2007,0.55,St. Catharines-Niagara,0.07074222695115953,0
+base_2007,0.55,Toronto and Oshawa,0.3016779239367156,0
 base_2007,0.55,Victoria,0.5000368029145584,0
-base_2007,0.56,Charlottetown,0.05981171701595232,0
-base_2007,0.56,Edmonton,0.07089886398947386,0
-base_2007,0.56,St. Catharines-Niagara,0.07048882787753859,0
-base_2007,0.56,Toronto and Oshawa,0.3013967963976955,0
-base_2007,0.56,Victoria,0.49740379471933954,0
-base_2007,0.57,Charlottetown,0.059970346008838805,0
-base_2007,0.57,Edmonton,0.07392002831903026,0
-base_2007,0.57,St. Catharines-Niagara,0.07022344048075124,0
-base_2007,0.57,Toronto and Oshawa,0.3011242094195841,0
-base_2007,0.57,Victoria,0.4947619757717955,0
-base_2007,0.58,Charlottetown,0.06012259368130597,0
-base_2007,0.58,Edmonton,0.07695948522698359,0
-base_2007,0.58,St. Catharines-Niagara,0.06994640436347693,0
-base_2007,0.58,Toronto and Oshawa,0.3008599210671809,0
-base_2007,0.58,Victoria,0.4921115956610525,0
-base_2007,0.59,Charlottetown,0.060268639111088915,0
-base_2007,0.59,Edmonton,0.08001672137231723,0
-base_2007,0.59,St. Catharines-Niagara,0.06965804642145895,0
-base_2007,0.59,Toronto and Oshawa,0.300603698457791,0
-base_2007,0.59,Victoria,0.48945289463734365,0
-base_2007,0.6,Charlottetown,0.06040865473745672,0
-base_2007,0.6,Edmonton,0.08309124244372226,0
-base_2007,0.6,St. Catharines-Niagara,0.06935868143231613,0
-base_2007,0.6,Toronto and Oshawa,0.300355317341752,0
-base_2007,0.6,Victoria,0.4867861040447529,0
-base_2013,0.0,Charlottetown,0.08780133114649918,0
-base_2013,0.0,Ottawa-Gatineau,0.29102312557108617,0
-base_2013,0.0,Toronto and Oshawa,0.26239487537685496,0
-base_2013,0.0,Victoria,0.3587806679055598,-4.610430195169722
-base_2013,0.01,Charlottetown,0.1889131334479685,0
-base_2013,0.01,Ottawa-Gatineau,0.1440459608258933,0
-base_2013,0.01,Toronto and Oshawa,0.2331657898071112,0
-base_2013,0.01,Victoria,0.433875115919027,-3.7778464613317584
-base_2013,0.02,Charlottetown,0.28756717622820754,0
-base_2013,0.02,Toronto and Oshawa,0.20459708863735293,0
-base_2013,0.02,Victoria,0.5078357351344395,-3.195675758447893
-base_2013,0.03,Charlottetown,0.2654413819648573,0
-base_2013,0.03,Toronto and Oshawa,0.2084811638793623,0
-base_2013,0.03,Victoria,0.5260774541557806,-2.9404553871820074
-base_2013,0.04,Charlottetown,0.24331558770150727,0
-base_2013,0.04,Toronto and Oshawa,0.21236523912137154,0
-base_2013,0.04,Victoria,0.5443191731771213,-2.7023413701677326
-base_2013,0.05,Charlottetown,0.2211897934381571,0
-base_2013,0.05,Toronto and Oshawa,0.21624931436338082,0
-base_2013,0.05,Victoria,0.5625608921984622,-2.479669624572084
-base_2013,0.06,Charlottetown,0.19906399917480702,0
-base_2013,0.06,Toronto and Oshawa,0.22013338960539008,0
-base_2013,0.06,Victoria,0.5808026112198028,-2.2709851281336557
-base_2013,0.07,Charlottetown,0.17693820491145681,0
-base_2013,0.07,Toronto and Oshawa,0.22401746484739937,0
-base_2013,0.07,Victoria,0.5990443302411438,-2.0750100882611777
+base_2007,0.56,Charlottetown,0.05981171701595305,0
+base_2007,0.56,Edmonton,0.07089886398947233,0
+base_2007,0.56,St. Catharines-Niagara,0.07048882787753996,0
+base_2007,0.56,Toronto and Oshawa,0.30139679639769446,0
+base_2007,0.56,Victoria,0.49740379471934004,0
+base_2007,0.57,Charlottetown,0.05997034600883896,0
+base_2007,0.57,Edmonton,0.07392002831903052,0
+base_2007,0.57,St. Catharines-Niagara,0.07022344048075134,0
+base_2007,0.57,Toronto and Oshawa,0.30112420941958395,0
+base_2007,0.57,Victoria,0.4947619757717952,0
+base_2007,0.58,Charlottetown,0.06012259368130818,0
+base_2007,0.58,Edmonton,0.07695948522697788,0
+base_2007,0.58,St. Catharines-Niagara,0.06994640436348042,0
+base_2007,0.58,Toronto and Oshawa,0.30085992106717846,0
+base_2007,0.58,Victoria,0.49211159566105533,0
+base_2007,0.59,Charlottetown,0.060268639111088214,0
+base_2007,0.59,Edmonton,0.08001672137231858,0
+base_2007,0.59,St. Catharines-Niagara,0.06965804642145886,0
+base_2007,0.59,Toronto and Oshawa,0.3006036984577911,0
+base_2007,0.59,Victoria,0.4894528946373429,0
+base_2007,0.6,Charlottetown,0.06040865473745649,0
+base_2007,0.6,Edmonton,0.0830912424437227,0
+base_2007,0.6,St. Catharines-Niagara,0.0693586814323164,0
+base_2007,0.6,Toronto and Oshawa,0.30035531734175175,0
+base_2007,0.6,Victoria,0.4867861040447524,0
+base_2013,0.0,Charlottetown,0.08780133114649821,0
+base_2013,0.0,Ottawa-Gatineau,0.291023125571088,0
+base_2013,0.0,Toronto and Oshawa,0.26239487537685524,0
+base_2013,0.0,Victoria,0.35878066790555846,-4.61043019516974
+base_2013,0.01,Charlottetown,0.1889131334479615,0
+base_2013,0.01,Ottawa-Gatineau,0.14404596082590296,0
+base_2013,0.01,Toronto and Oshawa,0.2331657898071132,0
+base_2013,0.01,Victoria,0.4338751159190228,-3.7778464613317975
+base_2013,0.02,Charlottetown,0.2875671762282077,0
+base_2013,0.02,Toronto and Oshawa,0.204597088637353,0
+base_2013,0.02,Victoria,0.5078357351344391,-3.1956757584478934
+base_2013,0.03,Charlottetown,0.2654413819648607,0
+base_2013,0.03,Toronto and Oshawa,0.2084811638793616,0
+base_2013,0.03,Victoria,0.526077454155778,-2.9404553871820482
+base_2013,0.04,Charlottetown,0.2433155877015066,0
+base_2013,0.04,Toronto and Oshawa,0.21236523912137165,0
+base_2013,0.04,Victoria,0.5443191731771219,-2.7023413701677264
+base_2013,0.05,Charlottetown,0.2211897934381561,0
+base_2013,0.05,Toronto and Oshawa,0.21624931436338113,0
+base_2013,0.05,Victoria,0.5625608921984626,-2.4796696245720717
+base_2013,0.06,Charlottetown,0.19906399917480647,0
+base_2013,0.06,Toronto and Oshawa,0.2201333896053902,0
+base_2013,0.06,Victoria,0.5808026112198035,-2.2709851281336504
+base_2013,0.07,Charlottetown,0.1769382049114572,0
+base_2013,0.07,Toronto and Oshawa,0.2240174648473995,0
+base_2013,0.07,Victoria,0.5990443302411435,-2.075010088261178
 base_2013,0.08,Charlottetown,0.154812410648107,0
 base_2013,0.08,Toronto and Oshawa,0.22790154008940858,0
-base_2013,0.08,Victoria,0.6172860492624844,-1.8906177550344183
-base_2013,0.09,Charlottetown,0.13268661638475665,0
-base_2013,0.09,Toronto and Oshawa,0.23178561533141795,0
-base_2013,0.09,Victoria,0.6355277682838255,-1.7168107441185732
-base_2013,0.1,Charlottetown,0.11056082212140597,0
-base_2013,0.1,Toronto and Oshawa,0.2356696905734273,0
-base_2013,0.1,Victoria,0.6537694873051667,-1.5527029887312618
-base_2013,0.11,Charlottetown,0.08843502785805683,0
-base_2013,0.11,Toronto and Oshawa,0.23955376581543641,0
-base_2013,0.11,Victoria,0.6720112063265068,-1.3975046310885681
-base_2013,0.12,Charlottetown,0.06630923359470724,0
+base_2013,0.08,Victoria,0.6172860492624844,-1.8906177550344179
+base_2013,0.09,Charlottetown,0.13268661638475804,0
+base_2013,0.09,Toronto and Oshawa,0.2317856153314179,0
+base_2013,0.09,Victoria,0.6355277682838237,-1.7168107441185796
+base_2013,0.1,Charlottetown,0.11056082212140725,0
+base_2013,0.1,Toronto and Oshawa,0.235669690573427,0
+base_2013,0.1,Victoria,0.6537694873051658,-1.5527029887312724
+base_2013,0.11,Charlottetown,0.08843502785805823,0
+base_2013,0.11,Toronto and Oshawa,0.23955376581543597,0
+base_2013,0.11,Victoria,0.6720112063265057,-1.3975046310885804
+base_2013,0.12,Charlottetown,0.06630923359470654,0
 base_2013,0.12,Toronto and Oshawa,0.24343784105744562,0
-base_2013,0.12,Victoria,0.6902529253478472,-1.2505093095467759
-base_2013,0.13,Charlottetown,0.0441834393313567,0
-base_2013,0.13,Toronto and Oshawa,0.24732191629945496,0
-base_2013,0.13,Victoria,0.7084946443691883,-1.1110834096634985
-base_2013,0.14,Ottawa-Gatineau,0.02630666471449938,0
-base_2013,0.14,Toronto and Oshawa,0.2571327409152343,0
-base_2013,0.14,Victoria,0.7165605943702661,-0.9773300631903931
-base_2013,0.15,Toronto and Oshawa,0.2550865683459559,0
-base_2013,0.15,Victoria,0.7449134316540441,-0.8529637589441686
-base_2013,0.16,Toronto and Oshawa,0.2578348164022108,0
-base_2013,0.16,Victoria,0.7421651835977893,-0.810471881552959
-base_2013,0.17,Toronto and Oshawa,0.26058306445846585,0
-base_2013,0.17,Victoria,0.7394169355415341,-0.767664138473975
-base_2013,0.18,Toronto and Oshawa,0.26333131251472086,0
-base_2013,0.18,Victoria,0.736668687485279,-0.7245369945606467
+base_2013,0.12,Victoria,0.6902529253478477,-1.250509309546772
+base_2013,0.13,Charlottetown,0.04418343933135806,0
+base_2013,0.13,Toronto and Oshawa,0.24732191629945455,0
+base_2013,0.13,Victoria,0.7084946443691875,-1.1110834096635098
+base_2013,0.14,Ottawa-Gatineau,0.02630666471449951,0
+base_2013,0.14,Toronto and Oshawa,0.25713274091523425,0
+base_2013,0.14,Victoria,0.7165605943702659,-0.9773300631903942
+base_2013,0.15,Toronto and Oshawa,0.2550865683459558,0
+base_2013,0.15,Victoria,0.7449134316540441,-0.8529637589441698
+base_2013,0.16,Toronto and Oshawa,0.2578348164022109,0
+base_2013,0.16,Victoria,0.7421651835977893,-0.8104718815529578
+base_2013,0.17,Toronto and Oshawa,0.26058306445846574,0
+base_2013,0.17,Victoria,0.739416935541534,-0.7676641384739757
+base_2013,0.18,Toronto and Oshawa,0.2633313125147208,0
+base_2013,0.18,Victoria,0.7366686874852792,-0.7245369945606482
 base_2013,0.19,Toronto and Oshawa,0.26607956057097576,0
 base_2013,0.19,Victoria,0.7339204394290242,-0.6810868617153768
-base_2013,0.2,Toronto and Oshawa,0.26882780862723077,0
-base_2013,0.2,Victoria,0.7311721913727692,-0.6373100978944062
-base_2013,0.21,Toronto and Oshawa,0.2715760566834857,0
-base_2013,0.21,Victoria,0.7284239433165142,-0.5932030060901666
+base_2013,0.2,Toronto and Oshawa,0.2688278086272307,0
+base_2013,0.2,Victoria,0.7311721913727691,-0.6373100978944063
+base_2013,0.21,Toronto and Oshawa,0.2715760566834859,0
+base_2013,0.21,Victoria,0.7284239433165143,-0.5932030060901653
 base_2013,0.22,Toronto and Oshawa,0.27432430473974073,0
-base_2013,0.22,Victoria,0.7256756952602592,-0.5487618332904911
-base_2013,0.23,Toronto and Oshawa,0.27707255279599574,0
-base_2013,0.23,Victoria,0.7229274472040043,-0.5039827694140926
+base_2013,0.22,Victoria,0.7256756952602593,-0.5487618332904917
+base_2013,0.23,Toronto and Oshawa,0.27707255279599585,0
+base_2013,0.23,Victoria,0.7229274472040043,-0.5039827694140914
 base_2013,0.24,Toronto and Oshawa,0.27982080085225075,0
 base_2013,0.24,Victoria,0.7201791991477493,-0.4588619462216654
-base_2013,0.25,Toronto and Oshawa,0.2825690489085057,0
-base_2013,0.25,Victoria,0.7174309510914941,-0.4133954362019644
-base_2013,0.26,Toronto and Oshawa,0.28531729696476066,0
-base_2013,0.26,Victoria,0.7146827030352393,-0.36757925143218245
-base_2013,0.27,Toronto and Oshawa,0.28806554502101556,0
-base_2013,0.27,Victoria,0.7119344549789844,-0.32140934241192276
-base_2013,0.28,Toronto and Oshawa,0.29081379307727057,0
-base_2013,0.28,Victoria,0.7091862069227294,-0.2748815968700702
-base_2013,0.29,Toronto and Oshawa,0.2935620411335255,0
-base_2013,0.29,Victoria,0.7064379588664746,-0.22799183854382057
+base_2013,0.25,Toronto and Oshawa,0.28256904890850576,0
+base_2013,0.25,Victoria,0.7174309510914945,-0.41339543620196545
+base_2013,0.26,Toronto and Oshawa,0.28531729696476094,0
+base_2013,0.26,Victoria,0.7146827030352392,-0.3675792514321781
+base_2013,0.27,Toronto and Oshawa,0.28806554502101545,0
+base_2013,0.27,Victoria,0.7119344549789844,-0.32140934241192404
+base_2013,0.28,Toronto and Oshawa,0.2908137930772706,0
+base_2013,0.28,Victoria,0.7091862069227294,-0.2748815968700695
+base_2013,0.29,Toronto and Oshawa,0.2935620411335254,0
+base_2013,0.29,Victoria,0.7064379588664745,-0.22799183854382124
 base_2013,0.3,Toronto and Oshawa,0.29631028918978064,0
-base_2013,0.3,Victoria,0.7036897108102194,-0.18073582592906728
-base_2013,0.31,Toronto and Oshawa,0.2990585372460354,0
-base_2013,0.31,Victoria,0.7009414627539645,-0.13310925100144416
+base_2013,0.3,Victoria,0.7036897108102195,-0.1807358259290679
+base_2013,0.31,Toronto and Oshawa,0.2990585372460355,0
+base_2013,0.31,Victoria,0.7009414627539645,-0.13310925100144352
 base_2013,0.32,Toronto and Oshawa,0.30180678530229055,0
 base_2013,0.32,Victoria,0.6981932146977095,-0.08510773790708505
-base_2013,0.33,Toronto and Oshawa,0.30455503335854545,0
-base_2013,0.33,Victoria,0.6954449666414546,-0.036726841622436605
-base_2013,0.34,Charlottetown,0.00197633657418935,0
-base_2013,0.34,Ottawa-Gatineau,0.00042730979359341994,0
-base_2013,0.34,St. Catharines-Niagara,0.0004947402991707521,0
-base_2013,0.34,Toronto and Oshawa,0.30660329508263195,0
-base_2013,0.34,Victoria,0.6904983182504146,0
-base_2013,0.35,Charlottetown,0.00987524640356502,0
-base_2013,0.35,Ottawa-Gatineau,0.0020612371381647744,0
-base_2013,0.35,St. Catharines-Niagara,0.0025497942985087843,0
-base_2013,0.35,Toronto and Oshawa,0.3064341684902665,0
+base_2013,0.33,Toronto and Oshawa,0.3045550333585455,0
+base_2013,0.33,Victoria,0.6954449666414546,-0.03672684162243597
+base_2013,0.34,Charlottetown,0.001976336574189456,0
+base_2013,0.34,Ottawa-Gatineau,0.0004273097935934428,0
+base_2013,0.34,St. Catharines-Niagara,0.0004947402991707779,0
+base_2013,0.34,Toronto and Oshawa,0.3066032950826318,0
+base_2013,0.34,Victoria,0.6904983182504142,0
+base_2013,0.35,Charlottetown,0.00987524640356503,0
+base_2013,0.35,Ottawa-Gatineau,0.0020612371381647726,0
+base_2013,0.35,St. Catharines-Niagara,0.002549794298508782,0
+base_2013,0.35,Toronto and Oshawa,0.30643416849026656,0
 base_2013,0.35,Victoria,0.6790795536694949,0
-base_2013,0.36,Charlottetown,0.01757299690375684,0
-base_2013,0.36,Ottawa-Gatineau,0.003538157766469989,0
-base_2013,0.36,St. Catharines-Niagara,0.004673815720908405,0
+base_2013,0.36,Charlottetown,0.017572996903756934,0
+base_2013,0.36,Ottawa-Gatineau,0.0035381577664699996,0
+base_2013,0.36,St. Catharines-Niagara,0.004673815720908439,0
 base_2013,0.36,Toronto and Oshawa,0.30615246150042963,0
-base_2013,0.36,Victoria,0.6680625681084351,0
-base_2013,0.37,Charlottetown,0.025080979438268716,0
-base_2013,0.37,Ottawa-Gatineau,0.004866962743044114,0
-base_2013,0.37,St. Catharines-Niagara,0.006862899040390369,0
-base_2013,0.37,Toronto and Oshawa,0.3057645493791172,0
-base_2013,0.37,Victoria,0.6574246093991798,0
-base_2013,0.38,Charlottetown,0.03240974120322511,0
-base_2013,0.38,Ottawa-Gatineau,0.0060558842519766965,0
-base_2013,0.38,St. Catharines-Niagara,0.009113428153540484,0
+base_2013,0.36,Victoria,0.668062568108435,0
+base_2013,0.37,Charlottetown,0.025080979438268605,0
+base_2013,0.37,Ottawa-Gatineau,0.00486696274304413,0
+base_2013,0.37,St. Catharines-Niagara,0.006862899040390367,0
+base_2013,0.37,Toronto and Oshawa,0.30576454937911707,0
+base_2013,0.37,Victoria,0.6574246093991797,0
+base_2013,0.38,Charlottetown,0.03240974120322501,0
+base_2013,0.38,Ottawa-Gatineau,0.00605588425197668,0
+base_2013,0.38,St. Catharines-Niagara,0.00911342815354046,0
 base_2013,0.38,Toronto and Oshawa,0.3052763349474238,0
-base_2013,0.38,Victoria,0.647144611443834,0
-base_2013,0.39,Charlottetown,0.039569062002240175,0
-base_2013,0.39,Ottawa-Gatineau,0.007112555520409649,0
-base_2013,0.39,St. Catharines-Niagara,0.011422050057262795,0
-base_2013,0.39,Toronto and Oshawa,0.3046932915492048,0
-base_2013,0.39,Victoria,0.6372030408708828,0
-base_2013,0.4,Charlottetown,0.04656802279200942,0
-base_2013,0.4,Ottawa-Gatineau,0.008044064319001813,0
-base_2013,0.4,St. Catharines-Niagara,0.013785651347945545,0
+base_2013,0.38,Victoria,0.6471446114438341,0
+base_2013,0.39,Charlottetown,0.03956906200224011,0
+base_2013,0.39,Ottawa-Gatineau,0.007112555520410032,0
+base_2013,0.39,St. Catharines-Niagara,0.011422050057263412,0
+base_2013,0.39,Toronto and Oshawa,0.30469329154920444,0
+base_2013,0.39,Victoria,0.6372030408708821,0
+base_2013,0.4,Charlottetown,0.04656802279200946,0
+base_2013,0.4,Ottawa-Gatineau,0.008044064319001879,0
+base_2013,0.4,St. Catharines-Niagara,0.013785651347945559,0
 base_2013,0.4,Toronto and Oshawa,0.30402050141314985,0
-base_2013,0.4,Victoria,0.6275817601278934,0
-base_2013,0.41,Charlottetown,0.0534150670096265,0
-base_2013,0.41,Ottawa-Gatineau,0.008857000828470095,0
-base_2013,0.41,St. Catharines-Niagara,0.01620133719540283,0
-base_2013,0.41,Toronto and Oshawa,0.30326268997510164,0
-base_2013,0.41,Victoria,0.6182639049913989,0
-base_2013,0.42,Charlottetown,0.06011805555316639,0
-base_2013,0.42,Ottawa-Gatineau,0.009557500552440116,0
-base_2013,0.42,St. Catharines-Niagara,0.0186664124927995,0
-base_2013,0.42,Toronto and Oshawa,0.30242425664836703,0
-base_2013,0.42,Victoria,0.6092337747532269,0
-base_2013,0.43,Charlottetown,0.06668431616881466,0
-base_2013,0.43,Ottawa-Gatineau,0.010151282864559852,0
-base_2013,0.43,St. Catharines-Niagara,0.02117836492428382,0
+base_2013,0.4,Victoria,0.6275817601278931,0
+base_2013,0.41,Charlottetown,0.0534150670096262,0
+base_2013,0.41,Ottawa-Gatineau,0.008857000828470227,0
+base_2013,0.41,St. Catharines-Niagara,0.016201337195403218,0
+base_2013,0.41,Toronto and Oshawa,0.3032626899751014,0
+base_2013,0.41,Victoria,0.618263904991399,0
+base_2013,0.42,Charlottetown,0.06011805555316625,0
+base_2013,0.42,Ottawa-Gatineau,0.009557500552440047,0
+base_2013,0.42,St. Catharines-Niagara,0.01866641249279946,0
+base_2013,0.42,Toronto and Oshawa,0.3024242566483671,0
+base_2013,0.42,Victoria,0.6092337747532273,0
+base_2013,0.43,Charlottetown,0.06668431616881461,0
+base_2013,0.43,Ottawa-Gatineau,0.01015128286455985,0
+base_2013,0.43,St. Catharines-Niagara,0.021178364924283877,0
 base_2013,0.43,Toronto and Oshawa,0.3015093024636149,0
-base_2013,0.43,Victoria,0.6004767335787268,0
-base_2013,0.44,Charlottetown,0.07312068789738184,0
-base_2013,0.44,Ottawa-Gatineau,0.010643685699411987,0
-base_2013,0.44,St. Catharines-Niagara,0.02373484972651503,0
-base_2013,0.44,Toronto and Oshawa,0.3005216549437133,0
-base_2013,0.44,Victoria,0.591979121732978,0
-base_2013,0.45,Charlottetown,0.07943356114735699,0
+base_2013,0.43,Victoria,0.6004767335787269,0
+base_2013,0.44,Charlottetown,0.07312068789738162,0
+base_2013,0.44,Ottawa-Gatineau,0.010643685699411924,0
+base_2013,0.44,St. Catharines-Niagara,0.023734849726514913,0
+base_2013,0.44,Toronto and Oshawa,0.30052165494371336,0
+base_2013,0.44,Victoria,0.5919791217329783,0
+base_2013,0.45,Charlottetown,0.07943356114735688,0
 base_2013,0.45,Ottawa-Gatineau,0.011039696829906246,0
-base_2013,0.45,St. Catharines-Niagara,0.02633367594962388,0
-base_2013,0.45,Toronto and Oshawa,0.2994648905309321,0
-base_2013,0.45,Victoria,0.5837281755421809,0
-base_2013,0.46,Charlottetown,0.08562891388848172,0
-base_2013,0.46,Ottawa-Gatineau,0.011343982116695154,0
-base_2013,0.46,St. Catharines-Niagara,0.028972794048258685,0
-base_2013,0.46,Toronto and Oshawa,0.29834235484295735,0
-base_2013,0.46,Victoria,0.5757119551036071,0
-base_2013,0.47,Charlottetown,0.09171234439703829,0
-base_2013,0.47,Ottawa-Gatineau,0.011560911066177121,0
-base_2013,0.47,St. Catharines-Niagara,0.03165028465486892,0
-base_2013,0.47,Toronto and Oshawa,0.2971571809990519,0
+base_2013,0.45,St. Catharines-Niagara,0.026333675949623915,0
+base_2013,0.45,Toronto and Oshawa,0.299464890530932,0
+base_2013,0.45,Victoria,0.583728175542181,0
+base_2013,0.46,Charlottetown,0.08562891388848173,0
+base_2013,0.46,Ottawa-Gatineau,0.011343982116695156,0
+base_2013,0.46,St. Catharines-Niagara,0.028972794048258723,0
+base_2013,0.46,Toronto and Oshawa,0.2983423548429574,0
+base_2013,0.46,Victoria,0.5757119551036072,0
+base_2013,0.47,Charlottetown,0.0917123443970383,0
+base_2013,0.47,Ottawa-Gatineau,0.011560911066177137,0
+base_2013,0.47,St. Catharines-Niagara,0.03165028465486884,0
+base_2013,0.47,Toronto and Oshawa,0.29715718099905203,0
 base_2013,0.47,Victoria,0.5679192788828638,0
-base_2013,0.48,Charlottetown,0.09747373705920176,0
-base_2013,0.48,Ottawa-Gatineau,0.011696690149433484,0
-base_2013,0.48,St. Catharines-Niagara,0.03394244555593639,0
-base_2013,0.48,St. John's,0.0004152779557142431,0
+base_2013,0.48,Charlottetown,0.09747373705920168,0
+base_2013,0.48,Ottawa-Gatineau,0.011696690149433465,0
+base_2013,0.48,St. Catharines-Niagara,0.033942445555936375,0
+base_2013,0.48,St. John's,0.00041527795571417444,0
 base_2013,0.48,Toronto and Oshawa,0.29614976905333973,0
-base_2013,0.48,Victoria,0.5603220802263743,0
-base_2013,0.49,Charlottetown,0.10250169649009601,0
-base_2013,0.49,Ottawa-Gatineau,0.011758572985770965,0
-base_2013,0.49,St. Catharines-Niagara,0.035033956986793006,0
-base_2013,0.49,St. John's,0.0020469750181068202,0
-base_2013,0.49,Toronto and Oshawa,0.29578050698831493,0
-base_2013,0.49,Victoria,0.5528782915309183,0
-base_2013,0.5,Charlottetown,0.10734777836965102,0
-base_2013,0.5,Ottawa-Gatineau,0.011744346785470395,0
-base_2013,0.5,St. Catharines-Niagara,0.03599603399835705,0
-base_2013,0.5,St. John's,0.003839334048696174,0
-base_2013,0.5,Toronto and Oshawa,0.29544795535836993,0
-base_2013,0.5,Victoria,0.5456245514394553,0
-base_2013,0.51,Charlottetown,0.11201978741776818,0
-base_2013,0.51,Ottawa-Gatineau,0.011657277535502495,0
-base_2013,0.51,St. Catharines-Niagara,0.03683423087361047,0
-base_2013,0.51,St. John's,0.0057854607295666684,0
-base_2013,0.51,Toronto and Oshawa,0.2951505388472485,0
-base_2013,0.51,Victoria,0.5385527045963037,0
-base_2013,0.52,Charlottetown,0.11652508809747043,0
-base_2013,0.52,Ottawa-Gatineau,0.011500446991597362,0
-base_2013,0.52,St. Catharines-Niagara,0.03755378858367772,0
-base_2013,0.52,St. John's,0.007878849644765575,0
+base_2013,0.48,Victoria,0.5603220802263745,0
+base_2013,0.49,Charlottetown,0.1025016964900953,0
+base_2013,0.49,Ottawa-Gatineau,0.011758572985771933,0
+base_2013,0.49,St. Catharines-Niagara,0.03503395698679357,0
+base_2013,0.49,St. John's,0.0020469750181063688,0
+base_2013,0.49,Toronto and Oshawa,0.29578050698831465,0
+base_2013,0.49,Victoria,0.5528782915309177,0
+base_2013,0.5,Charlottetown,0.1073477783696513,0
+base_2013,0.5,Ottawa-Gatineau,0.01174434678547048,0
+base_2013,0.5,St. Catharines-Niagara,0.03599603399835718,0
+base_2013,0.5,St. John's,0.003839334048695744,0
+base_2013,0.5,Toronto and Oshawa,0.29544795535837043,0
+base_2013,0.5,Victoria,0.5456245514394564,0
+base_2013,0.51,Charlottetown,0.11201978741776854,0
+base_2013,0.51,Ottawa-Gatineau,0.011657277535502187,0
+base_2013,0.51,St. Catharines-Niagara,0.03683423087361039,0
+base_2013,0.51,St. John's,0.005785460729566422,0
+base_2013,0.51,Toronto and Oshawa,0.29515053884724857,0
+base_2013,0.51,Victoria,0.538552704596304,0
+base_2013,0.52,Charlottetown,0.11652508809747046,0
+base_2013,0.52,Ottawa-Gatineau,0.011500446991597352,0
+base_2013,0.52,St. Catharines-Niagara,0.03755378858367774,0
+base_2013,0.52,St. John's,0.007878849644765464,0
 base_2013,0.52,Toronto and Oshawa,0.2948867710007967,0
-base_2013,0.52,Victoria,0.5316550556816921,0
-base_2013,0.53,Charlottetown,0.12087063522630526,0
-base_2013,0.53,Ottawa-Gatineau,0.011276765487985996,0
-base_2013,0.53,St. Catharines-Niagara,0.038159656572642954,0
-base_2013,0.53,St. John's,0.010113357239646804,0
-base_2013,0.53,Toronto and Oshawa,0.2946552480483118,0
-base_2013,0.53,Victoria,0.5249243374251071,0
-base_2013,0.54,Charlottetown,0.1250630020686558,0
-base_2013,0.54,Ottawa-Gatineau,0.010988983692995113,0
-base_2013,0.54,St. Catharines-Niagara,0.038656512749638335,0
-base_2013,0.54,St. John's,0.012483177005459556,0
+base_2013,0.52,Victoria,0.5316550556816922,0
+base_2013,0.53,Charlottetown,0.12087063522630324,0
+base_2013,0.53,Ottawa-Gatineau,0.011276765487985197,0
+base_2013,0.53,St. Catharines-Niagara,0.03815965657264091,0
+base_2013,0.53,St. John's,0.01011335723964879,0
+base_2013,0.53,Toronto and Oshawa,0.2946552480483122,0
+base_2013,0.53,Victoria,0.5249243374251081,0
+base_2013,0.54,Charlottetown,0.1250630020686559,0
+base_2013,0.54,Ottawa-Gatineau,0.010988983692995061,0
+base_2013,0.54,St. Catharines-Niagara,0.03865651274963832,0
+base_2013,0.54,St. John's,0.012483177005459584,0
 base_2013,0.54,Toronto and Oshawa,0.2944546432323482,0
-base_2013,0.54,Victoria,0.518353681250903,0
-base_2013,0.55,Charlottetown,0.12910840614754618,0
-base_2013,0.55,Ottawa-Gatineau,0.010639703410333453,0
-base_2013,0.55,St. Catharines-Niagara,0.03904878185799307,0
-base_2013,0.55,St. John's,0.014982816678431292,0
-base_2013,0.55,Toronto and Oshawa,0.29428370159882483,0
-base_2013,0.55,Victoria,0.5119365903068711,0
-base_2013,0.56,Charlottetown,0.13301273298903296,0
-base_2013,0.56,Ottawa-Gatineau,0.010231387515243062,0
-base_2013,0.56,St. Catharines-Niagara,0.03934065237309494,0
-base_2013,0.56,St. John's,0.017607077265100888,0
+base_2013,0.54,Victoria,0.5183536812509028,0
+base_2013,0.55,Charlottetown,0.1291084061475461,0
+base_2013,0.55,Ottawa-Gatineau,0.010639703410333486,0
+base_2013,0.55,St. Catharines-Niagara,0.03904878185799308,0
+base_2013,0.55,St. John's,0.014982816678431293,0
+base_2013,0.55,Toronto and Oshawa,0.2942837015988249,0
+base_2013,0.55,Victoria,0.5119365903068712,0
+base_2013,0.56,Charlottetown,0.13301273298903332,0
+base_2013,0.56,Ottawa-Gatineau,0.010231387515242983,0
+base_2013,0.56,St. Catharines-Niagara,0.03934065237309505,0
+base_2013,0.56,St. John's,0.017607077265100537,0
 base_2013,0.56,Toronto and Oshawa,0.2941412352044214,0
 base_2013,0.56,Victoria,0.5056669146531066,0
-base_2013,0.57,Charlottetown,0.13678155798983493,0
-base_2013,0.57,Ottawa-Gatineau,0.00976636910529443,0
-base_2013,0.57,St. Catharines-Niagara,0.03953609206464021,0
-base_2013,0.57,St. John's,0.02035103372549647,0
-base_2013,0.57,Toronto and Oshawa,0.29402611870278383,0
-base_2013,0.57,Victoria,0.49953882841195,0
-base_2013,0.58,Charlottetown,0.14042016657901019,0
-base_2013,0.58,Ottawa-Gatineau,0.009246859937303417,0
-base_2013,0.58,St. Catharines-Niagara,0.039638862344830696,0
-base_2013,0.58,St. John's,0.02321001716326982,0
+base_2013,0.57,Charlottetown,0.13678155798983585,0
+base_2013,0.57,Ottawa-Gatineau,0.009766369105294131,0
+base_2013,0.57,St. Catharines-Niagara,0.039536092064640316,0
+base_2013,0.57,St. John's,0.020351033725495803,0
+base_2013,0.57,Toronto and Oshawa,0.2940261187027838,0
+base_2013,0.57,Victoria,0.4995388284119498,0
+base_2013,0.58,Charlottetown,0.14042016657901024,0
+base_2013,0.58,Ottawa-Gatineau,0.00924685993730337,0
+base_2013,0.58,St. Catharines-Niagara,0.03963886234483068,0
+base_2013,0.58,St. John's,0.023210017163269876,0
 base_2013,0.58,Toronto and Oshawa,0.2939372852750614,0
 base_2013,0.58,Victoria,0.4935468087005244,0
-base_2013,0.59,Charlottetown,0.143933572826956,0
-base_2013,0.59,Ottawa-Gatineau,0.008674958214510144,0
-base_2013,0.59,St. Catharines-Niagara,0.03965253151159722,0
-base_2013,0.59,St. John's,0.02617959838739323,0
-base_2013,0.59,Toronto and Oshawa,0.29387372287383834,0
-base_2013,0.59,Victoria,0.487685616185705,0
-base_2013,0.6,Charlottetown,0.14732653663946282,0
-base_2013,0.6,Ottawa-Gatineau,0.0080526557816564,0
-base_2013,0.6,St. Catharines-Niagara,0.03958048698486843,0
-base_2013,0.6,St. John's,0.029255572723747385,0
-base_2013,0.6,Toronto and Oshawa,0.29383447075266067,0
-base_2013,0.6,Victoria,0.48195027711760424,0
+base_2013,0.59,Charlottetown,0.14393357282695593,0
+base_2013,0.59,Ottawa-Gatineau,0.008674958214510135,0
+base_2013,0.59,St. Catharines-Niagara,0.03965253151159721,0
+base_2013,0.59,St. John's,0.026179598387393192,0
+base_2013,0.59,Toronto and Oshawa,0.2938737228738384,0
+base_2013,0.59,Victoria,0.4876856161857052,0
+base_2013,0.6,Charlottetown,0.14732653663946266,0
+base_2013,0.6,Ottawa-Gatineau,0.008052655781656173,0
+base_2013,0.6,St. Catharines-Niagara,0.03958048698486801,0
+base_2013,0.6,St. John's,0.029255572723747857,0
+base_2013,0.6,Toronto and Oshawa,0.29383447075266134,0
+base_2013,0.6,Victoria,0.4819502771176054,0
