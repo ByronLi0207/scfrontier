@@ -311,3 +311,112 @@ def test_zero_at_a_donor_hull_boundary_uses_only_matching_donors() -> None:
     assert model.tolerance_to_zero() == 1
     assert model.breakdown(0).status == "no_exposure"
     assert model.breakdown(1).status == "zero"
+
+
+@pytest.mark.parametrize("scale", [1.0, -1.0])
+def test_tiny_strict_gap_survives_exact_fit_constraints(scale: float) -> None:
+    model = SyntheticControl(
+        [0] * 4, [[k, -k] for k in range(1, 5)], scale * 2**-48, [1, -1],
+    )
+    gap = scale * 2**-48
+    assert model.gap_range(0) == (gap, gap)
+    assert model.breakdown(0).status == "no_exposure"
+    exposure = [2**-49] * 2
+    result = model.breakdown(0, exposure if scale > 0 else None, exposure if scale < 0 else None)
+    assert result.status == "finite"
+    assert result.radius == 2
+
+
+def test_nearly_redundant_weak_fit_constraint() -> None:
+    model = SyntheticControl(
+        [0] * 4,
+        [[1, .2499999999, 0], [1, .25, 0], [.25, 0, .125], [.125, .375, 0]],
+        1, [2, 1, 0],
+    )
+    assert model.gap_range(.5) == pytest.approx((-1/3, 1))
+    assert model.breakdown(.5).status == "zero"
+
+
+@pytest.mark.parametrize(("treated", "donors", "exposure", "expected_range", "expected_radius"), [
+    (2, [-2, 0, -4, -4, -4, -4], [1.6, 1, 0, 0, 0, 0], (0, 6), 2),
+    (4, [0, 2, 0, 0, 0, 0], [2, 1.1, 0, 0, 0, 0], (-.2, 4), 2 / 1.1),
+])
+def test_common_post_translation_preserves_bounds_and_breakdown(
+    treated: float, donors: list[float], exposure: list[float],
+    expected_range: tuple[float, float], expected_radius: float,
+) -> None:
+    pre = [[1, 0, 0, 0, 0, 0], [0, 1, 0, 0, 0, 0]]
+    for offset in (0, 10**16):
+        model = SyntheticControl([0, 0], pre, offset + treated, [offset + value for value in donors])
+        assert model.gap_range(1, 2, exposure) == pytest.approx(expected_range, abs=1e-15)
+        result = model.breakdown(1, exposure)
+        assert result.radius == pytest.approx(expected_radius)
+        assert result.adjusted_gap == pytest.approx(0, abs=1e-15)
+
+
+def test_zero_fit_cap_does_not_drop_small_post_coefficients() -> None:
+    model = SyntheticControl(
+        [0, 0], [[0, 1, 0, 0, 0, 0], [0, 0, 1, 1, 1, 1]],
+        0, [-1e-9, 1e-9] + [-1e12] * 4,
+    )
+    assert model.gap_range(0) == (1e-9, 1e-9)
+    cap = model.tolerance_to_zero()
+    assert cap == .5
+    assert model.breakdown(cap).status == "zero"
+
+
+def test_tiny_strict_gap_between_unit_post_outcomes_needs_spillover() -> None:
+    model = SyntheticControl(
+        [0, 0], [[1, -1, 0, 0, 0, 0], [0, 0, 1, 1, 1, 1]],
+        1e-15, [-1, 1, 0, 0, 0, 0],
+    )
+    assert model.gap_range(0) == (1e-15, 1e-15)
+    assert model.breakdown(0).status == "no_exposure"
+    result = model.breakdown(0, [1e-18, 1e-18, 0, 0, 0, 0])
+    assert result.status == "finite"
+    assert result.radius == pytest.approx(1000)
+
+
+def test_exact_matching_donors_do_not_create_rounded_gap() -> None:
+    model = SyntheticControl(
+        [0, 0], [[1, -2, 0, 0, 0, 0], [0, 0, 1, 1, 1, 1]],
+        1, [1, 1, 0, 0, 0, 0],
+    )
+    cap = model.tolerance_to_zero()
+    assert cap == 0
+    assert model.gap_range(cap) == (0, 0)
+    assert model.breakdown(cap).status == "zero"
+    assert model.breakdown(cap, [1e-18] * 6).radius == 0
+
+
+def test_returned_minimax_cap_roundtrips_with_internal_roundoff() -> None:
+    model = SyntheticControl(
+        [2, 0, -1, -2],
+        [[2, 1, -3, 3, -1, 0], [-3, -1, 1, 3, -3, -3],
+         [0, 2, 2, -3, -2, -2], [-3, 2, 1, 3, 0, -3]],
+        0, [-3, 1, 3, 3, 2, -1],
+    )
+    cap, weights = model.fit()
+    assert cap == pytest.approx(1)
+    assert np.all(weights >= 0)
+    # Exact extrema at cap 1 are attained at distinct feasible vertices.
+    assert model.gap_range(cap) == pytest.approx((-6/29, 1))
+    with pytest.raises(ValueError, match="weights must be nonnegative"):
+        model.gap([1, -1e-16, 0, 0, 0, 0])
+
+
+def test_zero_fit_cap_roundtrips_on_panel_without_victoria() -> None:
+    panel = Path(__file__).resolve().parents[1] / "data/panel.csv"
+    with panel.open(encoding="utf-8", newline="") as file:
+        names, *rows = csv.reader(file)
+    values = np.array([row[1:] for row in rows], dtype=float)
+    treated, excluded = (names.index(name) - 1 for name in ("Vancouver", "Victoria"))
+    outcomes = 100 * np.log(values / values[0])
+    donors = np.delete(outcomes, (treated, excluded), axis=1)
+    model = SyntheticControl(outcomes[:54, treated], donors[:54], outcomes[55:, treated].mean(),
+                             donors[55:].mean(axis=0))
+    cap = model.tolerance_to_zero()
+    assert cap == pytest.approx(3.9195565080)
+    assert model.gap_range(cap)[0] <= 0 <= model.gap_range(cap)[1]
+    assert model.breakdown(cap).status == "zero"
+    assert model.breakdown(cap - 1e-6).status == "no_exposure"

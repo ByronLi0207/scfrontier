@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass
 from itertools import product
-from math import expm1, log, sqrt
+from math import ceil, expm1, log, sqrt
 from typing import Any
 
 import numpy as np
@@ -215,6 +215,8 @@ STRESS_GRID_DRIFTS = (0.0, 0.05, 0.12)
 STRESS_GRID_BUDGETS = (0.15, 0.35, 0.70)
 STRESS_BOOTSTRAP_SEED = 20261204
 STRESS_BOOTSTRAP_REPETITIONS = 400
+STRESS_CALIBRATION_SEED = 20261205
+STRESS_COVERAGE_TARGETS = (0.10, 0.25, 0.50, 0.75, 1.0)
 
 
 @dataclass(frozen=True)
@@ -240,10 +242,10 @@ STRESS_DESIGNS = (
 
 
 def stress_draws(
-    donor_pre: NDArray[np.float64], two_month_means: NDArray[np.float64],
+    donor_pre: NDArray[np.float64], two_month_means: NDArray[np.float64], *, seed: int = STRESS_SEED,
 ) -> Iterator[tuple[NDArray[np.float64], NDArray[np.float64], NDArray[np.float64], float, float]]:
     """Replay common training, window, residual and spillover draws for each design."""
-    rng = np.random.default_rng(STRESS_SEED)
+    rng = np.random.default_rng(seed)
     for _ in range(REPETITIONS):
         pre_weights = rng.dirichlet(STRESS_WEIGHT_CONCENTRATION)
         errors = rng.uniform(-STRESS_PRE_NOISE, STRESS_PRE_NOISE, len(donor_pre))
@@ -302,17 +304,77 @@ def matched_abstention(
     return rows
 
 
-def stress_grid(
+def interval_signs(intervals: NDArray[np.float64]) -> NDArray[np.int_]:
+    lower, upper = intervals[..., 0], intervals[..., 1]
+    return np.where(lower > TOLERANCE, 1, np.where(upper < -TOLERANCE, -1, 0))
+
+
+def risk_coverage(
+    calibration: NDArray[np.float64], evaluation: NDArray[np.float64], effects: NDArray[np.float64],
+) -> list[dict[str, Any]]:
+    """Freeze thresholds on pooled calibration margins, then score independent intervals.
+
+    Axes are design, method, paired draw and interval endpoint. Each design
+    has equal weight, and all designs within a draw share the underlying data.
+    """
+    rows = []
+    designs, _, draws, _ = evaluation.shape
+    expected_sign = np.sign(effects[:, None])
+    for index, method in enumerate(METHODS):
+        cal = calibration[:, index]
+        cal_signed = interval_signs(cal) != 0
+        cal_margin = np.maximum(cal[..., 0], -cal[..., 1])
+        ranked = np.sort(cal_margin[cal_signed])[::-1]
+
+        test = evaluation[:, index]
+        test_sign = interval_signs(test)
+        test_margin = np.maximum(test[..., 0], -test[..., 1])
+        for target in STRESS_COVERAGE_TARGETS:
+            quota = ceil(target * cal_signed.size)
+            # Once coverage exhausts the existing calls, keep all signful intervals.
+            threshold = float(ranked[quota - 1]) if quota < len(ranked) else 0.0
+            called = (test_sign != 0) & (test_margin >= threshold)
+            wrong = called & (test_sign != expected_sign)
+            call_count, wrong_count = int(called.sum()), int(wrong.sum())
+            calls_per_draw = called.mean(axis=0)
+            wrong_per_draw = wrong.mean(axis=0)
+            coverage = float(calls_per_draw.mean())
+            risk = wrong_count / call_count if call_count else None
+            # Use the shared draw as the Monte Carlo unit. The ratio error
+            # linearizes mean(wrong) / mean(called) at the frozen threshold.
+            risk_mcse = None if risk is None else float(
+                (wrong_per_draw - risk * calls_per_draw).std(ddof=1) / (sqrt(draws) * coverage)
+            )
+            rows.append({
+                "method": method,
+                "target_coverage": target,
+                "calibration_threshold": threshold,
+                "calibration_coverage": float(np.mean(cal_signed & (cal_margin >= threshold))),
+                "calibration_repetitions": calibration.shape[2],
+                "evaluation_coverage": coverage,
+                "evaluation_coverage_mcse": float(calls_per_draw.std(ddof=1) / sqrt(draws)),
+                "evaluation_call_count": call_count,
+                "incorrect_sign_count": wrong_count,
+                "wrong_given_call": risk,
+                "wrong_given_call_mcse": risk_mcse,
+                "repetitions": draws,
+                "designs": designs,
+            })
+    return rows
+
+
+GridCell = tuple[float, tuple[float, int | None], float]
+
+
+def stress_grid_bounds(
     donor_pre: NDArray[np.float64], two_month_means: NDArray[np.float64], down: NDArray[np.float64],
-) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
-    """Cross effects with all drift destinations using common donor-side intervals."""
-    profiles: list[tuple[float, int | None]] = [(0.0, None)]
-    profiles.extend((drift, target) for drift in STRESS_GRID_DRIFTS if drift > 0
-                    for target in range(len(STRESS_DONORS)))
-    cells = list(product(STRESS_GRID_EFFECTS, profiles, STRESS_GRID_BUDGETS))
+    cells: list[GridCell], *, seed: int,
+) -> NDArray[np.float64]:
+    """Cross effects and drift destinations using common donor-side intervals."""
     bounds = np.empty((len(cells), len(METHODS), REPETITIONS, 2))
     stable = STRESS_DESIGNS[0]
-    for draw, (pre_weights, treated_pre, untreated, _, quantile) in enumerate(stress_draws(donor_pre, two_month_means)):
+    draws = stress_draws(donor_pre, two_month_means, seed=seed)
+    for draw, (pre_weights, treated_pre, untreated, _, quantile) in enumerate(draws):
         min_shift, max_shift = stable.victoria_spillover
         observed = untreated + down * (min_shift + quantile * (max_shift - min_shift))
         # Effects and drift shift only the treated post-period outcome. Compute
@@ -331,10 +393,30 @@ def stress_grid(
             target_post = baseline_post if target is None else float(untreated[target])
             treated_post = (1 - drift) * baseline_post + drift * target_post + effect
             bounds[index, :, draw, :] = intervals[radius] + treated_post
+    return bounds
+
+
+def stress_grid(
+    donor_pre: NDArray[np.float64], two_month_means: NDArray[np.float64], down: NDArray[np.float64],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Report raw decisions, retrospective comparisons and frozen-threshold evaluation."""
+    profiles: list[tuple[float, int | None]] = [(0.0, None)]
+    profiles.extend((drift, target) for drift in STRESS_GRID_DRIFTS if drift > 0
+                    for target in range(len(STRESS_DONORS)))
+    cells = list(product(STRESS_GRID_EFFECTS, profiles, STRESS_GRID_BUDGETS))
+    calibration = stress_grid_bounds(donor_pre, two_month_means, down, cells, seed=STRESS_CALIBRATION_SEED)
+    bounds = stress_grid_bounds(donor_pre, two_month_means, down, cells, seed=STRESS_SEED)
+    risk_rows = []
+    for radius in STRESS_GRID_BUDGETS:
+        indices = [index for index, cell in enumerate(cells) if cell[2] == radius]
+        effects = np.array([cells[index][0] for index in indices])
+        for row in risk_coverage(calibration[indices], bounds[indices], effects):
+            risk_rows.append({"assumed_radius": radius, **row})
 
     bootstrap = np.random.default_rng(STRESS_BOOTSTRAP_SEED)
     bootstrap_indices = bootstrap.integers(REPETITIONS, size=(STRESS_BOOTSTRAP_REPETITIONS, REPETITIONS))
     legacy_rows, crossed_rows, matched_rows = [], [], []
+    stable = STRESS_DESIGNS[0]
     for (effect, (drift, target), radius), intervals in zip(cells, bounds, strict=True):
         # At zero drift and a budget that includes all generated donor shifts,
         # the joint interval contains truth in every replicate by construction.
@@ -351,7 +433,7 @@ def stress_grid(
         target_name = None if target is None else STRESS_DONORS[target]
         lower, upper = intervals[..., 0], intervals[..., 1]
         margins = np.maximum(lower, -upper)
-        signs = np.where(lower > TOLERANCE, 1, np.where(upper < -TOLERANCE, -1, 0))
+        signs = interval_signs(intervals)
         for method, estimates in zip(METHODS, signs, strict=True):
             row = {
                 **cell, "method": method, "repetitions": REPETITIONS,
@@ -362,7 +444,7 @@ def stress_grid(
                 legacy_rows.append(row)
         for row in matched_abstention(signs, margins, effect, bootstrap_indices):
             matched_rows.append({**cell, "drift_target": target_name, **row})
-    return legacy_rows, crossed_rows, matched_rows
+    return legacy_rows, crossed_rows, matched_rows, risk_rows
 
 
 def simulate_stress(donor_history: NDArray[np.float64]) -> dict[str, Any]:
@@ -470,7 +552,9 @@ def simulate_stress(donor_history: NDArray[np.float64]) -> dict[str, Any]:
             summary[metric], summary[f"{metric}_mcse"] = rate(indicators)
         summaries.append(summary)
 
-    grid_rows, crossed_grid_rows, matched_abstention_rows = stress_grid(donor_pre, two_month_means, down)
+    grid_rows, crossed_grid_rows, matched_abstention_rows, risk_coverage_rows = stress_grid(
+        donor_pre, two_month_means, down,
+    )
     return {
         "seed": STRESS_SEED,
         "repetitions_per_scenario": REPETITIONS,
@@ -489,4 +573,7 @@ def simulate_stress(donor_history: NDArray[np.float64]) -> dict[str, Any]:
         "matched_abstention_rows": matched_abstention_rows,
         "matched_abstention_bootstrap_seed": STRESS_BOOTSTRAP_SEED,
         "matched_abstention_bootstrap_repetitions": STRESS_BOOTSTRAP_REPETITIONS,
+        "risk_coverage_rows": risk_coverage_rows,
+        "risk_coverage_calibration_seed": STRESS_CALIBRATION_SEED,
+        "risk_coverage_evaluation_seed": STRESS_SEED,
     }

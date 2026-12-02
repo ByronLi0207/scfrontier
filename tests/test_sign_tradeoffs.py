@@ -81,6 +81,30 @@ def test_matched_abstention_estimates_recompute_ranks_and_quota_in_paired_bootst
     assert rows[0]["correct_sign_paired_bootstrap_se"] == pytest.approx(sqrt(1 / 48))
 
 
+def test_risk_coverage_freezes_threshold_and_accounts_for_paired_designs():
+    calibration = np.tile([[.10, 1], [.20, 1], [.30, 1], [.40, 1]], (2, 3, 1, 1))
+    evaluation = np.tile([[.15, .50], [-.70, -.30], [.90, .95], [-1.30, -1.10]], (2, 3, 1, 1))
+    effects = np.array([.1, .5])
+    row = next(row for row in simulate.risk_coverage(calibration, evaluation, effects)
+               if row["target_coverage"] == .50 and row["method"] == "joint")
+    assert row["calibration_threshold"] == .30
+    assert row["calibration_coverage"] == .50
+    assert row["evaluation_coverage"] == .75
+    assert row["evaluation_call_count"] == 6
+    assert row["incorrect_sign_count"] == 4
+    assert row["wrong_given_call"] == pytest.approx(2 / 3)
+    assert row["evaluation_coverage_mcse"] == pytest.approx(.25)
+    assert row["wrong_given_call_mcse"] == pytest.approx(sqrt(2 / 9) / 1.5)
+
+    abstention = next(row for row in simulate.risk_coverage(calibration, evaluation / 10, -effects)
+                      if row["target_coverage"] == .50 and row["method"] == "joint")
+    assert abstention["calibration_threshold"] == .30
+    assert abstention["calibration_coverage"] == .50
+    assert abstention["evaluation_coverage"] == 0
+    assert abstention["wrong_given_call"] is None
+    assert abstention["wrong_given_call_mcse"] is None
+
+
 def test_crossed_grid_keeps_all_drift_targets_and_matches_legacy_slice():
     path = Path(__file__).resolve().parents[1] / "validation" / "results.json"
     stress = json.loads(path.read_text(encoding="utf-8"))["stress_simulation"]
@@ -109,3 +133,29 @@ def test_crossed_grid_keeps_all_drift_targets_and_matches_legacy_slice():
         assert row["abstain_count"] == row["repetitions"] - common
         if common == 0:
             assert row["wrong_given_call"] is None
+
+
+def test_held_out_curve_reaches_the_raw_call_ceiling_at_each_budget():
+    path = Path(__file__).resolve().parents[1] / "validation" / "results.json"
+    stress = json.loads(path.read_text(encoding="utf-8"))["stress_simulation"]
+    assert stress["risk_coverage_calibration_seed"] != stress["risk_coverage_evaluation_seed"] == stress["seed"]
+    rows = stress["risk_coverage_rows"]
+    assert len(rows) == len(simulate.STRESS_GRID_BUDGETS) * len(simulate.STRESS_COVERAGE_TARGETS) * len(simulate.METHODS)
+    for budget in simulate.STRESS_GRID_BUDGETS:
+        for method in simulate.METHODS:
+            curve = [row for row in rows if row["assumed_radius"] == budget and row["method"] == method]
+            assert tuple(row["target_coverage"] for row in curve) == simulate.STRESS_COVERAGE_TARGETS
+            coverage = [row["evaluation_coverage"] for row in curve]
+            assert coverage == sorted(coverage)
+            thresholds = [row["calibration_threshold"] for row in curve]
+            assert thresholds == sorted(thresholds, reverse=True)
+            raw = [row for row in stress["crossed_grid_rows"]
+                   if row["assumed_radius"] == budget and row["method"] == method]
+            ceiling = curve[-1]
+            assert ceiling["calibration_threshold"] == 0
+            assert ceiling["designs"] == len(raw)
+            wrong = sum(row["incorrect_sign_count"] for row in raw)
+            calls = wrong + sum(row["correct_sign_count"] for row in raw)
+            assert ceiling["evaluation_call_count"] == calls
+            assert ceiling["incorrect_sign_count"] == wrong
+            assert ceiling["wrong_given_call"] == pytest.approx(wrong / calls)

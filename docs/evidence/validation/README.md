@@ -14,8 +14,11 @@ Run `make all` from the repository root to download and verify the official arch
 | [`policy_window.csv`](policy_window.csv) | Observed policy-window gap under the equal-length design |
 | [`monthly_policy_window.csv`](monthly_policy_window.csv) | August and September thresholds at the common pre-tax fit cap |
 | [`spatial_calibration.csv`](spatial_calibration.csv) | Selected-anchor folds for each focal market in the same pre-tax protocol |
-| [`spatial_calibration_markets.csv`](spatial_calibration_markets.csv) | Early budgets and late-window counts by focal market |
+| [`spatial_calibration_markets.csv`](spatial_calibration_markets.csv) | Early budget sources and late-window counts by focal market |
+| [`spatial_fixed_anchor.csv`](spatial_fixed_anchor.csv) | Later common-anchor forecasts and other-market percentile budgets |
+| [`spatial_fixed_anchor_references.csv`](spatial_fixed_anchor_references.csv) | Reference-market early maxima with the target market omitted from every fit |
 | [`counterfactual_error.csv`](counterfactual_error.csv) | Spillover thresholds and gap arithmetic under bounded post-window prediction error |
+| [`counterfactual_error_frontier.csv`](counterfactual_error_frontier.csv) | Three fixed prediction-error budgets evaluated across the full fit-slack grid |
 | [`common_fit_cap.csv`](common_fit_cap.csv) | Same-anchor scenario comparison at the baseline absolute cap |
 | [`weight_quantifiers.csv`](weight_quantifiers.csv) | Effect sets for at least one weight or for every weight under fixed common donor shifts |
 | [`victoria_volatility.csv`](victoria_volatility.csv) | Signed and absolute two-month changes in Victoria’s new-home price index before the tax |
@@ -61,11 +64,21 @@ Every two-month target uses the preceding 24 training months and a one-month gap
 
 The fixed budget covers **0 of 6** later pre-tax forecast gaps, which run from **+1.376472** to **+3.052228** log points. Target periods are disjoint, the training windows overlap, and outcomes can be serially dependent. The coverage count is descriptive. Using the same design for August–September 2016 yields an observed **+1.766328** gap after training on July 2014–June 2016. That observed gap combines any treatment effect and forecasting error. Direct evaluation requires an untreated comparison setting where the target no-tax outcome is observed. [Pre-tax fold estimates](blocked_calibration.csv) · [Observed policy window](policy_window.csv)
 
-### Spatial pre-policy backtest
+### Spatial and temporal pre-policy backtest
 
 We replay the same 24-month fit, one-month gap, eight early target blocks, six later target blocks, and anchor-selection rule with each of the **20** other markets as the focal outcome. Donors are the other markets in the balanced panel, including Vancouver. All outcome and fit dates in this diagnostic are pre-policy. Each early budget is the largest of that market's eight absolute errors at the selected anchor. A second budget for each target market takes the largest early budget across the other markets. This second calculation excludes the target's own errors while allowing its pre-tax history to serve as a donor when fitting another market.
 
-The 20 peers' own budgets cover **92 of 120** later gaps. Vancouver's **0.756354** early budget covers **80 of 120** peer gaps. The largest other-market rule covers **118 of 120** and also covers Vancouver's **6 of 6** later pre-tax gaps, at a budget of **5.425164** log points determined by Calgary's largest early error. The larger budget reflects a noisy comparison market and supplies a descriptive scale for the cost of pooling. Markets share dates and donors, and adjacent fits reuse training outcomes. These counts concern pre-tax forecast gaps. Their usefulness for the policy-period residual depends on how well historical forecast errors describe that unobserved residual. [Selected folds](spatial_calibration.csv) · [Market-level summaries](spatial_calibration_markets.csv)
+The 20 peers' own budgets cover **92 of 120** later gaps. Vancouver's **0.756354** early budget covers **80 of 120** peer gaps and **0 of 6** of its own. Calgary's early maximum of **5.425164** log points supplies the largest other-market budget for **19 of 20** peer markets and for Vancouver. Removing Calgary from the list of potential budget sources leaves the forecast fits, target markets and test blocks intact. This yields **111 of 120** peer gaps covered and lowers Vancouver's budget to **2.065153**, set by Regina.
+
+The common-anchor rule fixes January 2012 for every market. For each target market, the early reference forecasts exclude that market from both the outcome and the donor pool. Each reference fit uses 19 donors. The budget is the nearest-rank 90th percentile of the 20 reference-market maximum absolute early errors. It stays fixed across the six later blocks, whose target forecasts use all 20 available donors. Shared dates, common donors in the reference fits and overlapping training histories make the empirical fractions descriptive. The 90th percentile here ranks historical market maxima, with no nominal coverage level for a future Vancouver outcome.
+
+| Early budget rule | Later peer gaps covered | Later Vancouver gaps covered | Vancouver budget, log points |
+| --- | ---: | ---: | ---: |
+| Largest other-market maximum | 118/120 | 6/6 | 5.425164 |
+| Largest other-market maximum excluding Calgary as a budget source | 111/120 | 4/6 | 2.065153 |
+| Common January 2012 anchor, 90th percentile of other-market maxima | 107/120 | 5/6 | 2.213930 |
+
+All three pooled budgets exceed the **0.732961** needed to admit zero at the default fit cap with zero spillover. The pooled results therefore measure the trade-off between historical error accommodation and the conclusions available in the policy window. [Selected folds](spatial_calibration.csv) · [Market-level summaries](spatial_calibration_markets.csv) · [Common-anchor late folds](spatial_fixed_anchor.csv) · [Early reference maxima](spatial_fixed_anchor_references.csv)
 
 Victoria’s median absolute two-month change before the tax is **0.176848** log points, with a 90th percentile of **0.716967**. **2 of 52** absolute changes reach the default threshold of 0.955360, and no observed two-month fall reaches it. `results.json` also records differences between consecutive two-month averages. All these benchmarks describe observed changes over time. The sensitivity radius instead represents a hypothetical difference between observed and no-tax Victoria prices over August–September 2016.
 
@@ -81,7 +94,7 @@ Let `e` be the difference between Vancouver’s untreated two-month outcome and 
 | 1.214519, rolling median absolute forecast gap | 0.000000 |
 | 3.094481, fixed holdout median absolute forecast gap | 0.000000 |
 
-At `B = 0.366480`, the original witness weights offset an observed gap of **+0.732961** with a spillover correction of **−0.366480** and a counterfactual prediction error of **+0.366480**. The historical medians serve as benchmarks for the assumed post-window error bound. Their overlap and the different training lengths preclude a formal coverage interpretation. The historical forecasts cannot identify the post-policy residual.
+At `B = 0.366480`, the original witness weights offset an observed gap of **+0.732961** with a spillover correction of **−0.366480** and a counterfactual prediction error of **+0.366480**. Holding each of the first three budgets fixed across the fit-slack grid gives zero-spillover crossings at **+0.491667**, **+0.295834**, and **+0.100000**, respectively. The historical medians serve as benchmarks for the assumed post-window error bound. The inference still depends on the prediction error assumed for the unobserved post-policy counterfactual. [Fixed-budget frontier slices](counterfactual_error_frontier.csv)
 
 ### One viable weight versus simultaneous prediction validity
 

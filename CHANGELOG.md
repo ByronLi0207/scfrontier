@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Center donor outcomes before applying spillover, preserve strict gap signs, solve zero-fit constraints over exact donor mixtures, and check marginal fit caps with rational vertices.
+- Audit Calgary's influence on cross-market error budgets, compare a fixed-anchor calibration, and evaluate simulation sign rules at independently calibrated thresholds.
+- Plot the frontier at three post-window error budgets, clarify the current assumptions in the demo, and ship an icon for static hosting.
 - Retain raw outcome differences in the exact solver, handle single-row caps by exact simplex slicing, and reject negative caller weights.
 - Separate observed policy gaps from historical forecast errors, compare August with September, and backtest the same protocol across markets.
 - Cross drift directions in the stress design, compare methods at matched abstention rates, and publish the technical note with working evidence links.

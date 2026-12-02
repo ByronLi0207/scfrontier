@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import csv
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from hashlib import sha256
 import json
+from math import ceil
 from pathlib import Path
 from typing import Any
 
@@ -32,6 +33,7 @@ BLOCK_GAP_MONTHS = 1
 BLOCK_TARGET_MONTHS = 2
 BLOCK_FIRST = "2014-03"
 BLOCK_BACKTEST_FIRST = "2015-07"
+SPATIAL_PERCENTILE = 90
 EPS = 1e-8
 
 FloatArray = NDArray[np.float64]
@@ -94,9 +96,15 @@ def build_model(
     post = outcomes[post_indices].mean(axis=0)
     if fixed_victoria_shift:
         post[panel.cities.index("Victoria")] -= fixed_victoria_shift
+    treated_post = post[treated_column]
+    donor_post = post[donor_columns]
+    if counterfactual_residual:
+        # Apply the residual after shifting the common post-period origin.
+        donor_post = donor_post - treated_post
+        treated_post = -counterfactual_residual
     model = SyntheticControl(
         outcomes[fit_start:fit_count, treated_column], outcomes[fit_start:fit_count, donor_columns],
-        post[treated_column] - counterfactual_residual, post[donor_columns],
+        treated_post, donor_post,
     )
     down = np.array([city in scenario.down for city in donors], dtype=float)
     up = np.array([city in scenario.up for city in donors], dtype=float)
@@ -198,35 +206,41 @@ def distance_to_zero(lower: float, upper: float) -> float:
     return max(lower, -upper, 0.0)
 
 
+def block_forecast(panel: Panel, scenario: Scenario, start: int, split: str, treated: str) -> Record:
+    end_train = start - BLOCK_GAP_MONTHS
+    start_train = end_train - BLOCK_TRAIN_MONTHS
+    target = list(range(start, start + BLOCK_TARGET_MONTHS))
+    model, *_ = build_model(panel, scenario, end_train, target, fit_start=start_train, treated=treated)
+    error, weights = model.fit()
+    gap = model.gap(weights)
+    row = {
+        "anchor": scenario.anchor or "published_2007", "split": split,
+        "train_start": panel.months[start_train], "train_end": panel.months[end_train - 1],
+        "post_start": panel.months[start], "post_end": panel.months[target[-1]],
+        "fit_error": error,
+    }
+    if split == "policy":
+        return {**row, "observed_gap": gap}
+    return {**row, "gap": gap, "absolute_error": abs(gap)}
+
+
+def block_starts(panel: Panel, fit_count: int) -> tuple[list[int], list[int]]:
+    first = panel.months.index(BLOCK_FIRST)
+    backtest_first = panel.months.index(BLOCK_BACKTEST_FIRST)
+    starts = range(first, fit_count - BLOCK_TARGET_MONTHS + 1, BLOCK_TARGET_MONTHS)
+    return [i for i in starts if i < backtest_first], [i for i in starts if i >= backtest_first]
+
+
 def blocked_calibration(
     panel: Panel, fit_count: int, post_indices: list[int] | None = None, *, treated: str = TREATED,
 ) -> Record:
     """Choose the anchor and error budget before testing later equal-length blocks."""
     specifications = [SCENARIOS[key] for key in (DEFAULT, "base_2007", "base_2013")]
-    first = panel.months.index(BLOCK_FIRST)
-    backtest_first = panel.months.index(BLOCK_BACKTEST_FIRST)
-
-    def evaluate(scenario: Scenario, start: int, split: str) -> Record:
-        end_train = start - BLOCK_GAP_MONTHS
-        start_train = end_train - BLOCK_TRAIN_MONTHS
-        target = list(range(start, start + BLOCK_TARGET_MONTHS))
-        model, _, _, _ = build_model(panel, scenario, end_train, target, fit_start=start_train, treated=treated)
-        error, weights = model.fit()
-        gap = model.gap(weights)
-        row = {
-            "anchor": scenario.anchor or "published_2007", "split": split,
-            "train_start": panel.months[start_train], "train_end": panel.months[end_train - 1],
-            "post_start": panel.months[start], "post_end": panel.months[target[-1]],
-            "fit_error": error,
-        }
-        if split == "policy":
-            return {**row, "observed_gap": gap}
-        return {**row, "gap": gap, "absolute_error": abs(gap)}
-
-    blocks = list(range(first, fit_count - BLOCK_TARGET_MONTHS + 1, BLOCK_TARGET_MONTHS))
-    early = [i for i in blocks if i < backtest_first]
-    late = [i for i in blocks if i >= backtest_first]
-    calibration_rows = [[evaluate(scenario, i, "calibration") for i in early] for scenario in specifications]
+    early, late = block_starts(panel, fit_count)
+    calibration_rows = [
+        [block_forecast(panel, scenario, i, "calibration", treated) for i in early]
+        for scenario in specifications
+    ]
     candidates = [
         {"anchor": rows[0]["anchor"], "calibration_mae": float(np.mean([row["absolute_error"] for row in rows]))}
         for rows in calibration_rows
@@ -234,7 +248,7 @@ def blocked_calibration(
     best = min(range(len(candidates)), key=lambda i: candidates[i]["calibration_mae"])
     selected = specifications[best]
     budget = max(row["absolute_error"] for row in calibration_rows[best])
-    backtest = [evaluate(selected, i, "backtest") for i in late]
+    backtest = [block_forecast(panel, selected, i, "backtest", treated) for i in late]
     for row in backtest:
         row["covered"] = row["absolute_error"] <= budget
     return {
@@ -244,8 +258,31 @@ def blocked_calibration(
         "calibration_count": len(early), "backtest_count": len(late),
         "backtest_covered": sum(row["covered"] for row in backtest),
         "rows": [row for rows in calibration_rows for row in rows] + backtest,
-        "policy": None if post_indices is None else evaluate(selected, post_indices[0], "policy"),
+        "policy": None if post_indices is None else block_forecast(
+            panel, selected, post_indices[0], "policy", treated,
+        ),
     }
+
+
+def fixed_anchor_budget(panel: Panel, focal: str, early_starts: list[int]) -> tuple[float, list[Record]]:
+    """Freeze a percentile budget without using the target market or later gaps."""
+    reference_scenario = replace(SCENARIOS[DEFAULT], omit=focal)
+    references = []
+    for reference in panel.cities:
+        if reference == focal:
+            continue
+        forecasts = [block_forecast(panel, reference_scenario, start, "calibration", reference)
+                     for start in early_starts]
+        largest = max(forecasts, key=lambda row: row["absolute_error"])
+        references.append({
+            "market": focal, "reference_market": reference, "anchor": ANCHOR,
+            "donor_count": len(panel.cities) - 2, "calibration_count": len(forecasts),
+            "calibration_start": forecasts[0]["post_start"], "calibration_end": forecasts[-1]["post_end"],
+            "maximum_post_start": largest["post_start"], "maximum_post_end": largest["post_end"],
+            "maximum_absolute_error": largest["absolute_error"],
+        })
+    maxima = sorted(row["maximum_absolute_error"] for row in references)
+    return maxima[ceil(SPATIAL_PERCENTILE * len(maxima) / 100) - 1], references
 
 
 def spatial_calibration(panel: Panel, fit_count: int, vancouver: Record) -> Record:
@@ -253,34 +290,72 @@ def spatial_calibration(panel: Panel, fit_count: int, vancouver: Record) -> Reco
     by_city = {TREATED: vancouver}
     by_city.update({city: blocked_calibration(panel, fit_count, treated=city)
                     for city in panel.cities if city != TREATED})
+    early_budgets = {city: result["error_budget"] for city, result in by_city.items()}
+    dominant_market = max(early_budgets, key=early_budgets.__getitem__)
+    early_starts, late_starts = block_starts(panel, fit_count)
     rows = []
+    fixed_rows = []
+    fixed_references = []
     markets = []
     for city in panel.cities:
         result = by_city[city]
         # Other-city maxima are determined only from their calibration blocks.
-        other_budget = max(peer["error_budget"] for name, peer in by_city.items() if name != city)
+        other_markets = sorted((name for name in panel.cities if name != city),
+                               key=early_budgets.__getitem__, reverse=True)
+        other_source = other_markets[0]
+        other_budget = early_budgets[other_source]
+        trimmed_budget = early_budgets[next(name for name in other_markets if name != dominant_market)]
         selected = [row for row in result["rows"] if row["anchor"] == result["selected_anchor"]]
         late = [row for row in selected if row["split"] == "backtest"]
         other_covered = sum(row["absolute_error"] <= other_budget for row in late)
+        trimmed_covered = sum(row["absolute_error"] <= trimmed_budget for row in late)
         vancouver_covered = sum(row["absolute_error"] <= vancouver["error_budget"] for row in late)
+        p90, references = fixed_anchor_budget(panel, city, early_starts)
+        fixed_late = late if result["selected_anchor"] == ANCHOR else [
+            block_forecast(panel, SCENARIOS[DEFAULT], start, "backtest", city) for start in late_starts
+        ]
+        fixed_covered = sum(row["absolute_error"] <= p90 for row in fixed_late)
         markets.append({
             "market": city, "selected_anchor": result["selected_anchor"], "donor_count": len(panel.cities) - 1,
             "calibration_count": result["calibration_count"], "backtest_count": result["backtest_count"],
             "own_budget": result["error_budget"], "own_budget_covered": result["backtest_covered"],
-            "leave_city_out_budget": other_budget, "leave_city_out_covered": other_covered,
+            "leave_city_out_source": other_source, "leave_city_out_budget": other_budget,
+            "leave_city_out_covered": other_covered,
+            "leave_city_out_excluding_dominant_budget": trimmed_budget,
+            "leave_city_out_excluding_dominant_covered": trimmed_covered,
             "vancouver_budget_covered": vancouver_covered,
+            "fixed_anchor_p90_budget": p90, "fixed_anchor_p90_covered": fixed_covered,
         })
         rows.extend({"market": city, **row} for row in selected)
+        fixed_references.extend(references)
+        fixed_rows.extend({"market": city, **row, "covered": row["absolute_error"] <= p90, "budget": p90}
+                          for row in fixed_late)
     focal = next(row for row in markets if row["market"] == TREATED)
     peers = [row for row in markets if row["market"] != TREATED]
     return {
         "market_count": len(peers), "backtest_count": sum(row["backtest_count"] for row in peers),
         "own_budget_covered": sum(row["own_budget_covered"] for row in peers),
         "leave_city_out_covered": sum(row["leave_city_out_covered"] for row in peers),
+        "dominant_budget_market": dominant_market,
+        "dominant_budget_peer_count": sum(row["leave_city_out_source"] == dominant_market for row in peers),
+        "leave_city_out_excluding_dominant_covered": sum(
+            row["leave_city_out_excluding_dominant_covered"] for row in peers
+        ),
         "vancouver_budget_covered": sum(row["vancouver_budget_covered"] for row in peers),
         "vancouver_backtest_count": focal["backtest_count"],
         "vancouver_leave_city_out_covered": focal["leave_city_out_covered"],
         "vancouver_leave_city_out_budget": focal["leave_city_out_budget"],
+        "vancouver_leave_city_out_excluding_dominant_budget": focal["leave_city_out_excluding_dominant_budget"],
+        "vancouver_leave_city_out_excluding_dominant_covered": focal["leave_city_out_excluding_dominant_covered"],
+        "fixed_anchor_p90": {
+            "anchor": ANCHOR, "percentile": SPATIAL_PERCENTILE,
+            "covered": sum(row["fixed_anchor_p90_covered"] for row in peers),
+            "count": sum(row["backtest_count"] for row in peers),
+            "vancouver_budget": focal["fixed_anchor_p90_budget"],
+            "vancouver_covered": focal["fixed_anchor_p90_covered"],
+            "vancouver_count": focal["backtest_count"],
+            "references": fixed_references, "rows": fixed_rows,
+        },
         "rows": rows, "markets": markets,
     }
 
@@ -386,12 +461,13 @@ def placebos(
 
 
 def counterfactual_error(
-    panel: Panel, fit_count: int, post_indices: list[int], point: Record,
+    panel: Panel, fit_count: int, post_indices: list[int], primary: Record,
     rolling_median: float, holdout_median: float,
 ) -> Record:
     """Add a symmetric bound on the untreated Vancouver prediction error."""
     scenario = SCENARIOS[DEFAULT]
     model, donors, down, up = build_model(panel, scenario, fit_count, post_indices)
+    point = primary["frontier"][SLACK_GRID.index(DEFAULT_SLACK)]
     lower, upper, tolerance = point["lower"], point["upper"], point["tolerance"]
     zero_budget = distance_to_zero(lower, upper)
     direction = 1 if lower > 0 else -1 if upper < 0 else 0
@@ -406,28 +482,67 @@ def counterfactual_error(
         # With nonnegative weights the nearest endpoint moves toward zero by the
         # full error budget. A larger budget needs only the error at first contact.
         residual = direction * min(budget, zero_budget)
-        shifted, *_ = build_model(panel, scenario, fit_count, post_indices, counterfactual_residual=residual)
-        result = shifted.breakdown(tolerance, down, up)
+        if budget >= zero_budget:
+            # A common shift on every donor has weighted mass one. Use this
+            # equivalent optimization to find the first-contact weights, then
+            # report the shift as treated prediction error and zero spillover.
+            units = np.ones(len(donors))
+            result = model.breakdown(tolerance, units, units)
+            radius, status = 0.0, "zero"
+            correction, spillover = 0.0, np.zeros(len(donors))
+        else:
+            shifted, *_ = build_model(panel, scenario, fit_count, post_indices, counterfactual_residual=residual)
+            result = shifted.breakdown(tolerance, down, up)
+            radius, status = result.radius, result.status
+            correction, spillover = result.correction, result.spillover
         gap = model.gap(result.weights) if result.weights is not None else None
         zero_residual = None
-        if result.radius is not None:
-            adjusted = model.gap_range(tolerance, result.radius, down, up)
-            zero_residual = gap + result.correction - residual
+        if radius is not None:
+            adjusted = model.gap_range(tolerance, radius, down, up)
+            zero_residual = gap + correction - residual
             if abs(zero_residual) > EPS or distance_to_zero(*adjusted) > budget + EPS:
                 raise AssertionError("Counterfactual error witness does not attain zero")
-            if result.radius > 1e-5:
-                below = model.gap_range(tolerance, result.radius - 1e-5, down, up)
+            if radius > 1e-5:
+                below = model.gap_range(tolerance, radius - 1e-5, down, up)
                 if distance_to_zero(*below) <= budget + EPS:
                     raise AssertionError("Counterfactual error threshold was not minimal")
         rows.append({
-            "label": label, "budget": budget, "radius": result.radius, "status": result.status,
+            "label": label, "budget": budget, "radius": radius, "status": status,
             "lower_no_spillover": lower - budget, "upper_no_spillover": upper + budget,
             "counterfactual_residual": residual if gap is not None else None,
-            "observed_gap": gap, "spillover_correction": result.correction,
+            "observed_gap": gap, "spillover_correction": correction,
             "adjusted_gap": zero_residual, "fit_error": result.pre_error,
-            "weights": named(result.weights, donors), "spillover": named(result.spillover, donors),
+            "weights": named(result.weights, donors), "spillover": named(spillover, donors),
         })
-    return {"tolerance": tolerance, "zero_spillover_budget": zero_budget, "rows": rows}
+
+    # Every fit cap includes the minimax weights. On caps where the baseline
+    # interval misses zero, its side is therefore the sign of this fixed gap.
+    fit_direction = 1 if primary["fit_gap"] >= 0 else -1
+    slices = []
+    for budget in (0.0, zero_budget / 2, zero_budget):
+        shifted, *_ = build_model(panel, scenario, fit_count, post_indices,
+                                 counterfactual_residual=fit_direction * budget)
+        _, crossing = zero_slack(shifted, primary["fit_error"])
+        frontier = []
+        for row in primary["frontier"]:
+            if budget == 0:
+                radius, status = row["radius"], row["status"]
+            elif distance_to_zero(row["lower"], row["upper"]) <= budget:
+                radius, status = 0.0, "zero"
+            else:
+                result = shifted.breakdown(row["tolerance"], down, up)
+                radius, status = result.radius, result.status
+                if radius is not None:
+                    at_radius = model.gap_range(row["tolerance"], radius, down, up)
+                    if distance_to_zero(*at_radius) > budget + EPS:
+                        raise AssertionError("Prediction-error slice does not attain zero")
+                    if radius > 1e-5:
+                        below = model.gap_range(row["tolerance"], radius - 1e-5, down, up)
+                        if distance_to_zero(*below) <= budget + EPS:
+                            raise AssertionError("Prediction-error slice threshold was not minimal")
+            frontier.append({"slack": row["slack"], "radius": radius, "status": status})
+        slices.append({"budget": budget, "zero_slack": crossing, "frontier": frontier})
+    return {"tolerance": tolerance, "zero_spillover_budget": zero_budget, "rows": rows, "slices": slices}
 
 
 def common_fit_cap(
@@ -530,7 +645,7 @@ def analyze() -> Record:
             "monthly_policy_window": monthly_policy_window(panel, fit_count, post_indices, primary),
             "leave_one_out": leave_one_out(panel, fit_count, post_indices, point["tolerance"]),
             "counterfactual_error": counterfactual_error(
-                panel, fit_count, post_indices, point, placebo_results["fit_gap_abs_median"],
+                panel, fit_count, post_indices, primary, placebo_results["fit_gap_abs_median"],
                 holdout_results["two_month"]["median_absolute"],
             ),
         },
@@ -596,13 +711,20 @@ def write_results(results: Record) -> None:
     spatial = results["diagnostics"]["spatial_calibration"]
     write_csv("spatial_calibration.csv", [{**row, "covered": row.get("covered")} for row in spatial["rows"]])
     write_csv("spatial_calibration_markets.csv", spatial["markets"])
+    write_csv("spatial_fixed_anchor.csv", spatial["fixed_anchor_p90"]["rows"])
+    write_csv("spatial_fixed_anchor_references.csv", spatial["fixed_anchor_p90"]["references"])
     write_csv("monthly_policy_window.csv", [
         {key: value for key, value in row.items() if key not in {"weights", "spillover"}}
         for row in results["diagnostics"]["monthly_policy_window"]["rows"]
     ])
+    counterfactual = results["diagnostics"]["counterfactual_error"]
     write_csv("counterfactual_error.csv", [
         {key: value for key, value in row.items() if key not in {"weights", "spillover"}}
-        for row in results["diagnostics"]["counterfactual_error"]["rows"]
+        for row in counterfactual["rows"]
+    ])
+    write_csv("counterfactual_error_frontier.csv", [
+        {"budget": curve["budget"], "zero_slack": curve["zero_slack"], **row}
+        for curve in counterfactual["slices"] for row in curve["frontier"]
     ])
     write_csv("common_fit_cap.csv", results["comparisons"]["common_fit_cap"]["rows"])
     write_csv("weight_quantifiers.csv", results["comparisons"]["weight_quantifiers"]["rows"])
@@ -614,6 +736,7 @@ def write_results(results: Record) -> None:
     write_csv("stress_grid.csv", results["stress_simulation"]["grid_rows"])
     write_csv("stress_crossed_grid.csv", results["stress_simulation"]["crossed_grid_rows"])
     write_csv("stress_matched_abstention.csv", results["stress_simulation"]["matched_abstention_rows"])
+    write_csv("stress_risk_coverage.csv", results["stress_simulation"]["risk_coverage_rows"])
 
 
 def main() -> None:

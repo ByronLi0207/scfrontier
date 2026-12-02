@@ -2,7 +2,7 @@
 
 from fractions import Fraction
 from itertools import combinations
-from math import inf, isfinite, nextafter
+from math import comb, inf, isfinite, nextafter
 from typing import Iterable, Iterator
 
 import numpy as np
@@ -66,6 +66,16 @@ class ExactWeights:
         self.gaps = tuple(target - value for value in rational(donor_post))
         self.n = len(self.gaps)
         self.ones = (Fraction(1),) * self.n
+
+    def can_enumerate_weights(self) -> bool:
+        """Keep numerical fallback bounded on large panels."""
+        return self.fit_rows <= 1 or comb(len(self.rows) + self.n, self.n - 1) <= 6000
+
+    def zero_gap_weights(self) -> tuple[RationalVector, ...]:
+        return tuple(self._simplex_slice(self.gaps, Fraction(0)))
+
+    def pre_error(self, weights: RationalVector) -> Fraction:
+        return max((dot(row, weights) for row in self.rows), default=Fraction(0))
 
     def _simplex_slice(self, values: RationalVector, cap: Fraction) -> Iterator[RationalVector]:
         """Vertices of the simplex cut by one two-sided linear restriction."""

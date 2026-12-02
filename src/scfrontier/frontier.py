@@ -9,7 +9,7 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from scipy.optimize import OptimizeResult, linprog
 
-from ._exact import ExactWeights, certify_dual, dot as exact_dot, float_ceiling, rational
+from ._exact import ExactWeights, RationalVector, certify_dual, dot as exact_dot, float_ceiling, rational
 
 FloatArray = NDArray[np.float64]
 Status = Literal["zero", "finite", "wrong_direction", "no_exposure"]
@@ -113,28 +113,29 @@ class SyntheticControl:
         # when columns have widely different magnitudes.
         self._max_pre_residual = float(np.max(np.abs(self._residuals)))
         self._pre_scale = _scale(self._residuals)
-        self._gap_scale = _scale(self._gaps)
         residuals = self._residuals / self._pre_scale
         self._constraints = np.vstack((residuals, -residuals))
-        self._scaled_gaps = self._gaps / self._gap_scale
-        self._ones = np.ones(self.n_donors)
         self._one = np.array([1.0])
         self._treated_post = observed_treated
         self._donor_post = observed_donor.copy()
+        self._pre_outcomes = treated.copy(), pre.copy()
+        self._gap_scale = _scale(self._gaps)
         self._exact = None
         # A one-row simplex slice admits a cheap exact solution even for wider
         # panels. Small multi-row problems also allow exact vertex enumeration.
         residual_rows = self._residuals[np.any(self._residuals, axis=1)]
         single = not len(residual_rows) or np.all(residual_rows == residual_rows[0])
         if single or (self.n_donors <= 5 and len(np.unique(residual_rows, axis=0)) <= 3):
-            exact = ExactWeights(treated, pre, observed_treated, observed_donor)
+            exact = self._exact_inputs()
             if exact.fit_rows <= 1 or (self.n_donors <= 5 and exact.fit_rows <= 3):
                 self._exact = exact
-        self._zero_face_pre: tuple[FloatArray, FloatArray] | None = None
-        if self._exact is None and observed_treated in (observed_donor.min(), observed_donor.max()):
-            matches = observed_donor == observed_treated
-            if not matches.all():
-                self._zero_face_pre = treated.copy(), pre[:, matches].copy()
+
+    def _exact_inputs(self) -> ExactWeights:
+        return ExactWeights(*self._pre_outcomes, self._treated_post, self._donor_post)
+
+    def _bounded_exact(self) -> ExactWeights | None:
+        exact = self._exact_inputs()
+        return exact if exact.can_enumerate_weights() else None
 
     def _weights(self, weights: ArrayLike) -> FloatArray:
         w = _vector(weights, self.n_donors, "weights")
@@ -151,35 +152,40 @@ class SyntheticControl:
         if self._exact is not None:
             rational_w = rational(w)
             return float(exact_dot(self._exact.gaps, rational_w) / sum(rational_w))
-        terms = self._donor_post * w
-        gap = fsum((self._treated_post, *(-terms)))
-        magnitude = max(abs(self._treated_post), float(np.max(np.abs(terms))))
-        if magnitude > 1e6 and abs(gap) < magnitude * 1e-8:
-            rational_w = rational(w)
-            return float(Fraction(self._treated_post) - exact_dot(rational(self._donor_post), rational_w) / sum(rational_w))
-        return gap
+        terms = self._gaps * w
+        gap = fsum(terms)
+        if abs(gap) > ROUNDING * fsum(np.abs(terms)):
+            return gap
+        # Recover the exact sign when rounding the individual gaps or products
+        # can dominate their sum. Normalize the binary weights on the simplex.
+        rational_w = rational(w)
+        return float(Fraction(self._treated_post)
+                     - exact_dot(rational(self._donor_post), rational_w) / sum(rational_w))
 
     def pre_error(self, weights: ArrayLike) -> float:
         """Worst absolute pre-period error for the supplied simplex weights."""
         w = self._weights(weights)
         if self._exact is not None:
             rational_w = rational(w)
-            return float(max((abs(exact_dot(row, rational_w)) for row in self._exact.rows), default=0) / sum(rational_w))
+            return float(self._exact.pre_error(rational_w) / sum(rational_w))
         # The direct contraction also avoids spurious BLAS floating-point flags.
         residuals = np.einsum("ij,j->i", self._residuals, w)
         return float(np.max(np.abs(residuals)))
 
-    def _minimax(self, *, require_zero: bool) -> OptimizeResult | None:
-        equalities = np.r_[self._ones, 0][None, :]
-        targets = self._one
-        if require_zero:
-            equalities = np.vstack((equalities, np.r_[self._scaled_gaps, 0]))
-            targets = np.array([1.0, 0.0])
+    def _minimax(self) -> OptimizeResult | None:
         return _solve(
             np.r_[np.zeros(self.n_donors), 1],
             np.c_[self._constraints, -np.ones(len(self._constraints))],
-            np.zeros(len(self._constraints)), equalities, targets,
+            np.zeros(len(self._constraints)), np.r_[np.ones(self.n_donors), 0][None, :], self._one,
         )
+
+    def _solver_weights(self, weights: FloatArray) -> FloatArray:
+        # HiGHS may represent a zero lower bound with a negative roundoff
+        # value. Canonicalize internal results before checking them.
+        if np.any(weights < -ROUNDING):
+            raise RuntimeError("HiGHS returned a negative donor weight")
+        clipped = np.maximum(weights, 0)
+        return self._weights(clipped)
 
     def fit(self) -> tuple[float, FloatArray]:
         """Return the smallest worst pre-period error and one attaining weight vector."""
@@ -191,11 +197,11 @@ class SyntheticControl:
             tolerance = float_ceiling(exact[-1])
             self._check_fit(weights, tolerance)
             return tolerance, weights
-        result = self._minimax(require_zero=False)
+        result = self._minimax()
         if result is None:
             raise RuntimeError("Minimax fitting should always be feasible on the simplex")
-        weights = result.x[:-1]
-        return self._fit_optimum(result, require_zero=False), weights
+        weights = self._solver_weights(result.x[:-1])
+        return self._fit_optimum(result, weights), weights
 
     def tolerance_to_zero(self) -> float | None:
         """Smallest absolute fit tolerance admitting zero at radius zero, if any."""
@@ -204,26 +210,39 @@ class SyntheticControl:
         if self._exact is not None:
             exact = self._exact.fit(require_zero=True)
             return None if exact is None else float_ceiling(exact[-1])
-        if self._zero_face_pre is not None:
-            # At a hull endpoint, donors strictly inside the hull cannot be
-            # used in a zero-gap mixture, however close their outcomes are.
-            target, donors = self._zero_face_pre
-            model = SyntheticControl(target, donors, 0, np.zeros(donors.shape[1]))
-            return model.fit()[0]
         if np.all(self._donor_post == self._treated_post):
             return self.fit()[0]
-        result = self._minimax(require_zero=True)
-        if result is None:
-            return None
-        weights = result.x[:-1]
-        self._check_zero(self.gap(weights))
-        return self._fit_optimum(result, require_zero=True)
+        cap, _ = self._zero_fit()
+        return float_ceiling(cap)
+
+    def _zero_fit(self) -> tuple[Fraction, RationalVector]:
+        # Represent the zero-gap simplex slice by its vertices before solving.
+        # A vertex is a matching donor or a mixture of two bracketing donors.
+        # All convex mixtures of those vertices satisfy the original equality.
+        exact = self._exact_inputs()
+        vertices = exact.zero_gap_weights()
+        weights = self._zero_fit_weights(exact, vertices)
+        return exact.pre_error(weights), weights
+
+    def _zero_fit_weights(self, exact: ExactWeights, vertices: tuple[RationalVector, ...]) -> RationalVector:
+        if len(vertices) == 1:
+            return vertices[0]
+        residuals = np.array([
+            [float(exact_dot(row, vertex)) for vertex in vertices]
+            for row in exact.rows[:exact.fit_rows]
+        ])
+        months, columns = residuals.shape
+        model = SyntheticControl(np.zeros(months), residuals, 0, np.zeros(columns))
+        _, weights = model.fit()
+        shares = rational(weights)
+        total = sum(shares)
+        return tuple(exact_dot(column, shares) / total for column in zip(*vertices, strict=True))
 
     def _outside_donor_range(self, outcomes: FloatArray) -> bool:
         return self._treated_post < float(outcomes.min()) or self._treated_post > float(outcomes.max())
 
-    def _fit_optimum(self, result: OptimizeResult, *, require_zero: bool) -> float:
-        measured = self.pre_error(result.x[:-1])
+    def _fit_optimum(self, result: OptimizeResult, weights: FloatArray) -> float:
+        measured = self.pre_error(weights)
         dual = np.minimum(result.ineqlin.marginals, 0)
         # If sum(m) >= -1, the remaining coefficient of the nonnegative
         # error variable is nonnegative and can be dropped for a lower bound.
@@ -231,10 +250,6 @@ class SyntheticControl:
         dual /= normalizer
         lower = -np.einsum("i,ij->j", dual, self._constraints)
         magnitude = np.einsum("i,ij->j", np.abs(dual), np.abs(self._constraints))
-        if require_zero:
-            equality = result.eqlin.marginals[1] / normalizer * self._scaled_gaps
-            lower -= equality
-            magnitude += np.abs(equality)
         bound = float(np.min(lower - ROUNDING * magnitude))
         if measured / self._pre_scale - bound > CHECK_TOL * min(1, 1 / self._pre_scale):
             raise RuntimeError("HiGHS could not certify the minimax fit in the original outcome units")
@@ -310,7 +325,8 @@ class SyntheticControl:
         result = _solve(cost, rows, np.zeros(len(rows)), np.ones((1, len(active))), self._one)
         if result is None:
             raise ValueError("No weights meet the requested fit tolerance")
-        weights[active] = result.x
+        active_weights = self._solver_weights(result.x)
+        weights[active] = active_weights
         self._check_fit(weights, tolerance)
         # For every feasible w, m<=0 and A w<=0 imply m·A w>=0.
         # Thus min_j(c_j-(A^T m)_j) is a lower bound over the simplex.
@@ -319,15 +335,15 @@ class SyntheticControl:
         # Roundoff in the certificate is local to each reduced cost.
         uncertainty = ROUNDING * (np.abs(cost) + np.einsum("i,ij->j", np.abs(dual), np.abs(rows)))
         lower_bound = float(np.min(summands - uncertainty))
-        primal = fsum(cost * result.x)
+        primal = fsum(cost * active_weights)
         allowance = CHECK_TOL * min(1, scale)
         if not np.isfinite(lower_bound) or primal - lower_bound > allowance / scale:
-            if not certify_dual(centered, rows, dual, result.x, summands, allowance):
+            if not certify_dual(centered, rows, dual, active_weights, summands, allowance):
                 raise RuntimeError("HiGHS objective could not be certified by a matching dual bound")
-        if certify_zero and np.any(costs < 0) and fsum(costs * result.x) == 0:
+        if certify_zero and np.any(costs < 0) and fsum(costs * active_weights) == 0:
             # A small positive reachable mass could otherwise be hidden by the
             # objective tolerance. Demand an exact bound before claiming zero.
-            if not certify_dual(costs, rows, dual, result.x, summands, 0):
+            if not certify_dual(costs, rows, dual, active_weights, summands, 0):
                 raise RuntimeError("HiGHS could not certify the absence of admissible exposure")
         return weights
 
@@ -346,21 +362,62 @@ class SyntheticControl:
         down = self._exposure(lower_exposure, "lower_exposure")
         up = self._exposure(upper_exposure, "upper_exposure")
         if self._exact is not None:
-            exact_radius = Fraction(radius)
-            exact_lo = tuple(g - exact_radius * a for g, a in zip(self._exact.gaps, rational(down), strict=True))
-            exact_hi = tuple(g + exact_radius * a for g, a in zip(self._exact.gaps, rational(up), strict=True))
-            vertices = self._exact.weights(tolerance)
-            return (float(min(exact_dot(exact_lo, w) for w in vertices)),
-                    float(max(exact_dot(exact_hi, w) for w in vertices)))
-        with np.errstate(over="ignore"):
-            low_cost = -self._donor_post - radius * down
-            high_cost = -self._donor_post + radius * up
-        if not np.isfinite(low_cost).all() or not np.isfinite(high_cost).all():
-            raise ValueError("Adjusted outcome differences exceed floating-point range")
-        system = self._weight_system(tolerance)
-        low = self._extreme(low_cost, tolerance, system)
-        high = self._extreme(-high_cost, tolerance, system)
-        return self.gap(low) - radius * fsum(down * low), self.gap(high) + radius * fsum(up * high)
+            return self._exact_range(self._exact, tolerance, radius, down, up)
+        try:
+            system = self._weight_system(tolerance)
+            with np.errstate(over="ignore"):
+                lower_shifts = -radius * down
+                upper_shifts = radius * up
+            low = self._extreme(self._shifted_costs(lower_shifts, system[1]), tolerance, system)
+            high = self._extreme(-self._shifted_costs(upper_shifts, system[1]), tolerance, system)
+            endpoints = (fsum((self.gap(low), -radius * fsum(down * low))),
+                         fsum((self.gap(high), radius * fsum(up * high))))
+        except (RuntimeError, ValueError):
+            exact = self._bounded_exact()
+            if exact is None:
+                raise
+            return self._exact_range(exact, tolerance, radius, down, up)
+        if self._uncertain_sign(endpoints[0], low) or self._uncertain_sign(endpoints[1], high):
+            exact = self._bounded_exact()
+            if exact is not None:
+                return self._exact_range(exact, tolerance, radius, down, up)
+            if radius == 0 and not endpoints[0] <= 0 <= endpoints[1]:
+                if self._zero_at_cap(tolerance) is not None:
+                    return min(endpoints[0], 0), max(endpoints[1], 0)
+        return endpoints
+
+    def _shifted_costs(self, shift: FloatArray, active: NDArray[np.intp]) -> FloatArray:
+        # Subtract the common post level before adding spillover. Adding first
+        # would round away a small spillover on a large common outcome level.
+        origin = self._donor_post[active[np.argmin(np.abs(self._gaps[active]))]]
+        with np.errstate(over="ignore", invalid="ignore"):
+            costs = (origin - self._donor_post) + shift
+        if not np.isfinite(costs[active]).all():
+            raise RuntimeError("Adjusted outcome differences exceed floating-point range")
+        return costs
+
+    def _uncertain_sign(self, gap: float, weights: FloatArray) -> bool:
+        magnitude = fsum(np.abs(self._gaps * weights))
+        return 0 < magnitude and abs(gap) <= ROUNDING * magnitude
+
+    def _zero_at_cap(self, tolerance: float) -> FloatArray | None:
+        if self._outside_donor_range(self._donor_post):
+            return None
+        achieved, weights = self._zero_fit()
+        if achieved <= Fraction(tolerance):
+            return np.array(weights, dtype=float)
+        return None
+
+    @staticmethod
+    def _exact_range(
+        exact: ExactWeights, tolerance: float, radius: float, down: FloatArray, up: FloatArray,
+    ) -> tuple[float, float]:
+        r = Fraction(radius)
+        low = tuple(g - r * a for g, a in zip(exact.gaps, rational(down), strict=True))
+        high = tuple(g + r * a for g, a in zip(exact.gaps, rational(up), strict=True))
+        vertices = exact.weights(tolerance)
+        return (float(min(exact_dot(low, w) for w in vertices)),
+                float(max(exact_dot(high, w) for w in vertices)))
 
     def _certify(
         self, radius: float, weights: FloatArray, spillover: FloatArray, tolerance: float,
@@ -368,16 +425,17 @@ class SyntheticControl:
         gap = self.gap(weights)
         pre_error = self._check_fit(weights, tolerance)
         correction = fsum(spillover * weights)
-        adjusted_gap = gap + correction
+        adjusted_gap = fsum((gap, correction))
         arithmetic_scale = fsum(np.abs(self._gaps * weights)) + fsum(np.abs(spillover * weights))
         self._check_zero(adjusted_gap, arithmetic_scale)
         status = "zero" if radius == 0 else "finite"
         return Breakdown(status, radius, weights, spillover, pre_error, gap, correction, adjusted_gap)
 
-    def _exact_breakdown(self, tolerance: float, down: FloatArray, up: FloatArray) -> Breakdown:
-        assert self._exact is not None
-        vertices = self._exact.weights(tolerance)
-        gaps = [exact_dot(self._exact.gaps, weights) for weights in vertices]
+    def _exact_breakdown(
+        self, exact: ExactWeights, tolerance: float, down: FloatArray, up: FloatArray,
+    ) -> Breakdown:
+        vertices = exact.weights(tolerance)
+        gaps = [exact_dot(exact.gaps, weights) for weights in vertices]
         imin = min(range(len(vertices)), key=gaps.__getitem__)
         imax = max(range(len(vertices)), key=gaps.__getitem__)
         lo, hi = gaps[imin], gaps[imax]
@@ -418,22 +476,31 @@ class SyntheticControl:
         down = self._exposure(lower_exposure, "lower_exposure")
         up = self._exposure(upper_exposure, "upper_exposure")
         if self._exact is not None:
-            return self._exact_breakdown(tolerance, down, up)
+            return self._exact_breakdown(self._exact, tolerance, down, up)
+        try:
+            return self._float_breakdown(tolerance, down, up)
+        except (RuntimeError, ValueError):
+            exact = self._bounded_exact()
+            if exact is None:
+                raise
+            return self._exact_breakdown(exact, tolerance, down, up)
+
+    def _float_breakdown(self, tolerance: float, down: FloatArray, up: FloatArray) -> Breakdown:
         system = self._weight_system(tolerance)
-        low_weights = self._extreme(-self._donor_post, tolerance, system)
-        high_weights = self._extreme(self._donor_post, tolerance, system)
+        costs = self._shifted_costs(np.zeros(self.n_donors), system[1])
+        low_weights = self._extreme(costs, tolerance, system)
+        high_weights = self._extreme(-costs, tolerance, system)
         lo = self.gap(low_weights)
         hi = self.gap(high_weights)
-        # A rounding allowance cannot turn a strictly one-sided donor hull
-        # into a match. Cap it in original units for mixed-sign cancellation.
-        active_outcomes = self._donor_post[system[1]]
-        if float(active_outcomes.min()) < self._treated_post < float(active_outcomes.max()):
-            margin = ROUNDING
-        else:
-            margin = 0
-        lo_allowance = margin * min(1, fsum(np.abs(self._gaps * low_weights)))
-        hi_allowance = margin * min(1, fsum(np.abs(self._gaps * high_weights)))
-        if not self._outside_donor_range(active_outcomes) and lo <= lo_allowance and hi >= -hi_allowance:
+        if self._uncertain_sign(lo, low_weights) or self._uncertain_sign(hi, high_weights):
+            exact = self._bounded_exact()
+            if exact is not None:
+                return self._exact_breakdown(exact, tolerance, down, up)
+            if not lo <= 0 <= hi:
+                weights = self._zero_at_cap(tolerance)
+                if weights is not None:
+                    return self._certify(0, weights, np.zeros(self.n_donors), tolerance)
+        if lo <= 0 <= hi:
             if lo < 0 < hi:
                 scale = max(-lo, hi)
                 fraction = (-lo / scale) / (hi / scale - lo / scale)
@@ -474,7 +541,7 @@ class SyntheticControl:
             radius = scaled_radius / exposure_scale
             with np.errstate(over="ignore"):
                 shift = -sign * scaled_radius * exposure
-                costs = sign * (-self._donor_post + shift)
+            costs = sign * self._shifted_costs(shift, system[1])
             if not np.isfinite(radius) or radius <= 0 or not np.isfinite(costs).all():
                 raise RuntimeError("The positive threshold could not be represented in floating point")
             candidate = self._extreme(costs, tolerance, system)

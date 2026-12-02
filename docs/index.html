@@ -6,25 +6,28 @@
   <meta name="color-scheme" content="light">
   <title>Spillover sensitivity in synthetic control · scfrontier</title>
   <meta name="description" content="Explore the signed donor spillover needed to erase a synthetic-control price gap in Vancouver's new-home price index.">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32">
   <link rel="stylesheet" href="article.css">
   <script src="study-data.js" defer></script>
   <script src="frontier.js" defer></script>
 </head>
 <body>
   <nav class="topbar" aria-label="On this page">
-    <div><span class="name">scfrontier</span><a href="#method">Method</a><a href="#validation">Validation</a><a href="#reproduce">Reproduce</a></div>
+    <div><a class="name" href="#start">scfrontier</a><a href="#method">Derivation</a><a href="#validation">Study checks</a><a href="#reproduce">Run locally</a></div>
   </nav>
-  <main>
+  <main id="start">
     <h1>Spillover sensitivity in synthetic control</h1>
     <p class="byline">ByronLi0207 · version 0.1.0 · 2 December 2026</p>
     <p>Vancouver’s new-home price index exceeded its synthetic comparison in August–September 2016, just after British Columbia’s foreign-buyer tax took effect. Both series measure cumulative log changes from January 2012.</p>
     <p id="study-finding">The curve measures how much Victoria’s price would have to fall below its no-tax level to erase the gap.</p>
 
     <figure aria-labelledby="chart-title">
-      <p class="chart-assumption"><span id="budget-summary"></span></p>
       <div class="controls">
-        <label for="scenario">Comparison</label>
-        <select id="scenario" aria-describedby="scenario-description"></select>
+        <div class="scenario-control">
+          <label for="scenario">Spillover scenario</label>
+          <select id="scenario" aria-describedby="scenario-description plot-assumption"></select>
+          <span id="plot-assumption" class="chart-assumption">Vancouver prediction error is fixed at zero.</span>
+        </div>
         <div class="range-control">
           <label for="slack">Extra pre-tax fit error</label>
           <input id="slack" type="range" min="0" max="60" step="1" value="10" aria-describedby="fit-units">
@@ -37,26 +40,28 @@
         <g id="chart-content" aria-hidden="true"></g>
       </svg>
       <p class="readout" id="readout" role="status" aria-live="polite"></p>
-      <div id="witness" hidden>
-        <p id="equation" class="witness-equation"></p>
-        <table class="witness-table">
-          <caption id="witness-fit"></caption>
-          <thead><tr><th scope="col">Donor</th><th scope="col">Weight</th><th scope="col">Price shift</th></tr></thead>
-          <tbody id="weights"></tbody>
-        </table>
-      </div>
-      <p id="unattainable" hidden></p>
-      <figcaption id="fit-units">Both axes use log points, or 100 times the natural log ratio. The line connects solved thresholds on a shared scale. Sufficient caps are rounded upward. <a href="study-data.js" download>Download the full-precision values.</a></figcaption>
+      <figcaption id="fit-units">Both axes use log points, or 100 times the natural log ratio. The line connects solved thresholds on a shared scale. The stated sufficient cap is rounded up. <a href="study-data.js" download>Download the full-precision values.</a></figcaption>
     </figure>
+
+    <div id="witness" hidden>
+      <p id="equation" class="witness-equation"></p>
+      <table class="witness-table">
+        <caption id="witness-fit"></caption>
+        <thead><tr><th scope="col">Donor</th><th scope="col">Weight</th><th scope="col">Price shift</th></tr></thead>
+        <tbody id="weights"></tbody>
+      </table>
+    </div>
+    <p id="unattainable" hidden></p>
 
     <details class="budget-detail">
       <summary>Compare prediction error allowances</summary>
+      <p id="budget-summary"></p>
       <table>
         <caption id="budget-caption"></caption>
-        <thead><tr><th scope="col">Allowed prediction error</th><th scope="col">Minimum Victoria decline</th></tr></thead>
+        <thead><tr><th scope="col">Prediction error cap</th><th scope="col">Minimum Victoria decline</th></tr></thead>
         <tbody id="budget-rows"></tbody>
       </table>
-      <p>The allowances describe departures from the no-tax comparison. The pre-tax forecast errors provide a reference scale for those departures.</p>
+      <p>The allowances describe departures from the no-tax comparison. The pre-tax forecast errors provide a reference scale. <a href="frontier.png">See all three allowances across the fit range.</a></p>
     </details>
 
     <div class="fit-context">
@@ -83,6 +88,7 @@
     </table>
     <p id="joint-comparison"></p>
     <p id="extrapolation" hidden></p>
+    <p id="spatial-calibration" hidden></p>
     <p id="calibration"></p>
     <h3>Simulation checks</h3>
     <table class="validation-table">
@@ -90,6 +96,7 @@
       <thead><tr><th scope="col">Simulation scenario</th><th scope="col">Result</th></tr></thead>
       <tbody id="simulation-rows"></tbody>
     </table>
+    <p><a href="evidence/validation/stress-study.md">Held-out simulation curves and protocol.</a></p>
     <p>The historical changes use the same index and units as the threshold. They measure movements between two observed dates. The spillover threshold instead compares one observed outcome with its unobserved no-tax counterpart. Gordon describes cooling across connected markets, and the British Columbia Real Estate Association reports brief spikes in the capital region’s foreign transaction share. These sources make opposing directions worth checking and leave the August–September new-home price spillover unidentified. <a href="https://doi.org/10.3138/cpp.2019-009">Gordon</a>, <a href="https://web.bcrea.bc.ca/Connections/articles/2017-07_article3.html">BCREA analysis</a>.</p>
     <p>The repository checks both endpoints and the zero threshold against enumerated low-dimensional examples. It also simulates known effects and spillovers to compare weight-only, spillover-only, and joint ranges.</p>
 

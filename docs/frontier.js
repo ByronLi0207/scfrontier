@@ -135,12 +135,6 @@
       const Y = y(selected.radius);
       element("line", { x1: X, x2: X, y1: Y, y2: bottom, stroke: blue, "stroke-dasharray": "3 3" });
       element("circle", { id: "selected-point", cx: X, cy: Y, r: 5, fill: blue, stroke: "white", "stroke-width": 1.5, "data-radius": selected.radius });
-      const nearZeroAnnotation = zeroVisible && Math.abs(X - x(zero)) < 134 && Y > bottom - 72;
-      if (selected.radius > 0 && !nearZeroAnnotation) {
-        const closeToRight = X > right - 25;
-        const labelY = Y > bottom - 43 ? Y - 28 : Y - 8;
-        element("text", { x: X + (closeToRight ? -8 : 8), y: labelY, "text-anchor": closeToRight ? "end" : "start", "font-weight": 600 }, approximate(selected.radius, magnitude(selected.radius, 2, true)));
-      }
     }
   }
 
@@ -272,9 +266,22 @@
     const spatial = diagnostics.spatial_calibration;
     if (spatial) {
       rows.push([
-        "Held-out market windows within a budget calibrated on other markets",
+        "Late market windows within the largest early budget from other markets",
         `${spatial.leave_city_out_covered} of ${spatial.backtest_count} across ${spatial.market_count} comparison markets.`,
       ]);
+      if (spatial.dominant_budget_market) {
+        const dominant = spatial.dominant_budget_market;
+        const budget = spatial.markets.find(row => row.market === dominant).own_budget;
+        const frozen = spatial.fixed_anchor_p90;
+        set("spatial-calibration", [
+          `${dominant} supplied the ${budget.toFixed(3)}-log-point budget for ${spatial.dominant_budget_peer_count} of ${spatial.market_count} comparison markets.`,
+          `Excluding its budget leaves ${spatial.leave_city_out_excluding_dominant_covered} of ${spatial.backtest_count} covered.`,
+          `Vancouver’s own early budget covered ${block.backtest_covered} of ${block.backtest_count}.`,
+          `With a fixed January 2012 anchor and a 90th-percentile budget that excludes the target market from early fits, coverage is ${frozen.covered} of ${frozen.count} in the comparison markets and ${frozen.vancouver_covered} of ${frozen.vancouver_count} in Vancouver.`,
+          `The resulting ${frozen.vancouver_budget.toFixed(3)}-log-point Vancouver budget admits both signs at the default fit allowance.`,
+        ].join(" "));
+        get("spatial-calibration").hidden = false;
+      }
     }
     for (const row of rows) tableRow(get("validation-rows"), row);
 
@@ -299,6 +306,17 @@
         simulationRows.push([
           "Joint decisions at −0.10 true effect, 12% weight drift and a 0.35-log-point cap",
           `${victoria.correct_sign_count} correct with drift toward Victoria. ${toronto.incorrect_sign_count} wrong with drift toward Toronto and Oshawa.`,
+        ]);
+      }
+      const heldout = simulation.risk_coverage_rows?.find(row =>
+        row.assumed_radius === 0.35 && row.target_coverage === 0.50 && row.method === "joint"
+      );
+      if (heldout) {
+        const coverage = (100 * heldout.evaluation_coverage).toFixed(1);
+        const risk = heldout.wrong_given_call === null ? "" : ` ${(100 * heldout.wrong_given_call).toFixed(1)}% of calls had the wrong sign.`;
+        simulationRows.push([
+          "Joint sign decisions after setting cutoffs on separate simulations",
+          `At a 50% target and a 0.35-log-point cap, the method called a sign in ${coverage}% of held-out cases.${risk}`,
         ]);
       }
       for (const row of simulationRows) tableRow(get("simulation-rows"), row);

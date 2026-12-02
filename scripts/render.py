@@ -19,6 +19,8 @@ os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".cache" / "matplotlib"))
 
 from figure_style import COLORS, SANS, finish, new_figure, style_axes
 from matplotlib import pyplot as plt
+from PIL import Image, ImageDraw
+from risk_coverage_figure import risk_coverage_figure
 
 
 def signed(number: float, decimals: int = 3) -> str:
@@ -30,45 +32,57 @@ def signed(number: float, decimals: int = 3) -> str:
 
 
 def frontier_figure(study: dict[str, Any]) -> None:
-    """Draw the single-exposure frontier and its two decision points."""
+    """Draw the Victoria-decline frontier under three fixed prediction error caps."""
     meta = study["meta"]
-    scenario = study["scenarios"][meta["default_scenario"]]
-    points = scenario["frontier"]
-    default = next(row for row in points if abs(row["slack"] - meta["default_slack"]) < 1e-10)
-    radius, delta, zero = default["radius"], default["slack"], scenario["zero_slack"]
-    title = f"At +{delta:.2f} extra fit error, the minimum Victoria decline is about {radius:.2f} log points."
+    delta = meta["default_slack"]
+    errors = study["diagnostics"]["counterfactual_error"]
+    slices = errors["slices"]
+    reference = [next(point for point in row["frontier"] if point["slack"] == delta) for row in slices]
+    radius, budget = reference[0]["radius"], errors["zero_spillover_budget"]
+    title = f"A ±{budget:.3f} prediction error cap lowers the required Victoria decline from {radius:.2f} to zero."
     figure, axis = new_figure(
         title,
-        "August–September 2016. Victoria’s decline is relative to its no-tax price index.",
-        height_px=900,
-        title_chars=56,
-        subtitle_chars=85,
+        f"Vancouver, August–September 2016. Labels show thresholds at +{delta:.2f} extra pre-tax fit error.",
+        height_px=960,
+        title_chars=57,
+        subtitle_chars=96,
     )
     style_axes(axis, grid_axis="y")
-    coordinates = sorted([(p["slack"], p["radius"]) for p in points] + [(zero, 0)])
-    x, y = zip(*coordinates, strict=True)
-    axis.plot(x, y, color=COLORS["main"], linewidth=2.2)
     axis.axhline(0, color=COLORS["muted"], linewidth=0.6)
-    axis.vlines(delta, 0, radius, color=COLORS["neutral"], linewidth=0.8, linestyles="dashed")
-    axis.scatter([delta, zero], [radius, 0], color=[COLORS["main"], COLORS["ink"]], s=22, zorder=4)
-    axis.annotate(
-        f"≈{radius:.2f} at +{delta:.2f}",
-        (delta, radius), xytext=(11, 12), textcoords="offset points",
-        color=COLORS["main"], fontsize=13.5, fontfamily=SANS, fontweight="bold", va="bottom",
+    axis.vlines(delta, 0, radius, color=COLORS["neutral"], linewidth=0.9, linestyles="dashed")
+    styles = (
+        (COLORS["main"], "-", "o"),
+        (COLORS["dek"], "--", "s"),
+        (COLORS["ink"], ":", "D"),
     )
-    axis.annotate(
-        f"Zero spillover\nat ≈{zero:.3f}",
-        (zero, 0), xytext=(0, 16), textcoords="offset points",
-        ha="center", va="bottom", color=COLORS["ink"], fontsize=13.5, fontfamily=SANS,
-        arrowprops={"arrowstyle": "-", "color": COLORS["neutral"], "linewidth": 0.8},
-    )
-    axis.set_xlim(-0.005, max(x) + 0.015)
-    axis.set_ylim(-0.09, max(y) * 1.06)
-    axis.set_xlabel("Extra pre-tax fit error (log points)", fontsize=10, fontfamily=SANS)
-    axis.set_ylabel("Victoria decline required (log points)", fontsize=10, fontfamily=SANS)
+    for row, point, (color, linestyle, marker) in zip(slices, reference, styles, strict=True):
+        crossing = row["zero_slack"]
+        coordinates = [(item["slack"], item["radius"]) for item in row["frontier"]
+                       if crossing is None or item["slack"] < crossing]
+        if crossing is not None:
+            coordinates.append((crossing, 0))
+        x, y = zip(*coordinates, strict=True)
+        axis.plot(x, y, color=color, linestyle=linestyle, linewidth=2.2)
+        value = point["radius"]
+        axis.scatter([delta], [value], color=color, marker=marker, s=27, zorder=4)
+        cap = f"±{row['budget']:.3f}" if row["budget"] else "0"
+        label = f"≈{value:.2f}" if value else "0"
+        axis.annotate(
+            f"{label} at cap {cap}", (delta, value),
+            xytext=(delta + 0.16, 1.32 + 0.92 * value), color=color, va="center",
+            fontsize=12.5, fontfamily=SANS, fontweight="bold",
+            arrowprops={"arrowstyle": "-", "color": color, "alpha": 0.55, "linewidth": 0.7},
+        )
+    last = slices[0]["frontier"][-1]["slack"]
+    max_radius = max(point["radius"] for point in slices[0]["frontier"] if point["radius"] is not None)
+    axis.set_xlim(-0.005, last + 0.015)
+    axis.set_ylim(-0.09, max_radius * 1.06)
+    axis.set_xlabel("Extra pre-tax fit error (log points)", fontsize=11, fontfamily=SANS)
+    axis.set_ylabel("Minimum Victoria decline (log points)", fontsize=11, fontfamily=SANS)
     position = axis.get_position()
-    axis.set_position([position.x0, 0.235, position.width, position.y1 - 0.235])
-    finish(figure, "Zero counterfactual prediction error. The line connects solved thresholds.", SOURCE, CREDIT,
+    axis.set_position([position.x0, 0.255, position.width, position.y1 - 0.255])
+    note = "The caps bound Vancouver prediction error. The decline is relative to Victoria’s no-tax index."
+    finish(figure, note, SOURCE, CREDIT,
            DOCS / "frontier.png", footer_size=11.5)
 
 
@@ -79,39 +93,38 @@ def cover_figure(study: dict[str, Any]) -> None:
     frontier = study["scenarios"][meta["default_scenario"]]["frontier"]
     point = next(row for row in frontier if row["slack"] == meta["default_slack"])
     keys = ("fixed_weight", "weights_only", "joint")
-    labels = ("Fixed weights + spillover", "Variable weights, no spillover", "Variable weights + spillover")
+    labels = ("Spillover with fixed weights", "Flexible weights with zero spillover", "Flexible weights with spillover")
     lower = [comparison[key]["lower"] for key in keys]
     # The comparison at the exact threshold certifies this endpoint as zero.
     if abs(lower[-1]) < 1e-9:
         lower[-1] = 0.0
     figure = plt.figure(figsize=(8, 5), dpi=200, facecolor="white")
-    figure.text(0.07, 0.92,
-                f"Vancouver’s gap can reach zero at +{point['slack']:.2f}\n"
-                f"fit slack and a ≈{point['radius']:.3f} Victoria decline.",
-                fontfamily=SANS, fontsize=20, fontweight="bold", va="top", color=COLORS["ink"])
-    figure.text(0.07, 0.73,
-                "Smallest August–September 2016 gap by what can vary, in log points.",
+    figure.text(0.07, 0.94,
+                f"At +{point['slack']:.2f} extra pre-tax fit error, a ≈{point['radius']:.3f}-log-point\n"
+                "Victoria decline can erase Vancouver’s price gap.",
+                fontfamily=SANS, fontsize=18.5, fontweight="bold", va="top", color=COLORS["ink"])
+    figure.text(0.07, 0.78, "Smallest attainable Vancouver gap, August–September 2016 (log points).",
                 fontfamily=SANS, fontsize=13, va="top", color=COLORS["dek"])
 
-    axis = figure.add_axes([0.43, 0.28, 0.48, 0.33])
+    axis = figure.add_axes([0.07, 0.23, 0.85, 0.46])
     style_axes(axis, grid_axis=None)
     positions = range(len(labels))
-    axis.barh(positions, lower, height=0.48, color=[COLORS["neutral"], COLORS["neutral"], COLORS["main"]])
-    axis.scatter([lower[-1]], [len(labels) - 1], s=75, color=COLORS["main"], zorder=3)
-    axis.set_yticks(list(positions), labels, fontfamily=SANS, fontsize=13, color=COLORS["ink"])
-    axis.tick_params(axis="y", pad=11)
-    axis.invert_yaxis()
+    axis.barh(positions, lower, height=0.37, color=[COLORS["neutral"], COLORS["neutral"], COLORS["main"]])
+    axis.scatter([lower[-1]], [len(labels) - 1], s=75, color=COLORS["main"], zorder=3, clip_on=False)
+    axis.set_ylim(len(labels) - 0.56, -0.62)
+    axis.set_yticks([])
     axis.set_xticks([])
-    axis.set_xlim(-0.04, max(lower) + 0.35)
-    for index, value in enumerate(lower):
-        axis.text(value + 0.054, index, f"{value:.3f}" if value else "0", va="center", fontfamily=SANS,
+    axis.set_xlim(-0.005, max(lower) + 0.18)
+    for index, (label, value) in enumerate(zip(labels, lower, strict=True)):
+        axis.text(0, index - 0.27, label, va="bottom", fontfamily=SANS, fontsize=12.5, color=COLORS["ink"])
+        axis.text(value + 0.033, index, f"{value:.3f}" if value else "0", va="center", fontfamily=SANS,
                   fontsize=15, fontweight="bold", color=COLORS["main"] if not value else COLORS["ink"])
 
-    figure.text(0.07, 0.19, "Both limits are in log points. Counterfactual prediction error is set to zero.",
+    figure.text(0.07, 0.17, "The comparison assumes zero counterfactual prediction error.",
                 fontfamily=SANS, fontsize=12, color=COLORS["dek"])
-    figure.text(0.07, 0.12, "Source: validation/results.json · Statistics Canada 18-10-0052-01",
+    figure.text(0.07, 0.11, "Source: validation/results.json · Statistics Canada 18-10-0052-01",
                 fontfamily=SANS, fontsize=12, color=COLORS["dek"])
-    figure.text(0.07, 0.06, CREDIT, fontfamily=SANS, fontsize=12, fontweight="bold", color=COLORS["ink"])
+    figure.text(0.07, 0.05, CREDIT, fontfamily=SANS, fontsize=12, fontweight="bold", color=COLORS["ink"])
     figure.savefig(DOCS / "cover.png", facecolor="white")
     plt.close(figure)
 
@@ -245,13 +258,15 @@ def update_readme(study: dict[str, Any]) -> None:
     index = next(i for i, row in enumerate(scenario["frontier"]) if abs(row["slack"] - meta["default_slack"]) < 1e-10)
     point = scenario["frontier"][index]
     drop = abs(point["spillover"]["Victoria"])
+    diag = study["diagnostics"]
+    error = diag["counterfactual_error"]
     summary = (
         "scfrontier computes how much signed donor spillover could erase a synthetic-control gap. "
         f"For Vancouver’s August–September 2016 new-home prices, the minimum Victoria decline is about **{drop:.2f} log points** "
         f"at **{point['slack']:.2f} extra log points** of pre-tax fit error if the corrected comparison exactly predicts no-tax Vancouver prices. "
+        f"At the same fit allowance, the threshold falls to zero with a symmetric prediction error cap of about {error['zero_spillover_budget']:.3f} log points. "
         "Open `docs/index.html` and move the fit slider to inspect the exact comparison weights and the gap they offset."
     )
-    diag = study["diagnostics"]
     placebo = diag["placebos"]
     volatility = diag["victoria_volatility"]
     base = study["scenarios"]["base_2007"]["frontier"][index]
@@ -273,7 +288,6 @@ def update_readme(study: dict[str, Any]) -> None:
             f"matched or exceeded the observed gap. They ranged from {signed(holdout['min'])} "
             f"to {signed(holdout['max'])} log points."
         )
-        error = diag["counterfactual_error"]
         common = comparison["common_fit_cap"]
         omitted = next(row for row in common["rows"] if row["scenario"] == "victoria_excluded")
         extrapolation = (
@@ -297,9 +311,19 @@ def update_readme(study: dict[str, Any]) -> None:
             ]
             extrapolation += " The month-specific thresholds using the same fit allowance were " + " and ".join(month_radii) + "."
         if spatial := diag.get("spatial_calibration"):
+            dominant = spatial["dominant_budget_market"]
+            budget = next(row["own_budget"] for row in spatial["markets"] if row["market"] == dominant)
+            frozen = spatial["fixed_anchor_p90"]
             extrapolation += (
-                f" A budget calibrated on other cities covered {spatial['leave_city_out_covered']} of "
-                f"{spatial['backtest_count']} late pre-tax windows across {spatial['market_count']} comparison markets."
+                f"\n\nThe largest early budget from other markets covered {spatial['leave_city_out_covered']} of "
+                f"{spatial['backtest_count']} late windows. {dominant} supplied the {budget:.3f}-log-point budget for "
+                f"{spatial['dominant_budget_peer_count']} of {spatial['market_count']} comparison markets. "
+                f"Excluding its budget leaves {spatial['leave_city_out_excluding_dominant_covered']} of "
+                f"{spatial['backtest_count']} covered. With a fixed January 2012 anchor and a 90th-percentile budget "
+                f"that excludes the target market from early fits, coverage is {frozen['covered']} of {frozen['count']} "
+                f"in comparison markets and {frozen['vancouver_covered']} of {frozen['vancouver_count']} in Vancouver. "
+                f"The resulting {frozen['vancouver_budget']:.3f}-log-point budget admits either sign for the "
+                "policy-window gap at the default fit allowance."
             )
     stress_simulation = study.get("stress_simulation")
     stress_detail = ""
@@ -333,7 +357,17 @@ def update_readme(study: dict[str, Any]) -> None:
                 f" At a true effect of −0.10, 12% drift and a 0.35-log-point cap, the joint analysis made "
                 f"{rows_for_drift['Victoria']['correct_sign_count']} correct calls with drift toward Victoria and "
                 f"{rows_for_drift['Toronto and Oshawa']['incorrect_sign_count']} wrong calls with drift toward Toronto and Oshawa. "
-                "[Crossed drift and matched-abstention results](validation/stress-study.md)."
+                "[Crossed drift results](validation/stress-study.md)."
+            )
+        if risk := stress_simulation.get("risk_coverage_rows"):
+            joint = next(row for row in risk if row["method"] == "joint" and row["assumed_radius"] == 0.35
+                         and row["target_coverage"] == 0.50)
+            stress_detail += (
+                "\n\nWith a sign cutoff frozen on independent calibration simulations, the joint method "
+                f"called a sign in {joint['evaluation_coverage']:.1%} of held-out cases "
+                f"at a 50% target and a 0.35-log-point spillover cap. "
+                f"The sign was wrong in {joint['incorrect_sign_count']:,} of {joint['evaluation_call_count']:,} "
+                f"calls ({joint['wrong_given_call']:.1%}). [Held-out risk–coverage curves](validation/risk_coverage.png)."
             )
 
     validation = f"""| Check | Result |
@@ -405,17 +439,30 @@ def publish_derivation() -> None:
     publish(method)
 
 
+def render_favicon() -> None:
+    """Draw the zero crossing for the browser tab in two standard icon sizes."""
+    image = Image.new("RGBA", (32, 32), "white")
+    draw = ImageDraw.Draw(image)
+    draw.line([(4, 24), (28, 24)], fill=COLORS["neutral"], width=2)
+    draw.line([(6, 7), (12, 14), (19, 20), (24, 24)], fill=COLORS["main"], width=3)
+    draw.ellipse((21, 21, 27, 27), fill=COLORS["main"])
+    image.save(DOCS / "favicon.ico", sizes=[(16, 16), (32, 32)])
+
+
 def main() -> None:
     study = json.loads((VALIDATION / "results.json").read_text(encoding="utf-8"))
     payload = json.dumps(study, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     (DOCS / "study-data.js").write_text(f"window.SCFRONTIER_STUDY = {payload};\n", encoding="utf-8")
-    publish_derivation()
     frontier_figure(study)
     cover_figure(study)
     placebo_figure(study)
     simulation_figure(study)
     if study.get("stress_simulation", {}).get("grid_rows"):
         sign_grid_figure(study["stress_simulation"])
+    if study.get("stress_simulation", {}).get("risk_coverage_rows"):
+        risk_coverage_figure(study["stress_simulation"], VALIDATION / "risk_coverage.png")
+    render_favicon()
+    publish_derivation()
     update_readme(study)
     print("Rendered study data, downloadable method, README results, and figures.")
 

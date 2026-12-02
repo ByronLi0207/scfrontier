@@ -24,7 +24,7 @@ class QuietStaticHandler(SimpleHTTPRequestHandler):
         pass
 
 
-def check_hosted_derivation(request: APIRequestContext, site_root: Path) -> int:
+def check_hosted_assets(request: APIRequestContext, site_root: Path, favicon: str) -> int:
     """Resolve Markdown evidence as if only the published directory existed."""
     handler = partial(QuietStaticHandler, directory=site_root)
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
@@ -32,6 +32,9 @@ def check_hosted_derivation(request: APIRequestContext, site_root: Path) -> int:
         thread.start()
         try:
             root_url = f"http://127.0.0.1:{server.server_port}/"
+            icon = request.get(urljoin(root_url, favicon), timeout=6000, max_redirects=0)
+            assert icon.ok, f"Hosted favicon returned HTTP {icon.status}"
+            assert icon.headers.get("content-type", "").startswith("image/"), icon.headers
             method_url = urljoin(root_url, "method.md")
             pending = [method_url]
             visited: set[str] = set()
@@ -196,12 +199,14 @@ def main() -> None:
         browser.route("http://**/*", lambda route: route.abort())
         browser.route("https://**/*", lambda route: route.abort())
         page = browser.pages[0]
-        hosted_links = check_hosted_derivation(browser.request, article.parent)
-        print(f"Hosted derivation: {hosted_links} linked evidence assets returned HTTP 200 under the docs-only root.")
         errors: list[str] = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(article.as_uri(), wait_until="load")
         page.locator("#selected-point").wait_for()
+        favicon = page.locator("link[rel=icon]").get_attribute("href")
+        assert favicon == "favicon.ico"
+        hosted_links = check_hosted_assets(browser.request, article.parent, favicon)
+        print(f"Hosted favicon and {hosted_links} derivation evidence assets returned HTTP 200 under the docs-only root.")
         assert page.locator("#scenario").input_value() == results["meta"]["default_scenario"]
         assert page.locator("#slack").get_attribute("aria-valuetext") is not None
         assert_no_horizontal_overflow(page)
@@ -213,13 +218,29 @@ def main() -> None:
         assert f"{point['radius']:.2f}" in finding and f"+{point['slack']:.2f}" in finding
         assert "zero counterfactual prediction error" in finding
         assert page.locator(".controls + #chart").is_visible(), "Chart is immediately after the controls"
+        assert page.locator(".range-control").bounding_box()["y"] < page.locator("#chart").bounding_box()["y"]
+        assert "fixed at zero" in page.locator("#plot-assumption").inner_text()
+        assert page.locator("figure:has(figcaption) + #witness").is_visible()
         assert page.locator("table:has(#simulation-rows) caption").inner_text().startswith("Sign decisions under simulated")
         assert "wrong-sign rate" not in page.locator("#validation-rows").inner_text()
         assert "wrong-sign rate" in page.locator("#simulation-rows").inner_text()
         error_cases = results["diagnostics"]["counterfactual_error"]
+        spatial = results["diagnostics"]["spatial_calibration"]
+        calibration = page.locator("#spatial-calibration").inner_text()
+        assert spatial["dominant_budget_market"] in calibration
+        assert f"{spatial['leave_city_out_excluding_dominant_covered']} of {spatial['backtest_count']}" in calibration
+        frozen = spatial["fixed_anchor_p90"]
+        assert f"{frozen['vancouver_covered']} of {frozen['vancouver_count']}" in calibration
+        assert f"{frozen['vancouver_budget']:.3f}" in calibration
+        risk_cases = results["stress_simulation"]["risk_coverage_rows"]
+        heldout = next(row for row in risk_cases if row["assumed_radius"] == 0.35
+                       and row["target_coverage"] == 0.50 and row["method"] == "joint")
+        heldout_text = page.locator("#simulation-rows tr", has_text="separate simulations").inner_text()
+        assert f"{heldout['evaluation_coverage']:.1%}" in heldout_text
+        assert f"{heldout['wrong_given_call']:.1%}" in heldout_text
+        page.locator(".budget-detail summary").click()
         budget_readout = CAP_TEXT.search(page.locator("#budget-summary").inner_text())
         assert budget_readout and float(budget_readout.group(1)) >= error_cases["zero_spillover_budget"]
-        page.locator(".budget-detail summary").click()
         budget_rows = page.locator("#budget-rows tr").all()
         assert len(budget_rows) == 3
         for element, case in zip(budget_rows, error_cases["rows"][:3], strict=True):

@@ -3,11 +3,14 @@
 from datetime import date
 import csv
 import json
-from math import sqrt
+from math import ceil, sqrt
 from pathlib import Path
 from statistics import median
 
+import numpy as np
 import pytest
+
+from scfrontier import SyntheticControl
 
 
 @pytest.fixture(scope="module")
@@ -44,6 +47,32 @@ def test_zero_spillover_bias_budget_is_distance_to_gap_interval(study: dict) -> 
         assert abs(row["counterfactual_residual"]) <= row["budget"] + 1e-8
         assert row["observed_gap"] + row["spillover_correction"] - row["counterfactual_residual"] == pytest.approx(0, abs=1e-8)
     assert all(row["radius"] == 0 for row in bias["rows"][2:])
+
+
+def test_error_slices_hold_absolute_budgets_fixed(study: dict) -> None:
+    meta = study["meta"]
+    baseline = study["scenarios"][meta["default_scenario"]]["frontier"]
+    diagnostic = study["diagnostics"]["counterfactual_error"]
+    slices = diagnostic["slices"]
+    assert [curve["budget"] for curve in slices] == pytest.approx([
+        0, diagnostic["zero_spillover_budget"] / 2, diagnostic["zero_spillover_budget"],
+    ])
+    assert [curve["zero_slack"] for curve in slices] == sorted(
+        [curve["zero_slack"] for curve in slices], reverse=True,
+    )
+    assert slices[-1]["zero_slack"] == pytest.approx(meta["default_slack"])
+    for point, *plotted in zip(baseline, *(curve["frontier"] for curve in slices), strict=True):
+        assert all(row["slack"] == point["slack"] for row in plotted)
+        assert plotted[0]["radius"] == point["radius"]
+        assert [row["radius"] for row in plotted] == sorted(
+            [row["radius"] for row in plotted], reverse=True,
+        )
+        for row, curve in zip(plotted, slices, strict=True):
+            distance = max(0, point["lower"], -point["upper"])
+            assert (row["status"] == "zero") == (distance <= curve["budget"])
+    at_default = [next(row for row in curve["frontier"] if row["slack"] == meta["default_slack"])
+                  for curve in slices]
+    assert [row["radius"] for row in at_default] == pytest.approx([row["radius"] for row in diagnostic["rows"][:3]])
 
 
 def test_rolling_default_calibration_matches_the_28_forecasts(study: dict) -> None:
@@ -174,6 +203,94 @@ def test_spatial_budgets_use_only_early_blocks_and_exclude_the_target_city(study
         assert summary["leave_city_out_covered"] == sum(row["absolute_error"] <= expected for row in backtest)
     assert spatial["own_budget_covered"] == sum(row["own_budget_covered"] for city, row in markets.items() if city != treated)
     assert spatial["leave_city_out_covered"] == sum(row["leave_city_out_covered"] for city, row in markets.items() if city != treated)
+
+
+def test_other_market_maximum_depends_on_calgary(study: dict) -> None:
+    spatial = study["diagnostics"]["spatial_calibration"]
+    focal = study["meta"]["treated"]
+    markets = {row["market"]: row for row in spatial["markets"]}
+    dominant = max(markets, key=lambda city: markets[city]["own_budget"])
+    assert spatial["dominant_budget_market"] == dominant == "Calgary"
+    assert spatial["dominant_budget_peer_count"] == sum(
+        row["leave_city_out_source"] == dominant for city, row in markets.items() if city != focal
+    ) == 19
+    assert spatial["leave_city_out_covered"] == 118
+    for city, summary in markets.items():
+        budget = max(row["own_budget"] for name, row in markets.items() if name not in {city, dominant})
+        assert summary["leave_city_out_excluding_dominant_budget"] == pytest.approx(budget)
+        covered = sum(row["absolute_error"] <= budget for row in spatial["rows"]
+                      if row["market"] == city and row["split"] == "backtest")
+        assert summary["leave_city_out_excluding_dominant_covered"] == covered
+    assert spatial["leave_city_out_excluding_dominant_covered"] == sum(
+        row["leave_city_out_excluding_dominant_covered"] for city, row in markets.items() if city != focal
+    ) == 111
+    assert spatial["vancouver_leave_city_out_excluding_dominant_covered"] == 4
+
+
+def test_fixed_anchor_rule_freezes_other_city_thresholds_before_late_windows(study: dict) -> None:
+    spatial = study["diagnostics"]["spatial_calibration"]
+    frozen = spatial["fixed_anchor_p90"]
+    focal = study["meta"]["treated"]
+    assert frozen["anchor"] == "2012-01"
+    assert frozen["percentile"] == 90
+    assert {row["anchor"] for row in frozen["rows"]} == {frozen["anchor"]}
+    assert {row["split"] for row in frozen["rows"]} == {"backtest"}
+    cities = {focal, *study["meta"]["donors"]}
+    late = {}
+    for summary in spatial["markets"]:
+        city = summary["market"]
+        references = [row for row in frozen["references"] if row["market"] == city]
+        late[city] = [row for row in frozen["rows"] if row["market"] == city]
+        assert len(references) == len(cities) - 1
+        assert {row["reference_market"] for row in references} == cities - {city}
+        assert len(late[city]) == 6
+        assert all(row["post_start"] >= "2015-07" for row in late[city])
+        assert all(row["anchor"] == frozen["anchor"] and row["donor_count"] == len(cities) - 2
+                   and row["calibration_count"] == 8 and row["calibration_end"] == "2015-06"
+                   and row["calibration_start"] <= row["maximum_post_start"] <= row["maximum_post_end"]
+                   <= row["calibration_end"] for row in references)
+        candidates = sorted(row["maximum_absolute_error"] for row in references)
+        expected = candidates[ceil(len(candidates) * frozen["percentile"] / 100) - 1]
+        assert summary["fixed_anchor_p90_budget"] == pytest.approx(expected)
+        assert all(row["budget"] == pytest.approx(expected) for row in late[city])
+        assert all(row["covered"] == (row["absolute_error"] <= expected) for row in late[city])
+        assert summary["fixed_anchor_p90_covered"] == sum(row["covered"] for row in late[city])
+    assert frozen["covered"] == sum(row["covered"] for city, rows in late.items() if city != focal for row in rows) == 107
+    assert frozen["count"] == sum(len(rows) for city, rows in late.items() if city != focal) == 120
+    assert frozen["vancouver_covered"] == sum(row["covered"] for row in late[focal]) == 5
+    assert frozen["vancouver_count"] == len(late[focal]) == 6
+    assert frozen["vancouver_budget"] == pytest.approx(2.213929777)
+
+
+def test_fixed_anchor_reference_refits_without_held_out_city_as_donor(study: dict) -> None:
+    spatial = study["diagnostics"]["spatial_calibration"]["fixed_anchor_p90"]
+    evidence = next(row for row in spatial["references"]
+                    if row["market"] == "Vancouver" and row["reference_market"] == "Charlottetown")
+    path = Path(__file__).resolve().parents[1] / "data" / "panel.csv"
+    with path.open(encoding="utf-8", newline="") as stream:
+        names, *rows = csv.reader(stream)
+    cities = names[1:]
+    months = [row[0] for row in rows]
+    values = np.array([row[1:] for row in rows], dtype=float)
+    outcomes = 100 * np.log(values / values[months.index(spatial["anchor"])])
+    target = cities.index("Charlottetown")
+    starts = range(months.index("2014-03"), months.index("2015-07"), 2)
+
+    def maximum(excluded: set[str]) -> tuple[float, int]:
+        donors = [i for i, name in enumerate(cities) if name not in excluded]
+        gaps = []
+        for start in starts:
+            pre = outcomes[start - 25:start - 1]
+            post = outcomes[start:start + 2].mean(axis=0)
+            model = SyntheticControl(pre[:, target], pre[:, donors], post[target], post[donors])
+            gaps.append((abs(model.gap(model.fit()[1])), start))
+        return max(gaps)
+
+    omitted, max_start = maximum({"Charlottetown", "Vancouver"})
+    admitted, _ = maximum({"Charlottetown"})
+    assert evidence["maximum_absolute_error"] == pytest.approx(omitted)
+    assert evidence["maximum_post_start"] == months[max_start]
+    assert omitted != pytest.approx(admitted)
 
 
 def test_common_shock_quantifier_comparison_is_union_and_intersection(study: dict) -> None:
