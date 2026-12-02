@@ -75,11 +75,9 @@ def new_figure(title, subtitle, width_px=1600, height_px=1200, dpi=200, title_ch
     fig = plt.figure(figsize=(width_px / dpi, height_px / dpi), dpi=dpi, facecolor="white")
     u = width_px / 1600.0  # scale unit
     left, right = 0.07, 0.93
-    # rules at top and bottom, as in the reference charts
-    fig.add_artist(plt.Line2D([left, right], [0.955, 0.955], color=COLORS["ink"], lw=0.8 * u))
     title_lines = textwrap.wrap(title, title_chars)[:3]
     sub_lines = textwrap.wrap(subtitle, subtitle_chars)[:2]
-    y = 0.925
+    y = 0.945
     t_size, s_size = 15.5 * u, 11.0 * u
     line_h = lambda pt: pt * 1.28 / 72 * dpi / height_px
     for ln in title_lines:
@@ -133,7 +131,6 @@ def finish(fig, note, source, credit, path, *, footer_size=8.6):
         y -= step
     fig.text(L["left"], y, "Source: " + source, fontsize=size, color=footer_color, family=SANS, va="top")
     fig.text(L["left"], credit_y, credit, fontsize=credit_size, fontweight="bold", color=COLORS["ink"], family=SANS, va="top")
-    fig.add_artist(plt.Line2D([L["left"], L["right"]], [0.022, 0.022], color=COLORS["ink"], lw=0.8 * u))
     fig.savefig(path, dpi=fig.dpi, facecolor="white")
     plt.close(fig)
 

@@ -17,7 +17,7 @@ CREDIT = "ByronLi0207/scfrontier"
 MARKDOWN_DESTINATION = re.compile(r"(?<=\]\()([^\s()]+)(?=\))")
 os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".cache" / "matplotlib"))
 
-from figure_style import COLORS, SANS, finish, new_figure, style_axes
+from figure_style import COLORS, SANS, SERIF, finish, new_figure, style_axes
 from matplotlib import pyplot as plt
 from PIL import Image, ImageDraw
 from risk_coverage_figure import risk_coverage_figure
@@ -38,24 +38,35 @@ def frontier_figure(study: dict[str, Any]) -> None:
     errors = study["diagnostics"]["counterfactual_error"]
     slices = errors["slices"]
     reference = [next(point for point in row["frontier"] if point["slack"] == delta) for row in slices]
-    radius, budget = reference[0]["radius"], errors["zero_spillover_budget"]
-    title = f"A ±{budget:.3f} prediction error cap lowers the required Victoria decline from {radius:.2f} to zero."
+    radius = reference[0]["radius"]
+    title = f"A {radius:.2f}-log-point decline in Victoria can erase Vancouver’s price gap."
     figure, axis = new_figure(
         title,
-        f"Vancouver, August–September 2016. Labels show thresholds at +{delta:.2f} extra pre-tax fit error.",
+        "Smallest Victoria decline that admits a zero gap, by extra pre-tax fit error. "
+        "Vancouver new-home prices, August–September 2016.",
         height_px=960,
         title_chars=57,
-        subtitle_chars=96,
+        subtitle_chars=82,
     )
     style_axes(axis, grid_axis="y")
     axis.axhline(0, color=COLORS["muted"], linewidth=0.6)
+    last = slices[0]["frontier"][-1]["slack"]
+    max_radius = max(point["radius"] for point in slices[0]["frontier"] if point["radius"] is not None)
     axis.vlines(delta, 0, radius, color=COLORS["neutral"], linewidth=0.9, linestyles="dashed")
     styles = (
         (COLORS["main"], "-", "o"),
         (COLORS["dek"], "--", "s"),
         (COLORS["ink"], ":", "D"),
     )
-    for row, point, (color, linestyle, marker) in zip(slices, reference, styles, strict=True):
+    # The key sits in the empty upper right and doubles as the table of
+    # thresholds at the reference fit allowance.
+    key_x, key_y, key_step = 0.47 * last, 0.92 * max_radius, 0.105 * max_radius
+    value_x = key_x + 0.40 * last
+    axis.text(key_x, key_y, "Prediction error cap", fontsize=9.5, fontfamily=SANS,
+              color=COLORS["muted"], va="center")
+    axis.text(value_x, key_y, f"Decline at +{delta:.2f}", fontsize=9.5, fontfamily=SANS,
+              color=COLORS["muted"], va="center", ha="right")
+    for index, (row, point, (color, linestyle, marker)) in enumerate(zip(slices, reference, styles, strict=True)):
         crossing = row["zero_slack"]
         coordinates = [(item["slack"], item["radius"]) for item in row["frontier"]
                        if crossing is None or item["slack"] < crossing]
@@ -65,25 +76,26 @@ def frontier_figure(study: dict[str, Any]) -> None:
         axis.plot(x, y, color=color, linestyle=linestyle, linewidth=2.2)
         value = point["radius"]
         axis.scatter([delta], [value], color=color, marker=marker, s=27, zorder=4)
-        cap = f"±{row['budget']:.3f}" if row["budget"] else "0"
-        label = f"≈{value:.2f}" if value else "0"
-        axis.annotate(
-            f"{label} at cap {cap}", (delta, value),
-            xytext=(delta + 0.16, 1.32 + 0.92 * value), color=color, va="center",
-            fontsize=12.5, fontfamily=SANS, fontweight="bold",
-            arrowprops={"arrowstyle": "-", "color": color, "alpha": 0.55, "linewidth": 0.7},
-        )
-    last = slices[0]["frontier"][-1]["slack"]
-    max_radius = max(point["radius"] for point in slices[0]["frontier"] if point["radius"] is not None)
+        cap = f"±{row['budget']:.3f}" if row["budget"] else "none"
+        label = f"{value:.2f}" if value else "0"
+        axis.text(delta + 0.011, value + 0.035 * max_radius, label, color=color, va="center",
+                  fontsize=11.5, fontfamily=SANS, fontweight="bold")
+        line_y = key_y - (index + 1.1) * key_step
+        axis.plot([key_x, key_x + 0.075 * last], [line_y, line_y], color=color, linestyle=linestyle,
+                  linewidth=2.2, solid_capstyle="butt")
+        axis.text(key_x + 0.095 * last, line_y, cap, fontsize=11.5, fontfamily=SANS, color=COLORS["ink"],
+                  va="center")
+        axis.text(value_x, line_y, label, fontsize=11.5, fontfamily=SANS, fontweight="bold", color=color,
+                  va="center", ha="right")
     axis.set_xlim(-0.005, last + 0.015)
     axis.set_ylim(-0.09, max_radius * 1.06)
-    axis.set_xlabel("Extra pre-tax fit error (log points)", fontsize=11, fontfamily=SANS)
-    axis.set_ylabel("Minimum Victoria decline (log points)", fontsize=11, fontfamily=SANS)
+    axis.set_xlabel("Extra pre-tax fit error (log points)", fontsize=10.5, fontfamily=SANS, color=COLORS["dek"])
+    axis.set_ylabel("Victoria decline (log points)", fontsize=10.5, fontfamily=SANS, color=COLORS["dek"])
     position = axis.get_position()
-    axis.set_position([position.x0, 0.255, position.width, position.y1 - 0.255])
+    axis.set_position([position.x0, 0.25, position.width, position.y1 - 0.25])
     note = "The caps bound Vancouver prediction error. The decline is relative to Victoria’s no-tax index."
     finish(figure, note, SOURCE, CREDIT,
-           DOCS / "frontier.png", footer_size=11.5)
+           DOCS / "frontier.png", footer_size=9.8)
 
 
 def cover_figure(study: dict[str, Any]) -> None:
@@ -100,13 +112,17 @@ def cover_figure(study: dict[str, Any]) -> None:
         lower[-1] = 0.0
     figure = plt.figure(figsize=(8, 5), dpi=200, facecolor="white")
     figure.text(0.07, 0.94,
-                f"At +{point['slack']:.2f} extra pre-tax fit error, a ≈{point['radius']:.3f}-log-point\n"
-                "Victoria decline can erase Vancouver’s price gap.",
+                f"Vancouver’s price gap falls from {lower[0]:.2f} to zero when\n"
+                "donor weights and a Victoria decline move together.",
                 fontfamily=SANS, fontsize=18.5, fontweight="bold", va="top", color=COLORS["ink"])
-    figure.text(0.07, 0.78, "Smallest attainable Vancouver gap, August–September 2016 (log points).",
-                fontfamily=SANS, fontsize=13, va="top", color=COLORS["dek"])
+    figure.text(0.07, 0.785,
+                "Smallest attainable gap in log points, August–September 2016, with "
+                f"+{point['slack']:.2f} extra\npre-tax fit error and a Victoria decline of up to "
+                f"{point['radius']:.3f} log points.",
+                fontfamily=SERIF, fontstyle="italic", fontsize=12.5, va="top", color=COLORS["dek"],
+                linespacing=1.3)
 
-    axis = figure.add_axes([0.07, 0.23, 0.85, 0.46])
+    axis = figure.add_axes([0.07, 0.23, 0.85, 0.42])
     style_axes(axis, grid_axis=None)
     positions = range(len(labels))
     axis.barh(positions, lower, height=0.37, color=[COLORS["neutral"], COLORS["neutral"], COLORS["main"]])
@@ -120,11 +136,11 @@ def cover_figure(study: dict[str, Any]) -> None:
         axis.text(value + 0.033, index, f"{value:.3f}" if value else "0", va="center", fontfamily=SANS,
                   fontsize=15, fontweight="bold", color=COLORS["main"] if not value else COLORS["ink"])
 
-    figure.text(0.07, 0.17, "The comparison assumes zero counterfactual prediction error.",
-                fontfamily=SANS, fontsize=12, color=COLORS["dek"])
-    figure.text(0.07, 0.11, "Source: validation/results.json · Statistics Canada 18-10-0052-01",
-                fontfamily=SANS, fontsize=12, color=COLORS["dek"])
-    figure.text(0.07, 0.05, CREDIT, fontfamily=SANS, fontsize=12, fontweight="bold", color=COLORS["ink"])
+    figure.text(0.07, 0.165, "Note: The comparison assumes zero counterfactual prediction error.",
+                fontfamily=SANS, fontsize=11, color=COLORS["dek"])
+    figure.text(0.07, 0.115, "Source: validation/results.json · Statistics Canada table 18-10-0052-01",
+                fontfamily=SANS, fontsize=11, color=COLORS["dek"])
+    figure.text(0.07, 0.055, CREDIT, fontfamily=SANS, fontsize=11, fontweight="bold", color=COLORS["ink"])
     figure.savefig(DOCS / "cover.png", facecolor="white")
     plt.close(figure)
 

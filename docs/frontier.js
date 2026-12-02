@@ -135,6 +135,11 @@
       const Y = y(selected.radius);
       element("line", { x1: X, x2: X, y1: Y, y2: bottom, stroke: blue, "stroke-dasharray": "3 3" });
       element("circle", { id: "selected-point", cx: X, cy: Y, r: 5, fill: blue, stroke: "white", "stroke-width": 1.5, "data-radius": selected.radius });
+      if (selected.radius > 0) {
+        // The value sits above the point, and moves to its left near the zero-crossing note.
+        const nearNote = zeroVisible && X > x(zero) - 150;
+        element("text", { x: nearNote ? X - 9 : X + 9, y: Y - 9, "text-anchor": nearNote ? "end" : "start", style: `fill: ${blue}; font-weight: 600` }, selected.radius.toFixed(2));
+      }
     }
   }
 
