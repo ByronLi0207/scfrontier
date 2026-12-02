@@ -213,6 +213,8 @@ STRESS_WEIGHT_CONCENTRATION = (33, 15, 12)
 STRESS_GRID_EFFECTS = (-0.50, -0.10, 0.10, 0.50)
 STRESS_GRID_DRIFTS = (0.0, 0.05, 0.12)
 STRESS_GRID_BUDGETS = (0.15, 0.35, 0.70)
+STRESS_BOOTSTRAP_SEED = 20261204
+STRESS_BOOTSTRAP_REPETITIONS = 400
 
 
 @dataclass(frozen=True)
@@ -251,14 +253,66 @@ def stress_draws(
         yield pre_weights, treated_pre, donor_untreated, residual_quantile, spillover_quantile
 
 
+def match_calls(signs: NDArray[np.int_], margins: NDArray[np.float64]) -> NDArray[np.int_]:
+    """Keep the strongest signful calls at a common quota, with method axis first."""
+    called = signs != 0
+    quota = np.count_nonzero(called, axis=-1).min(axis=0)
+    order = np.argsort(-np.where(called, margins, -np.inf), axis=-1, kind="stable")
+    ranks = np.empty_like(order)
+    np.put_along_axis(ranks, order, np.broadcast_to(np.arange(signs.shape[-1]), order.shape), axis=-1)
+    return np.where(called & (ranks < np.expand_dims(quota, -1)), signs, 0)
+
+
+def matched_abstention(
+    signs: NDArray[np.int_], margins: NDArray[np.float64], effect: float,
+    bootstrap_indices: NDArray[np.int_],
+) -> list[dict[str, Any]]:
+    """Compare decisions at equal abstention and replay the full rule in paired resamples."""
+    decisions = match_calls(signs, margins)
+    resampled = match_calls(signs[:, bootstrap_indices], margins[:, bootstrap_indices])
+    expected_sign = np.sign(effect)
+    correct = (decisions != 0) & (decisions == expected_sign)
+    wrong = (decisions != 0) & (decisions != expected_sign)
+    bootstrap_correct = np.mean((resampled != 0) & (resampled == expected_sign), axis=-1)
+    bootstrap_wrong = np.mean((resampled != 0) & (resampled != expected_sign), axis=-1)
+    n = signs.shape[-1]
+    call_count = int(np.count_nonzero(decisions[0]))
+    joint = METHODS.index("joint")
+    rows = []
+    for index, method in enumerate(METHODS):
+        correct_count = int(np.count_nonzero(correct[index]))
+        wrong_count = int(np.count_nonzero(wrong[index]))
+        row = {
+            "method": method, "repetitions": n, "raw_call_count": int(np.count_nonzero(signs[index])),
+            "call_count": call_count, "abstain_count": n - call_count,
+            "correct_sign_count": correct_count, "incorrect_sign_count": wrong_count,
+            "wrong_given_call": wrong_count / call_count if call_count else None,
+        }
+        for event, event_array, bootstrap_rate in (
+            ("correct_sign", correct, bootstrap_correct), ("incorrect_sign", wrong, bootstrap_wrong),
+        ):
+            joint_only = int(np.count_nonzero(event_array[joint] & ~event_array[index]))
+            method_only = int(np.count_nonzero(event_array[index] & ~event_array[joint]))
+            row[f"{event}_joint_only_count"] = joint_only
+            row[f"{event}_method_only_count"] = method_only
+            row[f"{event}_delta"] = (joint_only - method_only) / n
+            difference = bootstrap_rate[joint] - bootstrap_rate[index]
+            row[f"{event}_paired_bootstrap_se"] = float(np.std(difference, ddof=1))
+        rows.append(row)
+    return rows
+
+
 def stress_grid(
     donor_pre: NDArray[np.float64], two_month_means: NDArray[np.float64], down: NDArray[np.float64],
-) -> list[dict[str, Any]]:
-    """Trade off directional decisions over effect, drift and assumed shift budgets."""
-    cells = list(product(STRESS_GRID_EFFECTS, STRESS_GRID_DRIFTS, STRESS_GRID_BUDGETS, METHODS))
-    decisions: dict[tuple[float, float, float, str], list[int]] = {cell: [] for cell in cells}
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Cross effects with all drift destinations using common donor-side intervals."""
+    profiles: list[tuple[float, int | None]] = [(0.0, None)]
+    profiles.extend((drift, target) for drift in STRESS_GRID_DRIFTS if drift > 0
+                    for target in range(len(STRESS_DONORS)))
+    cells = list(product(STRESS_GRID_EFFECTS, profiles, STRESS_GRID_BUDGETS))
+    bounds = np.empty((len(cells), len(METHODS), REPETITIONS, 2))
     stable = STRESS_DESIGNS[0]
-    for pre_weights, treated_pre, untreated, _, quantile in stress_draws(donor_pre, two_month_means):
+    for draw, (pre_weights, treated_pre, untreated, _, quantile) in enumerate(stress_draws(donor_pre, two_month_means)):
         min_shift, max_shift = stable.victoria_spillover
         observed = untreated + down * (min_shift + quantile * (max_shift - min_shift))
         # Effects and drift shift only the treated post-period outcome. Compute
@@ -269,23 +323,19 @@ def stress_grid(
         no_spillover = model.gap_range(fit_limit)
         gap = model.gap(weights)
         victoria_weight = float(weights[0])
-        intervals = {
-            radius: {
-                "weights_only": no_spillover,
-                "spillover_only": (gap - radius * victoria_weight, gap),
-                "joint": model.gap_range(fit_limit, radius, down),
-            }
-            for radius in STRESS_GRID_BUDGETS
-        }
+        intervals = {radius: np.array([
+            no_spillover, (gap - radius * victoria_weight, gap), model.gap_range(fit_limit, radius, down),
+        ]) for radius in STRESS_GRID_BUDGETS}
         baseline_post = float(untreated @ pre_weights)
-        for effect, drift, radius, method in cells:
-            target = 0 if effect > 0 else 1
-            treated_post = (1 - drift) * baseline_post + drift * float(untreated[target]) + effect
-            lower, upper = intervals[radius][method]
-            decisions[effect, drift, radius, method].append(sign((lower + treated_post, upper + treated_post)))
+        for index, (effect, (drift, target), radius) in enumerate(cells):
+            target_post = baseline_post if target is None else float(untreated[target])
+            treated_post = (1 - drift) * baseline_post + drift * target_post + effect
+            bounds[index, :, draw, :] = intervals[radius] + treated_post
 
-    rows = []
-    for (effect, drift, radius, method), estimate in decisions.items():
+    bootstrap = np.random.default_rng(STRESS_BOOTSTRAP_SEED)
+    bootstrap_indices = bootstrap.integers(REPETITIONS, size=(STRESS_BOOTSTRAP_REPETITIONS, REPETITIONS))
+    legacy_rows, crossed_rows, matched_rows = [], [], []
+    for (effect, (drift, target), radius), intervals in zip(cells, bounds, strict=True):
         # At zero drift and a budget that includes all generated donor shifts,
         # the joint interval contains truth in every replicate by construction.
         admitted_by_design = (
@@ -293,15 +343,26 @@ def stress_grid(
             and -radius <= stable.victoria_spillover[0] <= stable.victoria_spillover[1] <= 0
             and STRESS_PRE_NOISE <= STRESS_FIT_SLACK
         )
-        rows.append({
+        cell = {
             "true_effect": effect,
             "drift_share": drift,
             "assumed_radius": radius,
-            "method": method,
-            "repetitions": REPETITIONS,
-            **sign_tally(estimate, effect, wrong_sign_impossible=method == "joint" and admitted_by_design),
-        })
-    return rows
+        }
+        target_name = None if target is None else STRESS_DONORS[target]
+        lower, upper = intervals[..., 0], intervals[..., 1]
+        margins = np.maximum(lower, -upper)
+        signs = np.where(lower > TOLERANCE, 1, np.where(upper < -TOLERANCE, -1, 0))
+        for method, estimates in zip(METHODS, signs, strict=True):
+            row = {
+                **cell, "method": method, "repetitions": REPETITIONS,
+                **sign_tally(estimates.tolist(), effect, wrong_sign_impossible=method == "joint" and admitted_by_design),
+            }
+            crossed_rows.append({**row, "drift_target": target_name})
+            if target is None or target == (0 if effect > 0 else 1):
+                legacy_rows.append(row)
+        for row in matched_abstention(signs, margins, effect, bootstrap_indices):
+            matched_rows.append({**cell, "drift_target": target_name, **row})
+    return legacy_rows, crossed_rows, matched_rows
 
 
 def simulate_stress(donor_history: NDArray[np.float64]) -> dict[str, Any]:
@@ -409,6 +470,7 @@ def simulate_stress(donor_history: NDArray[np.float64]) -> dict[str, Any]:
             summary[metric], summary[f"{metric}_mcse"] = rate(indicators)
         summaries.append(summary)
 
+    grid_rows, crossed_grid_rows, matched_abstention_rows = stress_grid(donor_pre, two_month_means, down)
     return {
         "seed": STRESS_SEED,
         "repetitions_per_scenario": REPETITIONS,
@@ -422,5 +484,9 @@ def simulate_stress(donor_history: NDArray[np.float64]) -> dict[str, Any]:
         "rows": rows,
         "scenario_summary": summaries,
         "paired_rows": paired_rows,
-        "grid_rows": stress_grid(donor_pre, two_month_means, down),
+        "grid_rows": grid_rows,
+        "crossed_grid_rows": crossed_grid_rows,
+        "matched_abstention_rows": matched_abstention_rows,
+        "matched_abstention_bootstrap_seed": STRESS_BOOTSTRAP_SEED,
+        "matched_abstention_bootstrap_repetitions": STRESS_BOOTSTRAP_REPETITIONS,
     }

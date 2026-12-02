@@ -17,12 +17,13 @@
   <main>
     <h1>Spillover sensitivity in synthetic control</h1>
     <p class="byline">ByronLi0207 · version 0.1.0 · 2 December 2026</p>
-    <p>Vancouver’s new-home price index was higher than its synthetic comparison in August–September 2016, just after British Columbia’s foreign-buyer tax took effect. Both series measure cumulative log changes from January 2012. How far could the gap shrink if the tax also shifted prices in a comparison city?</p>
-    <p>At each fit allowance, the frontier gives the smallest donor price shift that admits zero. Spillovers are measured relative to the donor prices that would have prevailed without the tax.</p>
+    <p>Vancouver’s new-home price index exceeded its synthetic comparison in August–September 2016, just after British Columbia’s foreign-buyer tax took effect. Both series measure cumulative log changes from January 2012.</p>
+    <p id="study-finding">The curve measures how much Victoria’s price would have to fall below its no-tax level to erase the gap.</p>
 
     <figure aria-labelledby="chart-title">
+      <p class="chart-assumption"><span id="budget-summary"></span></p>
       <div class="controls">
-        <label for="scenario">Donor and index setup</label>
+        <label for="scenario">Comparison</label>
         <select id="scenario" aria-describedby="scenario-description"></select>
         <div class="range-control">
           <label for="slack">Extra pre-tax fit error</label>
@@ -30,7 +31,6 @@
           <output id="slack-value" for="slack">+0.10</output>
         </div>
       </div>
-      <p class="chart-assumption"><strong>Prediction error is zero on this curve.</strong> The spillover-adjusted comparison must match Vancouver’s no-tax price. <span id="budget-summary"></span></p>
       <svg id="chart" width="100%" height="310" role="img" aria-labelledby="chart-title chart-description">
         <title id="chart-title">Minimum spillover cap by extra pre-tax fit error</title>
         <desc id="chart-description">The chart compares the fit allowance with the minimum spillover cap that admits a zero gap.</desc>
@@ -84,6 +84,12 @@
     <p id="joint-comparison"></p>
     <p id="extrapolation" hidden></p>
     <p id="calibration"></p>
+    <h3>Simulation checks</h3>
+    <table class="validation-table">
+      <caption>Sign decisions under simulated effects and spillovers using historical donor paths.</caption>
+      <thead><tr><th scope="col">Simulation scenario</th><th scope="col">Result</th></tr></thead>
+      <tbody id="simulation-rows"></tbody>
+    </table>
     <p>The historical changes use the same index and units as the threshold. They measure movements between two observed dates. The spillover threshold instead compares one observed outcome with its unobserved no-tax counterpart. Gordon describes cooling across connected markets, and the British Columbia Real Estate Association reports brief spikes in the capital region’s foreign transaction share. These sources make opposing directions worth checking and leave the August–September new-home price spillover unidentified. <a href="https://doi.org/10.3138/cpp.2019-009">Gordon</a>, <a href="https://web.bcrea.bc.ca/Connections/articles/2017-07_article3.html">BCREA analysis</a>.</p>
     <p>The repository checks both endpoints and the zero threshold against enumerated low-dimensional examples. It also simulates known effects and spillovers to compare weight-only, spillover-only, and joint ranges.</p>
 

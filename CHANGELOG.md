@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Retain raw outcome differences in the exact solver, handle single-row caps by exact simplex slicing, and reject negative caller weights.
+- Separate observed policy gaps from historical forecast errors, compare August with September, and backtest the same protocol across markets.
+- Cross drift directions in the stress design, compare methods at matched abstention rates, and publish the technical note with working evidence links.
 - Solve small ill-scaled panels with rational vertices and larger thresholds with certified linear programs in the original weights.
 - Show sufficient rounded caps beside the counterfactual error assumption and its sensitivity.
 - Backtest a fixed-length calibration and report decision, error, and abstention tradeoffs across the semi-synthetic grid.

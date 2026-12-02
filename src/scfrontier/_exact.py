@@ -53,21 +53,65 @@ def _vertices(
 class ExactWeights:
     """Original-unit LPs over the binary floating-point inputs, as rationals."""
 
-    def __init__(self, residuals: NDArray[np.float64], gaps: NDArray[np.float64]) -> None:
-        self.rows = tuple(rational(row) for row in residuals)
+    def __init__(
+        self, treated_pre: NDArray[np.float64], donor_pre: NDArray[np.float64],
+        treated_post: float, donor_post: NDArray[np.float64],
+    ) -> None:
+        residuals = (tuple(value - target for value in rational(row))
+                     for target, row in zip(rational(treated_pre), donor_pre, strict=True))
+        self.rows = tuple(dict.fromkeys(row for row in residuals if any(row)))
+        self.fit_rows = len(self.rows)
         self.rows += tuple(tuple(-value for value in row) for row in self.rows)
-        self.gaps = rational(gaps)
+        target = Fraction(treated_post)
+        self.gaps = tuple(target - value for value in rational(donor_post))
         self.n = len(self.gaps)
         self.ones = (Fraction(1),) * self.n
 
+    def _simplex_slice(self, values: RationalVector, cap: Fraction) -> Iterator[RationalVector]:
+        """Vertices of the simplex cut by one two-sided linear restriction."""
+        zero = Fraction(0)
+        one = Fraction(1)
+        for j, value in enumerate(values):
+            if abs(value) <= cap:
+                yield tuple(one if i == j else zero for i in range(self.n))
+        # A new vertex lies where a simplex edge crosses one of the two faces.
+        for limit in ((-cap, cap) if cap else (zero,)):
+            below = [i for i, value in enumerate(values) if value < limit]
+            above = [i for i, value in enumerate(values) if value > limit]
+            for left in below:
+                for right in above:
+                    right_weight = (limit - values[left]) / (values[right] - values[left])
+                    weights = [zero] * self.n
+                    weights[left], weights[right] = one - right_weight, right_weight
+                    yield tuple(weights)
+
     def weights(self, tolerance: float) -> tuple[RationalVector, ...]:
         limit = Fraction(tolerance)
-        vertices = tuple(_vertices(self.n, ((row, limit) for row in self.rows), ((self.ones, Fraction(1)),)))
+        if self.fit_rows <= 1:
+            row = self.rows[0] if self.rows else (Fraction(0),) * self.n
+            vertices = tuple(self._simplex_slice(row, limit))
+        else:
+            vertices = tuple(_vertices(self.n, ((row, limit) for row in self.rows), ((self.ones, Fraction(1)),)))
         if not vertices:
             raise ValueError("No weights meet the requested fit tolerance")
         return vertices
 
     def fit(self, require_zero: bool = False) -> RationalVector | None:
+        if self.fit_rows <= 1:
+            fit_row = self.rows[0] if self.rows else (Fraction(0),) * self.n
+            gap_row = self.gaps if require_zero else (Fraction(0),) * self.n
+            vertices = tuple(self._simplex_slice(gap_row, Fraction(0)))
+            if not vertices:
+                return None
+            scored = [(dot(fit_row, w), w) for w in vertices]
+            lower, low_weights = min(scored, key=lambda item: item[0])
+            upper, high_weights = max(scored, key=lambda item: item[0])
+            if lower < 0 < upper:
+                share = -lower / (upper - lower)
+                weights = tuple(a + share * (b - a) for a, b in zip(low_weights, high_weights, strict=True))
+                return weights + (Fraction(0),)
+            error, weights = min(((lower, low_weights), (upper, high_weights)), key=lambda item: abs(item[0]))
+            return weights + (abs(error),)
         equalities = ((self.ones + (Fraction(0),), Fraction(1)),)
         if require_zero and any(self.gaps):
             if min(self.gaps) > 0 or max(self.gaps) < 0:

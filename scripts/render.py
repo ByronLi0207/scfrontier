@@ -4,7 +4,9 @@ from datetime import date
 import json
 import os
 from pathlib import Path
+import re
 from typing import Any
+from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,6 +14,7 @@ DOCS = ROOT / "docs"
 VALIDATION = ROOT / "validation"
 SOURCE = "validation/results.json · Statistics Canada table 18-10-0052-01"
 CREDIT = "ByronLi0207/scfrontier"
+MARKDOWN_DESTINATION = re.compile(r"(?<=\]\()([^\s()]+)(?=\))")
 os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".cache" / "matplotlib"))
 
 from figure_style import COLORS, SANS, finish, new_figure, style_axes
@@ -65,7 +68,8 @@ def frontier_figure(study: dict[str, Any]) -> None:
     axis.set_ylabel("Victoria decline required (log points)", fontsize=10, fontfamily=SANS)
     position = axis.get_position()
     axis.set_position([position.x0, 0.235, position.width, position.y1 - 0.235])
-    finish(figure, "Zero counterfactual prediction error. The line connects solved thresholds.", SOURCE, CREDIT, DOCS / "frontier.png")
+    finish(figure, "Zero counterfactual prediction error. The line connects solved thresholds.", SOURCE, CREDIT,
+           DOCS / "frontier.png", footer_size=11.5)
 
 
 def cover_figure(study: dict[str, Any]) -> None:
@@ -75,25 +79,26 @@ def cover_figure(study: dict[str, Any]) -> None:
     frontier = study["scenarios"][meta["default_scenario"]]["frontier"]
     point = next(row for row in frontier if row["slack"] == meta["default_slack"])
     keys = ("fixed_weight", "weights_only", "joint")
-    labels = ("Spillover only", "Fit allowance only", "Both vary")
+    labels = ("Fixed weights + spillover", "Variable weights, no spillover", "Variable weights + spillover")
     lower = [comparison[key]["lower"] for key in keys]
     # The comparison at the exact threshold certifies this endpoint as zero.
     if abs(lower[-1]) < 1e-9:
         lower[-1] = 0.0
     figure = plt.figure(figsize=(8, 5), dpi=200, facecolor="white")
-    figure.text(0.07, 0.92, "Vancouver’s gap reaches zero when\nboth weights and spillover vary.",
-                fontfamily=SANS, fontsize=21, fontweight="bold", va="top", color=COLORS["ink"])
+    figure.text(0.07, 0.92,
+                f"Vancouver’s gap can reach zero at +{point['slack']:.2f}\n"
+                f"fit slack and a ≈{point['radius']:.3f} Victoria decline.",
+                fontfamily=SANS, fontsize=20, fontweight="bold", va="top", color=COLORS["ink"])
     figure.text(0.07, 0.73,
-                f"Smallest August–September 2016 gap at +{point['slack']:.2f} fit error and the\n"
-                f"Victoria spillover boundary (≈{point['radius']:.3f} log points).",
-                fontfamily=SANS, fontsize=14, va="top", color=COLORS["dek"])
+                "Smallest August–September 2016 gap by what can vary, in log points.",
+                fontfamily=SANS, fontsize=13, va="top", color=COLORS["dek"])
 
-    axis = figure.add_axes([0.35, 0.29, 0.54, 0.29])
+    axis = figure.add_axes([0.43, 0.28, 0.48, 0.33])
     style_axes(axis, grid_axis=None)
     positions = range(len(labels))
     axis.barh(positions, lower, height=0.48, color=[COLORS["neutral"], COLORS["neutral"], COLORS["main"]])
     axis.scatter([lower[-1]], [len(labels) - 1], s=75, color=COLORS["main"], zorder=3)
-    axis.set_yticks(list(positions), labels, fontfamily=SANS, fontsize=15, color=COLORS["ink"])
+    axis.set_yticks(list(positions), labels, fontfamily=SANS, fontsize=13, color=COLORS["ink"])
     axis.tick_params(axis="y", pad=11)
     axis.invert_yaxis()
     axis.set_xticks([])
@@ -102,7 +107,7 @@ def cover_figure(study: dict[str, Any]) -> None:
         axis.text(value + 0.054, index, f"{value:.3f}" if value else "0", va="center", fontfamily=SANS,
                   fontsize=15, fontweight="bold", color=COLORS["main"] if not value else COLORS["ink"])
 
-    figure.text(0.07, 0.19, "Gap in log points. Counterfactual prediction error is set to zero.",
+    figure.text(0.07, 0.19, "Both limits are in log points. Counterfactual prediction error is set to zero.",
                 fontfamily=SANS, fontsize=12, color=COLORS["dek"])
     figure.text(0.07, 0.12, "Source: validation/results.json · Statistics Canada 18-10-0052-01",
                 fontfamily=SANS, fontsize=12, color=COLORS["dek"])
@@ -285,6 +290,17 @@ def update_readme(study: dict[str, Any]) -> None:
                 f" The equal-length pre-tax backtest put {block['backtest_covered']} of {block['backtest_count']} subsequent "
                 f"forecast errors within the frozen {block['error_budget']:.3f}-log-point budget."
             )
+        if monthly := diag.get("monthly_policy_window"):
+            month_radii = [
+                f"{date.fromisoformat(row['month'] + '-01'):%B} ({format_radius(row['radius'])})"
+                for row in monthly["rows"]
+            ]
+            extrapolation += " The month-specific thresholds using the same fit allowance were " + " and ".join(month_radii) + "."
+        if spatial := diag.get("spatial_calibration"):
+            extrapolation += (
+                f" A budget calibrated on other cities covered {spatial['leave_city_out_covered']} of "
+                f"{spatial['backtest_count']} late pre-tax windows across {spatial['market_count']} comparison markets."
+            )
     stress_simulation = study.get("stress_simulation")
     stress_detail = ""
     if stress_simulation:
@@ -306,6 +322,18 @@ def update_readme(study: dict[str, Any]) -> None:
                 f" With a stable small positive effect, the joint range abstained in {stable['abstain_count']} of "
                 f"{stress_simulation['repetitions_per_scenario']} runs. "
                 "[Sign decisions and abstention across budgets](validation/sign_grid.png)."
+            )
+        if crossed := stress_simulation.get("crossed_grid_rows"):
+            rows_for_drift = {
+                row["drift_target"]: row for row in crossed
+                if row["true_effect"] == -0.10 and row["drift_share"] == 0.12
+                and row["assumed_radius"] == 0.35 and row["method"] == "joint"
+            }
+            stress_detail += (
+                f" At a true effect of −0.10, 12% drift and a 0.35-log-point cap, the joint analysis made "
+                f"{rows_for_drift['Victoria']['correct_sign_count']} correct calls with drift toward Victoria and "
+                f"{rows_for_drift['Toronto and Oshawa']['incorrect_sign_count']} wrong calls with drift toward Toronto and Oshawa. "
+                "[Crossed drift and matched-abstention results](validation/stress-study.md)."
             )
 
     validation = f"""| Check | Result |
@@ -338,11 +366,50 @@ def format_radius(radius: float | None) -> str:
     return "infinite" if radius is None else f"≈{radius:.3f} log points"
 
 
+def publish_derivation() -> None:
+    """Publish the derivation and its linked evidence under the standalone site root."""
+    method = ROOT / "paper/method.md"
+    aliases = {
+        ROOT / "tests": ROOT / "tests/test_frontier.py",
+        VALIDATION: VALIDATION / "results.json",
+    }
+    published: dict[Path, Path] = {}
+
+    def publish(source: Path) -> Path:
+        if source in published:
+            return published[source]
+        relative = source.relative_to(ROOT)
+        target = DOCS / "method.md" if source == method else DOCS / "evidence" / relative
+        if not source.is_file():
+            raise ValueError(f"Missing derivation evidence: {relative}")
+        published[source] = target
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if source.suffix != ".md":
+            target.write_bytes(source.read_bytes())
+            return target
+
+        def local_link(match: re.Match[str]) -> str:
+            original = match.group(0)
+            link = urlsplit(original)
+            if link.scheme or link.netloc or not link.path:
+                return original
+            linked_source = (source.parent / unquote(link.path)).resolve()
+            linked_target = publish(aliases.get(linked_source, linked_source))
+            relative_url = Path(os.path.relpath(linked_target, target.parent)).as_posix()
+            return urlunsplit(("", "", quote(relative_url), link.query, link.fragment))
+
+        text = MARKDOWN_DESTINATION.sub(local_link, source.read_text(encoding="utf-8"))
+        target.write_text(text, encoding="utf-8")
+        return target
+
+    publish(method)
+
+
 def main() -> None:
     study = json.loads((VALIDATION / "results.json").read_text(encoding="utf-8"))
     payload = json.dumps(study, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     (DOCS / "study-data.js").write_text(f"window.SCFRONTIER_STUDY = {payload};\n", encoding="utf-8")
-    (DOCS / "method.md").write_bytes((ROOT / "paper" / "method.md").read_bytes())
+    publish_derivation()
     frontier_figure(study)
     cover_figure(study)
     placebo_figure(study)

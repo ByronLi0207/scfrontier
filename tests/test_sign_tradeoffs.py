@@ -4,6 +4,8 @@ import json
 from math import sqrt
 from pathlib import Path
 
+import numpy as np
+
 import pytest
 
 from scripts import simulate
@@ -52,3 +54,58 @@ def test_stress_grid_matches_paired_scenarios_and_method_nesting():
         assert joint["correct_sign_count"] <= row["correct_sign_count"]
         assert joint["incorrect_sign_count"] <= row["incorrect_sign_count"]
         assert joint["abstain_count"] >= row["abstain_count"]
+
+
+def test_matched_calls_keep_the_strongest_signful_cases_and_preserve_trial_order():
+    signs = np.array([[1, -1, 1, 0], [0, 1, -1, 1], [1, 0, 0, -1]])
+    margins = np.array([[0.9, 0.5, 0.8, -0.1], [-0.2, 0.4, 0.6, 0.4], [0.3, -0.4, -0.4, 0.1]])
+    matched = simulate.match_calls(signs, margins)
+    assert matched.tolist() == [[1, 0, 1, 0], [0, 1, -1, 0], [1, 0, 0, -1]]
+    assert np.count_nonzero(matched, axis=1).tolist() == [2, 2, 2]
+    signs[2] = 0
+    assert not simulate.match_calls(signs, margins).any()
+
+
+def test_matched_abstention_estimates_recompute_ranks_and_quota_in_paired_bootstrap():
+    signs = np.array([[1, 1, -1, 0], [0, 1, -1, 1], [1, 0, 0, -1]])
+    margins = np.array([[0.9, 0.5, 0.8, -0.1], [-0.2, 0.4, 0.6, 0.4], [0.3, -0.4, -0.4, 0.1]])
+    indices = np.array([[0, 1, 1, 3], [1, 1, 2, 2], [0, 1, 2, 3]])
+    rows = simulate.matched_abstention(signs, margins, 0.1, indices)
+    assert all(row["call_count"] == 2 and row["abstain_count"] == 2 for row in rows)
+    assert rows[0]["wrong_given_call"] == 0.5
+    assert rows[0]["correct_sign_delta"] == 0
+    assert rows[1]["correct_sign_joint_only_count"] == 1
+    assert rows[1]["correct_sign_method_only_count"] == 1
+    # The shared draws change the common quota (2, 0, 2); the joint-minus-
+    # weights correct-call differences over all four observations are -.25, 0, 0.
+    assert rows[0]["correct_sign_paired_bootstrap_se"] == pytest.approx(sqrt(1 / 48))
+
+
+def test_crossed_grid_keeps_all_drift_targets_and_matches_legacy_slice():
+    path = Path(__file__).resolve().parents[1] / "validation" / "results.json"
+    stress = json.loads(path.read_text(encoding="utf-8"))["stress_simulation"]
+    fields = ("true_effect", "drift_share", "assumed_radius", "method")
+    crossed = {tuple(row[field] for field in fields) + (row["drift_target"],): row
+               for row in stress["crossed_grid_rows"]}
+    assert len(crossed) == 4 * (1 + 2 * 3) * 3 * 3
+    for old in stress["grid_rows"]:
+        target = None if old["drift_share"] == 0 else (
+            "Victoria" if old["true_effect"] > 0 else "Toronto and Oshawa"
+        )
+        published = crossed[tuple(old[field] for field in fields) + (target,)]
+        for key, value in old.items():
+            assert value == published[key]
+
+    matched = {(row["true_effect"], row["drift_share"], row["assumed_radius"], row["method"], row["drift_target"]): row
+               for row in stress["matched_abstention_rows"]}
+    assert matched.keys() == crossed.keys()
+    for (effect, drift, radius, method, target), row in matched.items():
+        common = min(
+            crossed[(effect, drift, radius, arm, target)]["repetitions"]
+            - crossed[(effect, drift, radius, arm, target)]["abstain_count"]
+            for arm in simulate.METHODS
+        )
+        assert row["call_count"] == row["correct_sign_count"] + row["incorrect_sign_count"] == common
+        assert row["abstain_count"] == row["repetitions"] - common
+        if common == 0:
+            assert row["wrong_given_call"] is None

@@ -1,6 +1,8 @@
 """Algebraic checks and a three-donor enumeration independent of HiGHS."""
 import csv
+from fractions import Fraction
 from itertools import combinations
+from math import inf, nextafter
 from pathlib import Path
 
 import numpy as np
@@ -223,14 +225,17 @@ def test_extrema_distinguish_small_reachable_gaps_with_a_giant_coefficient() -> 
 def test_common_outcome_offset_preserves_distinct_endpoints(offset: float, difference: float) -> None:
     model = SyntheticControl([0], [[0, 0]], offset, [0, difference])
     assert model.gap_range(0) == (offset - difference, offset)
-    assert model.breakdown(0, [1, 1]).radius == offset - difference
+    radius = model.breakdown(0, [1, 1]).radius
+    true_radius = Fraction(offset) - Fraction(difference)
+    assert Fraction(nextafter(radius, -inf)) < true_radius <= Fraction(radius)
 
 
 @pytest.mark.parametrize(("pre_gap", "cap"), [(1, 1e-9), (1e10, 1)])
 def test_original_weight_lp_certifies_a_large_radius(pre_gap: float, cap: float) -> None:
-    # Five donors bypass small-polytope enumeration. One sparse active row
-    # forces a very small first weight and stresses dual cancellation.
-    model = SyntheticControl([0], [[pre_gap, 0, 0, 0, 0]], 1, [0, 0, 0, 0, 0])
+    # Four distinct rows bypass small-polytope enumeration. One sparse active
+    # row forces a very small first weight and stresses dual cancellation.
+    pre = [[pre_gap / multiplier, 0, 0, 0, 0] for multiplier in (1, 2, 4, 8)]
+    model = SyntheticControl([0] * 4, pre, 1, [0, 0, 0, 0, 0])
     exposure = [1, 0, 0, 0, 0]
     result = model.breakdown(cap, exposure)
     expected = pre_gap / cap
@@ -239,3 +244,70 @@ def test_original_weight_lp_certifies_a_large_radius(pre_gap: float, cap: float)
     assert result.pre_error == pytest.approx(cap, rel=1e-12, abs=0)
     assert model.gap_range(cap, 0.99 * expected, exposure)[0] == pytest.approx(0.01)
     assert model.gap_range(cap, expected, exposure)[0] == pytest.approx(0, abs=1e-12)
+
+
+def test_minimax_fit_cap_roundtrips_into_range_for_five_donors() -> None:
+    model = SyntheticControl([0], [[1, 0, 2, -1, -2]], 0, [1, -2, 1, 0, 2])
+    fit, weights = model.fit()
+    assert model.gap_range(fit) == pytest.approx((-1.5, 2))
+    assert fit == 0
+    assert model.pre_error(weights) == pytest.approx(0, abs=1e-15)
+
+
+@pytest.mark.parametrize("positive", (1e-9, 1e-10, 1e-12))
+@pytest.mark.parametrize("sign", (1, -1))
+def test_same_sign_donors_cannot_admit_zero_at_any_fit_tolerance(positive: float, sign: int) -> None:
+    donor_post = -sign * np.array([positive, 1e12, 1e12, 1e12, 1e12])
+    model = SyntheticControl([0], [[0] * 5], 0, donor_post)
+    assert model.tolerance_to_zero() is None
+    assert model.breakdown(0).status == "no_exposure"
+
+
+@pytest.mark.parametrize("donors", (5, 15))
+def test_one_fit_row_preserves_attainable_exposure_below_solver_cutoff(donors: int) -> None:
+    exposure = [1] + [0] * (donors - 1)
+    model = SyntheticControl([0], [exposure], 1, [0] * donors)
+    cap = 1e-21
+    result = model.breakdown(cap, exposure)
+    assert result.status == "finite"
+    assert result.radius == pytest.approx(1 / cap, rel=1e-12)
+    assert result.weights[0] == pytest.approx(cap, rel=1e-12, abs=0)
+    assert model.gap_range(cap, 0.99 / cap, exposure)[0] == pytest.approx(0.01)
+
+
+def test_raw_treated_level_survives_donor_cancellation() -> None:
+    model = SyntheticControl([0], [[1, -1]], 1, [-1e16, 1e16])
+    assert model.gap_range(0) == (1, 1)
+    assert model.gap([0.5, 0.5]) == 1
+    assert model.breakdown(0).status == "no_exposure"
+    result = model.breakdown(0, [1, 0])
+    assert result.radius == 2
+    assert result.adjusted_gap == 0
+
+
+def test_original_weight_lp_keeps_raw_gap_after_large_cancellation() -> None:
+    model = SyntheticControl([0] * 4, [[1, -1, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0],
+                                      [0, 0, 0, 1, 1, 0], [0, 0, 0, 0, 0, 1]],
+                             1, [-1e16, 1e16, 5, 5, 5, 5])
+    assert model.gap_range(0) == (1, 1)
+    assert model.breakdown(0).status == "no_exposure"
+    result = model.breakdown(0, [1, 0, 0, 0, 0, 0])
+    assert result.radius == 2
+    assert result.adjusted_gap == 0
+
+
+@pytest.mark.parametrize("method", ("gap", "pre_error"))
+def test_negative_caller_weights_are_rejected_even_if_they_sum_to_one(method: str) -> None:
+    model = SyntheticControl([0], [[0, 0]], 0, [1e10, 0])
+    with pytest.raises(ValueError, match="nonnegative"):
+        getattr(model, method)([-1e-9, 1.000000001])
+
+
+def test_zero_at_a_donor_hull_boundary_uses_only_matching_donors() -> None:
+    donor_pre = [[1, 0, 1, 0, 0, 0], [1, 0, 0, 1, 0, 0],
+                 [1, 0, 0, 0, 1, 0], [1, 0, 0, 0, 0, 1]]
+    model = SyntheticControl([0] * 4, donor_pre, 0, [0, -1e-12, -1e12, -1e12, -1e12, -1e12])
+    # The second donor fits better but is strictly below the target outcome.
+    assert model.tolerance_to_zero() == 1
+    assert model.breakdown(0).status == "no_exposure"
+    assert model.breakdown(1).status == "zero"

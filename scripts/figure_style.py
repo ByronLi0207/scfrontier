@@ -110,7 +110,7 @@ def style_axes(ax, u=1.0, grid_axis="x"):
     ax.set_facecolor("white")
 
 
-def finish(fig, note, source, credit, path):
+def finish(fig, note, source, credit, path, *, footer_size=8.6):
     """Add the note/source block and the credit line, then save."""
     L = fig._layout
     u = L["u"]
@@ -122,12 +122,15 @@ def finish(fig, note, source, credit, path):
     if overflow > 0:
         pos = ax.get_position()
         ax.set_position([pos.x0 + overflow, pos.y0, pos.width - overflow, pos.height])
-    y = 0.118
+    size = footer_size * u
+    footer_color = COLORS["dek"] if footer_size > 8.6 else COLORS["muted"]
+    step = max(0.026, 1.15 * size / (72 * fig.get_figheight()))
+    y = max(0.118, 0.052 + 2 * step)
     if note:
-        fig.text(L["left"], y, "Note: " + note, fontsize=8.6 * u, color=COLORS["muted"], family=SANS, va="top")
-        y -= 0.026
-    fig.text(L["left"], y, "Source: " + source, fontsize=8.6 * u, color=COLORS["muted"], family=SANS, va="top")
-    fig.text(L["left"], 0.052, credit, fontsize=8.8 * u, fontweight="bold", color=COLORS["ink"], family=SANS, va="top")
+        fig.text(L["left"], y, "Note: " + note, fontsize=size, color=footer_color, family=SANS, va="top")
+        y -= step
+    fig.text(L["left"], y, "Source: " + source, fontsize=size, color=footer_color, family=SANS, va="top")
+    fig.text(L["left"], 0.052, credit, fontsize=max(8.8 * u, size), fontweight="bold", color=COLORS["ink"], family=SANS, va="top")
     fig.add_artist(plt.Line2D([L["left"], L["right"]], [0.022, 0.022], color=COLORS["ink"], lw=0.8 * u))
     fig.savefig(path, dpi=fig.dpi, facecolor="white")
     plt.close(fig)

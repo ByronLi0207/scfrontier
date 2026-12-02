@@ -119,24 +119,54 @@ class SyntheticControl:
         self._scaled_gaps = self._gaps / self._gap_scale
         self._ones = np.ones(self.n_donors)
         self._one = np.array([1.0])
-        # Small panels can be solved without any numerical LP feasibility cutoff.
-        exact_rows = np.unique(self._residuals, axis=0) if self.n_donors <= 4 else self._residuals
-        self._exact = ExactWeights(exact_rows, self._gaps) if len(exact_rows) <= 3 and self.n_donors <= 4 else None
+        self._treated_post = observed_treated
+        self._donor_post = observed_donor.copy()
+        self._exact = None
+        # A one-row simplex slice admits a cheap exact solution even for wider
+        # panels. Small multi-row problems also allow exact vertex enumeration.
+        residual_rows = self._residuals[np.any(self._residuals, axis=1)]
+        single = not len(residual_rows) or np.all(residual_rows == residual_rows[0])
+        if single or (self.n_donors <= 5 and len(np.unique(residual_rows, axis=0)) <= 3):
+            exact = ExactWeights(treated, pre, observed_treated, observed_donor)
+            if exact.fit_rows <= 1 or (self.n_donors <= 5 and exact.fit_rows <= 3):
+                self._exact = exact
+        self._zero_face_pre: tuple[FloatArray, FloatArray] | None = None
+        if self._exact is None and observed_treated in (observed_donor.min(), observed_donor.max()):
+            matches = observed_donor == observed_treated
+            if not matches.all():
+                self._zero_face_pre = treated.copy(), pre[:, matches].copy()
 
     def _weights(self, weights: ArrayLike) -> FloatArray:
         w = _vector(weights, self.n_donors, "weights")
-        if np.any(w < -CHECK_TOL) or abs(w.sum() - 1) > CHECK_TOL:
+        if np.any(w < 0) or np.any(w > 1 + CHECK_TOL):
             raise ValueError("weights must be nonnegative and sum to one")
-        return w
+        total = fsum(w)
+        if abs(total - 1) > CHECK_TOL:
+            raise ValueError("weights must be nonnegative and sum to one")
+        return w if total == 1 else w / total
 
     def gap(self, weights: ArrayLike) -> float:
         """Observed post-period gap for the supplied simplex weights."""
-        return fsum(self._gaps * self._weights(weights))
+        w = self._weights(weights)
+        if self._exact is not None:
+            rational_w = rational(w)
+            return float(exact_dot(self._exact.gaps, rational_w) / sum(rational_w))
+        terms = self._donor_post * w
+        gap = fsum((self._treated_post, *(-terms)))
+        magnitude = max(abs(self._treated_post), float(np.max(np.abs(terms))))
+        if magnitude > 1e6 and abs(gap) < magnitude * 1e-8:
+            rational_w = rational(w)
+            return float(Fraction(self._treated_post) - exact_dot(rational(self._donor_post), rational_w) / sum(rational_w))
+        return gap
 
     def pre_error(self, weights: ArrayLike) -> float:
         """Worst absolute pre-period error for the supplied simplex weights."""
+        w = self._weights(weights)
+        if self._exact is not None:
+            rational_w = rational(w)
+            return float(max((abs(exact_dot(row, rational_w)) for row in self._exact.rows), default=0) / sum(rational_w))
         # The direct contraction also avoids spurious BLAS floating-point flags.
-        residuals = np.einsum("ij,j->i", self._residuals, self._weights(weights))
+        residuals = np.einsum("ij,j->i", self._residuals, w)
         return float(np.max(np.abs(residuals)))
 
     def _minimax(self, *, require_zero: bool) -> OptimizeResult | None:
@@ -169,15 +199,28 @@ class SyntheticControl:
 
     def tolerance_to_zero(self) -> float | None:
         """Smallest absolute fit tolerance admitting zero at radius zero, if any."""
+        if self._outside_donor_range(self._donor_post):
+            return None
         if self._exact is not None:
             exact = self._exact.fit(require_zero=True)
             return None if exact is None else float_ceiling(exact[-1])
+        if self._zero_face_pre is not None:
+            # At a hull endpoint, donors strictly inside the hull cannot be
+            # used in a zero-gap mixture, however close their outcomes are.
+            target, donors = self._zero_face_pre
+            model = SyntheticControl(target, donors, 0, np.zeros(donors.shape[1]))
+            return model.fit()[0]
+        if np.all(self._donor_post == self._treated_post):
+            return self.fit()[0]
         result = self._minimax(require_zero=True)
         if result is None:
             return None
         weights = result.x[:-1]
         self._check_zero(self.gap(weights))
         return self._fit_optimum(result, require_zero=True)
+
+    def _outside_donor_range(self, outcomes: FloatArray) -> bool:
+        return self._treated_post < float(outcomes.min()) or self._treated_post > float(outcomes.max())
 
     def _fit_optimum(self, result: OptimizeResult, *, require_zero: bool) -> float:
         measured = self.pre_error(result.x[:-1])
@@ -209,11 +252,13 @@ class SyntheticControl:
     def _check_fit(self, weights: FloatArray, tolerance: float) -> float:
         w = self._weights(weights)
         residuals = np.abs(np.einsum("ij,j->i", self._residuals, w))
-        error = float(residuals.max())
+        error = self.pre_error(w) if self._exact is not None else float(residuals.max())
         # The unit-scale LP tolerance is too large for deciding marginal fits.
         # Allow only summation/representation error, using the weighted row size.
         allowances = ROUNDING * np.einsum("ij,j->i", np.abs(self._residuals), np.abs(w))
-        if not np.isfinite(error) or np.any(residuals - tolerance > allowances + ROUNDING * abs(tolerance)):
+        max_allowance = float(allowances.max()) + ROUNDING * abs(tolerance)
+        if (not np.isfinite(error) or error - tolerance > max_allowance
+                or (self._exact is None and np.any(residuals - tolerance > allowances + ROUNDING * abs(tolerance)))):
             raise RuntimeError("HiGHS weights fail the pre-fit cap in the original outcome units")
         return error
 
@@ -247,6 +292,7 @@ class SyntheticControl:
 
     def _extreme(
         self, objective: FloatArray, tolerance: float, system: tuple[FloatArray, NDArray[np.intp]],
+        *, certify_zero: bool = False,
     ) -> FloatArray:
         rows, active = system
         costs = objective[active]
@@ -278,6 +324,11 @@ class SyntheticControl:
         if not np.isfinite(lower_bound) or primal - lower_bound > allowance / scale:
             if not certify_dual(centered, rows, dual, result.x, summands, allowance):
                 raise RuntimeError("HiGHS objective could not be certified by a matching dual bound")
+        if certify_zero and np.any(costs < 0) and fsum(costs * result.x) == 0:
+            # A small positive reachable mass could otherwise be hidden by the
+            # objective tolerance. Demand an exact bound before claiming zero.
+            if not certify_dual(costs, rows, dual, result.x, summands, 0):
+                raise RuntimeError("HiGHS could not certify the absence of admissible exposure")
         return weights
 
     def gap_range(
@@ -302,13 +353,14 @@ class SyntheticControl:
             return (float(min(exact_dot(exact_lo, w) for w in vertices)),
                     float(max(exact_dot(exact_hi, w) for w in vertices)))
         with np.errstate(over="ignore"):
-            low_cost = self._gaps - radius * down
-            high_cost = self._gaps + radius * up
+            low_cost = -self._donor_post - radius * down
+            high_cost = -self._donor_post + radius * up
         if not np.isfinite(low_cost).all() or not np.isfinite(high_cost).all():
             raise ValueError("Adjusted outcome differences exceed floating-point range")
         system = self._weight_system(tolerance)
-        return (fsum(low_cost * self._extreme(low_cost, tolerance, system)),
-                fsum(high_cost * self._extreme(-high_cost, tolerance, system)))
+        low = self._extreme(low_cost, tolerance, system)
+        high = self._extreme(-high_cost, tolerance, system)
+        return self.gap(low) - radius * fsum(down * low), self.gap(high) + radius * fsum(up * high)
 
     def _certify(
         self, radius: float, weights: FloatArray, spillover: FloatArray, tolerance: float,
@@ -368,11 +420,20 @@ class SyntheticControl:
         if self._exact is not None:
             return self._exact_breakdown(tolerance, down, up)
         system = self._weight_system(tolerance)
-        low_weights = self._extreme(self._gaps, tolerance, system)
-        high_weights = self._extreme(-self._gaps, tolerance, system)
+        low_weights = self._extreme(-self._donor_post, tolerance, system)
+        high_weights = self._extreme(self._donor_post, tolerance, system)
         lo = self.gap(low_weights)
         hi = self.gap(high_weights)
-        if lo <= ROUNDING * fsum(np.abs(self._gaps * low_weights)) and hi >= -ROUNDING * fsum(np.abs(self._gaps * high_weights)):
+        # A rounding allowance cannot turn a strictly one-sided donor hull
+        # into a match. Cap it in original units for mixed-sign cancellation.
+        active_outcomes = self._donor_post[system[1]]
+        if float(active_outcomes.min()) < self._treated_post < float(active_outcomes.max()):
+            margin = ROUNDING
+        else:
+            margin = 0
+        lo_allowance = margin * min(1, fsum(np.abs(self._gaps * low_weights)))
+        hi_allowance = margin * min(1, fsum(np.abs(self._gaps * high_weights)))
+        if not self._outside_donor_range(active_outcomes) and lo <= lo_allowance and hi >= -hi_allowance:
             if lo < 0 < hi:
                 scale = max(-lo, hi)
                 fraction = (-lo / scale) / (hi / scale - lo / scale)
@@ -390,12 +451,12 @@ class SyntheticControl:
             if fsum(exposure * weights) > 0:
                 return self._ratio_threshold(tolerance, system, sign, scale, exposure, weights)
             exposed = (required > 0).astype(float)
-            if fsum(exposed * self._extreme(-exposed, tolerance, system)) > 0:
+            if fsum(exposed * self._extreme(-exposed, tolerance, system, certify_zero=True)) > 0:
                 raise RuntimeError("HiGHS could not certify the positive exposure magnitude")
 
         if opposite.any():
             exposed = (opposite > 0).astype(float)
-            if fsum(exposed * self._extreme(-exposed, tolerance, system)) > 0:
+            if fsum(exposed * self._extreme(-exposed, tolerance, system, certify_zero=True)) > 0:
                 return Breakdown("wrong_direction")
         return Breakdown("no_exposure")
 
@@ -413,11 +474,11 @@ class SyntheticControl:
             radius = scaled_radius / exposure_scale
             with np.errstate(over="ignore"):
                 shift = -sign * scaled_radius * exposure
-                costs = sign * (self._gaps + shift)
+                costs = sign * (-self._donor_post + shift)
             if not np.isfinite(radius) or radius <= 0 or not np.isfinite(costs).all():
                 raise RuntimeError("The positive threshold could not be represented in floating point")
             candidate = self._extreme(costs, tolerance, system)
-            margin = fsum(costs * candidate)
+            margin = sign * fsum((self.gap(candidate), fsum(shift * candidate)))
             uncertainty = ROUNDING * (fsum(np.abs(self._gaps * candidate)) + fsum(np.abs(shift * candidate)))
             if margin >= -uncertainty:
                 return self._certify(radius, weights, shift, tolerance)

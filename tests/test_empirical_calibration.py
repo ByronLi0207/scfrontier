@@ -1,7 +1,8 @@
 """Checks for the two-month calibration and common-cap comparison."""
 
-import json
 from datetime import date
+import csv
+import json
 from math import sqrt
 from pathlib import Path
 from statistics import median
@@ -122,6 +123,57 @@ def test_equal_length_block_rule_is_frozen_before_backtest(study: dict) -> None:
     assert diagnostic["backtest_covered"] == sum(
         abs(row["gap"]) <= diagnostic["error_budget"] for row in backtest
     ) == 0
+
+
+def test_policy_window_exports_an_observed_gap_without_error_or_coverage(study: dict) -> None:
+    diagnostic = study["diagnostics"]["blocked_calibration"]
+    policy = diagnostic["policy"]
+    assert {"gap", "absolute_error", "covered"}.isdisjoint(policy)
+    assert policy["observed_gap"] == pytest.approx(1.76632764948)
+    assert {row["split"] for row in diagnostic["rows"]} == {"calibration", "backtest"}
+    validation = Path(__file__).resolve().parents[1] / "validation"
+    with (validation / "policy_window.csv").open(encoding="utf-8", newline="") as stream:
+        reader = csv.DictReader(stream)
+        assert {"gap", "absolute_error", "covered"}.isdisjoint(reader.fieldnames)
+        assert len(list(reader)) == 1
+    with (validation / "blocked_calibration.csv").open(encoding="utf-8", newline="") as stream:
+        assert {row["split"] for row in csv.DictReader(stream)} == {"calibration", "backtest"}
+
+
+def test_monthly_policy_thresholds_hold_the_fit_cap_fixed(study: dict) -> None:
+    primary = study["scenarios"][study["meta"]["default_scenario"]]
+    diagnosis = study["diagnostics"]["monthly_policy_window"]
+    rows = diagnosis["rows"]
+    assert diagnosis["fit_end"] == study["meta"]["fit_end"]
+    assert diagnosis["slack"] == study["meta"]["default_slack"]
+    assert [row["month"] for row in rows] == study["meta"]["post_months"]
+    assert all(row["tolerance"] == pytest.approx(primary["fit_error"] + diagnosis["slack"]) for row in rows)
+    assert [row["radius"] for row in rows] == pytest.approx([1.042, 0.869], abs=5e-4)
+    assert sum(row["observed_gap"] for row in rows) / len(rows) == pytest.approx(primary["fit_gap"])
+    assert all(abs(row["adjusted_gap"]) < 1e-8 for row in rows)
+
+
+def test_spatial_budgets_use_only_early_blocks_and_exclude_the_target_city(study: dict) -> None:
+    spatial = study["diagnostics"]["spatial_calibration"]
+    treated = study["meta"]["treated"]
+    assert spatial["market_count"] == len(study["meta"]["donors"]) == 20
+    assert spatial["backtest_count"] == 120
+    markets = {item["market"]: item for item in spatial["markets"]}
+    assert markets.keys() == {treated, *study["meta"]["donors"]}
+    for city, summary in markets.items():
+        calibration = [row for row in spatial["rows"] if row["market"] == city and row["split"] == "calibration"]
+        backtest = [row for row in spatial["rows"] if row["market"] == city and row["split"] == "backtest"]
+        assert len(calibration) == 8 and len(backtest) == 6
+        assert calibration[-1]["post_end"] < backtest[0]["post_start"]
+        assert backtest[-1]["post_end"] == study["meta"]["fit_end"]
+        assert summary["donor_count"] == len(study["meta"]["donors"])
+        assert summary["own_budget"] == pytest.approx(max(row["absolute_error"] for row in calibration))
+        expected = max(peer["own_budget"] for name, peer in markets.items() if name != city)
+        assert summary["leave_city_out_budget"] == pytest.approx(expected)
+        assert summary["own_budget_covered"] == sum(row["absolute_error"] <= summary["own_budget"] for row in backtest)
+        assert summary["leave_city_out_covered"] == sum(row["absolute_error"] <= expected for row in backtest)
+    assert spatial["own_budget_covered"] == sum(row["own_budget_covered"] for city, row in markets.items() if city != treated)
+    assert spatial["leave_city_out_covered"] == sum(row["leave_city_out_covered"] for city, row in markets.items() if city != treated)
 
 
 def test_common_shock_quantifier_comparison_is_union_and_intersection(study: dict) -> None:

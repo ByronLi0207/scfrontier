@@ -3,17 +3,69 @@
 from __future__ import annotations
 
 import argparse
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.parse import unquote, urlsplit
+from threading import Thread
+from urllib.parse import unquote, urljoin, urlsplit
 
 from markdown_it import MarkdownIt
-from playwright.sync_api import Page, sync_playwright
+from playwright.sync_api import APIRequestContext, Page, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 CAP_TEXT = re.compile(r"up to (\d+(?:\.\d+)?) log points")
+
+
+class QuietStaticHandler(SimpleHTTPRequestHandler):
+    def log_message(self, format: str, *args: object) -> None:
+        pass
+
+
+def check_hosted_derivation(request: APIRequestContext, site_root: Path) -> int:
+    """Resolve Markdown evidence as if only the published directory existed."""
+    handler = partial(QuietStaticHandler, directory=site_root)
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+        thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+        thread.start()
+        try:
+            root_url = f"http://127.0.0.1:{server.server_port}/"
+            method_url = urljoin(root_url, "method.md")
+            pending = [method_url]
+            visited: set[str] = set()
+            failures = []
+            direct_links = 0
+            markdown = MarkdownIt()
+            while pending:
+                url = pending.pop()
+                if url in visited:
+                    continue
+                visited.add(url)
+                response = request.get(url, timeout=6000, max_redirects=0)
+                if not response.ok:
+                    failures.append(f"{urlsplit(url).path} → HTTP {response.status}")
+                    continue
+                if not urlsplit(url).path.endswith(".md"):
+                    continue
+                for group in markdown.parse(response.text()):
+                    for token in group.children or []:
+                        target = token.attrGet("href") if token.type == "link_open" else None
+                        if not target or not urlsplit(target).path:
+                            continue
+                        parts = urlsplit(target)
+                        if parts.scheme or parts.netloc:
+                            continue
+                        if url == method_url:
+                            direct_links += 1
+                        pending.append(urljoin(url, target).split("#", 1)[0])
+            assert not failures, "Broken deployment links: " + "; ".join(failures)
+            assert direct_links >= 4, "The derivation should include its four evidence links"
+            return len(visited) - 1
+        finally:
+            server.shutdown()
+            thread.join()
 
 
 def check_local_links(page: Page, page_path: Path, root: Path) -> int:
@@ -33,6 +85,12 @@ def check_local_links(page: Page, page_path: Path, root: Path) -> int:
             assert page.evaluate("name => Boolean(document.getElementById(name))", unquote(target.fragment)), link
         count += 1
     return count
+
+
+def derivation_prose(path: Path) -> str:
+    """Ignore URLs rewritten for the standalone site when comparing the derivation."""
+    return re.sub(r"\]\((?![a-zA-Z][a-zA-Z0-9+.-]*:|//)[^)\s]+\)", "](linked evidence)",
+                  path.read_text(encoding="utf-8"))
 
 
 def assert_no_horizontal_overflow(page: Page) -> None:
@@ -138,6 +196,8 @@ def main() -> None:
         browser.route("http://**/*", lambda route: route.abort())
         browser.route("https://**/*", lambda route: route.abort())
         page = browser.pages[0]
+        hosted_links = check_hosted_derivation(browser.request, article.parent)
+        print(f"Hosted derivation: {hosted_links} linked evidence assets returned HTTP 200 under the docs-only root.")
         errors: list[str] = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto(article.as_uri(), wait_until="load")
@@ -146,8 +206,16 @@ def main() -> None:
         assert page.locator("#slack").get_attribute("aria-valuetext") is not None
         assert_no_horizontal_overflow(page)
         links = check_local_links(page, article, article.parent)
-        assert (ROOT / "docs/method.md").read_bytes() == (ROOT / "paper/method.md").read_bytes()
-        assert "Prediction error is zero" in page.locator(".chart-assumption").inner_text()
+        assert derivation_prose(ROOT / "docs/method.md") == derivation_prose(ROOT / "paper/method.md")
+        default = results["scenarios"][results["meta"]["default_scenario"]]
+        point = next(row for row in default["frontier"] if row["slack"] == results["meta"]["default_slack"])
+        finding = page.locator("#study-finding").inner_text()
+        assert f"{point['radius']:.2f}" in finding and f"+{point['slack']:.2f}" in finding
+        assert "zero counterfactual prediction error" in finding
+        assert page.locator(".controls + #chart").is_visible(), "Chart is immediately after the controls"
+        assert page.locator("table:has(#simulation-rows) caption").inner_text().startswith("Sign decisions under simulated")
+        assert "wrong-sign rate" not in page.locator("#validation-rows").inner_text()
+        assert "wrong-sign rate" in page.locator("#simulation-rows").inner_text()
         error_cases = results["diagnostics"]["counterfactual_error"]
         budget_readout = CAP_TEXT.search(page.locator("#budget-summary").inner_text())
         assert budget_readout and float(budget_readout.group(1)) >= error_cases["zero_spillover_budget"]
