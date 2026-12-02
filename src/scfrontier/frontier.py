@@ -9,13 +9,21 @@ import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from scipy.optimize import OptimizeResult, linprog
 
-from ._exact import ExactWeights, RationalVector, certify_dual, dot as exact_dot, float_ceiling, rational
+from ._exact import (
+    ExactWeights, RationalVector, certify_dual, dot as exact_dot, float_ceiling, rational, solve_lp,
+)
 
 FloatArray = NDArray[np.float64]
 Status = Literal["zero", "finite", "wrong_direction", "no_exposure"]
 FEASIBILITY_TOL = 1e-9
 CHECK_TOL = 1e-8
 ROUNDING = 128 * np.finfo(float).eps
+# A floating-point answer is kept when an exactly feasible neighbour agrees to this relative size.
+STABILITY_TOL = 1e-6
+# Largest rational simplex tableau used when floating point cannot settle an answer.
+EXACT_LP_CELLS = 6000
+# Endpoints that lose this share of their leading bits to cancellation are re-evaluated exactly.
+CANCELLATION = 2.0 ** -20
 
 
 @dataclass(frozen=True)
@@ -48,6 +56,10 @@ def _nonnegative(value: float, name: str) -> float:
     if not np.isfinite(value) or value < 0:
         raise ValueError(f"{name} must be finite and nonnegative")
     return value
+
+
+class _Unstable(RuntimeError):
+    """A floating-point answer that an exactly feasible neighbour does not reproduce."""
 
 
 def _scale(values: FloatArray) -> float:
@@ -121,6 +133,8 @@ class SyntheticControl:
         self._pre_outcomes = treated.copy(), pre.copy()
         self._gap_scale = _scale(self._gaps)
         self._exact = None
+        self._rational: ExactWeights | None = None
+        self._anchor_cache: tuple[FloatArray | None, Fraction | None] | None = None
         # A one-row simplex slice admits a cheap exact solution even for wider
         # panels. Small multi-row problems also allow exact vertex enumeration.
         residual_rows = self._residuals[np.any(self._residuals, axis=1)]
@@ -137,8 +151,8 @@ class SyntheticControl:
         exact = self._exact_inputs()
         return exact if exact.can_enumerate_weights() else None
 
-    def _weights(self, weights: ArrayLike) -> FloatArray:
-        w = _vector(weights, self.n_donors, "weights")
+    def _weights(self, weights: ArrayLike, size: int | None = None) -> FloatArray:
+        w = _vector(weights, self.n_donors if size is None else size, "weights")
         if np.any(w < 0) or np.any(w > 1 + CHECK_TOL):
             raise ValueError("weights must be nonnegative and sum to one")
         total = fsum(w)
@@ -185,7 +199,8 @@ class SyntheticControl:
         if np.any(weights < -ROUNDING):
             raise RuntimeError("HiGHS returned a negative donor weight")
         clipped = np.maximum(weights, 0)
-        return self._weights(clipped)
+        # After donors are excluded the solver works on the remaining columns only.
+        return self._weights(clipped, len(clipped))
 
     def fit(self) -> tuple[float, FloatArray]:
         """Return the smallest worst pre-period error and one attaining weight vector."""
@@ -197,11 +212,93 @@ class SyntheticControl:
             tolerance = float_ceiling(exact[-1])
             self._check_fit(weights, tolerance)
             return tolerance, weights
-        result = self._minimax()
-        if result is None:
+        try:
+            result = self._minimax()
+            if result is None:
+                raise RuntimeError("Minimax fitting should always be feasible on the simplex")
+            weights = self._solver_weights(result.x[:-1])
+            measured = self._fit_optimum(result, weights)
+            # Round outward so that the returned cap admits the returned weights exactly.
+            shares = rational(weights)
+            return max(measured, float_ceiling(self._exact_error(shares) / sum(shares))), weights
+        except RuntimeError:
+            exact = self._lp_inputs()
+            if exact is None:
+                raise
+        # Rational minimax: minimize t subject to rows·w - t <= 0 on the simplex.
+        zero = Fraction(0)
+        solved = solve_lp(
+            tuple(row + (Fraction(-1),) for row in exact.rows), (zero,) * len(exact.rows),
+            exact.ones + (zero,), (zero,) * exact.n + (Fraction(1),),
+        )
+        if solved is None:
             raise RuntimeError("Minimax fitting should always be feasible on the simplex")
-        weights = self._solver_weights(result.x[:-1])
-        return self._fit_optimum(result, weights), weights
+        weights = np.array(solved[1][:-1], dtype=float)
+        tolerance = float_ceiling(solved[0])
+        self._check_fit(weights, tolerance)
+        return tolerance, weights
+
+    def _rational_inputs(self) -> ExactWeights:
+        if self._rational is None:
+            self._rational = self._exact_inputs()
+        return self._rational
+
+    def _lp_inputs(self) -> ExactWeights | None:
+        """Rational inputs when the simplex tableau stays within the size limit."""
+        exact = self._rational_inputs()
+        cells = (len(exact.rows) + 1) * (exact.n + len(exact.rows) + 3)
+        return exact if cells <= EXACT_LP_CELLS else None
+
+    def _exact_error(self, weights: RationalVector) -> Fraction:
+        """Worst pre-period error of unnormalized rational weights, on their support."""
+        support = [j for j, value in enumerate(weights) if value]
+        rows = self._rational_inputs().rows
+        return max((sum((row[j] * weights[j] for j in support), Fraction(0)) for row in rows),
+                   default=Fraction(0))
+
+    def _anchor(self) -> tuple[FloatArray | None, Fraction | None]:
+        """Best-fit weights and their exact worst pre-period error, if available."""
+        if self._anchor_cache is None:
+            try:
+                _, weights = self.fit()
+            except RuntimeError:
+                self._anchor_cache = None, None
+            else:
+                shares = rational(weights)
+                self._anchor_cache = weights, self._exact_error(shares) / sum(shares)
+        return self._anchor_cache
+
+    def _feasible_neighbour(self, weights: FloatArray, tolerance: float) -> FloatArray | None:
+        """Mix weights with the best fit until the cap holds in exact arithmetic.
+
+        Solver weights may exceed the cap by rounding. The mixture restores the
+        cap exactly, up to the rounding of the mixture itself. Nothing is
+        returned when the best fit has no room under the cap.
+        """
+        shares = rational(weights)
+        cap = Fraction(tolerance)
+        excess = self._exact_error(shares) / sum(shares) - cap
+        if excess <= 0:
+            return weights
+        anchor, error = self._anchor()
+        if anchor is None or error is None or error > cap:
+            return None
+        share = float(excess / (excess + (cap - error)))
+        return (1 - share) * weights + share * anchor
+
+    @staticmethod
+    def _agree(first: float, second: float, floor: float = 0) -> bool:
+        if not (np.isfinite(first) and np.isfinite(second)):
+            return first == second
+        return abs(first - second) <= STABILITY_TOL * max(abs(first), abs(second), floor)
+
+    def _confirm(self, weights: FloatArray, tolerance: float, value, floor: float = 0) -> None:
+        """Require an exactly feasible neighbour to reproduce a reported value."""
+        neighbour = self._feasible_neighbour(weights, tolerance)
+        if neighbour is weights:
+            return
+        if neighbour is None or not self._agree(value(weights), value(neighbour), floor):
+            raise _Unstable("The fit cap is within rounding of a point where the answer changes")
 
     def tolerance_to_zero(self) -> float | None:
         """Smallest absolute fit tolerance admitting zero at radius zero, if any."""
@@ -370,13 +467,18 @@ class SyntheticControl:
                 upper_shifts = radius * up
             low = self._extreme(self._shifted_costs(lower_shifts, system[1]), tolerance, system)
             high = self._extreme(-self._shifted_costs(upper_shifts, system[1]), tolerance, system)
-            endpoints = (fsum((self.gap(low), -radius * fsum(down * low))),
-                         fsum((self.gap(high), radius * fsum(up * high))))
+            endpoints = self._endpoint(low, lower_shifts), self._endpoint(high, upper_shifts)
+            for weights, shifts in ((low, lower_shifts), (high, upper_shifts)):
+                self._confirm(weights, tolerance, lambda w, s=shifts: self._endpoint(w, s),
+                              self._magnitude(weights, shifts))
         except (RuntimeError, ValueError):
             exact = self._bounded_exact()
+            if exact is not None:
+                return self._exact_range(exact, tolerance, radius, down, up)
+            exact = self._lp_inputs()
             if exact is None:
                 raise
-            return self._exact_range(exact, tolerance, radius, down, up)
+            return self._lp_range(exact, tolerance, radius, down, up)
         if self._uncertain_sign(endpoints[0], low) or self._uncertain_sign(endpoints[1], high):
             exact = self._bounded_exact()
             if exact is not None:
@@ -385,6 +487,72 @@ class SyntheticControl:
                 if self._zero_at_cap(tolerance) is not None:
                     return min(endpoints[0], 0), max(endpoints[1], 0)
         return endpoints
+
+    def _magnitude(self, weights: FloatArray, shifts: FloatArray) -> float:
+        return fsum(np.abs(self._gaps * weights)) + fsum(np.abs(shifts * weights))
+
+    def _endpoint(self, weights: FloatArray, shifts: FloatArray) -> float:
+        """Gap plus weighted donor shifts, evaluated exactly under heavy cancellation."""
+        value = fsum((self.gap(weights), fsum(shifts * weights)))
+        if abs(value) > CANCELLATION * self._magnitude(weights, shifts):
+            return value
+        shares = rational(weights)
+        synthetic = sum(((Fraction(float(outcome)) - Fraction(float(shift))) * share
+                         for outcome, shift, share in zip(self._donor_post, shifts, shares, strict=True)
+                         if share), Fraction(0))
+        return float(Fraction(self._treated_post) - synthetic / sum(shares))
+
+    def _lp_minimize(
+        self, exact: ExactWeights, tolerance: float, costs: RationalVector,
+    ) -> tuple[Fraction, RationalVector]:
+        solved = solve_lp(exact.rows, (Fraction(tolerance),) * len(exact.rows), exact.ones, costs)
+        if solved is None:
+            raise ValueError("No weights meet the requested fit tolerance")
+        return solved
+
+    def _lp_range(
+        self, exact: ExactWeights, tolerance: float, radius: float, down: FloatArray, up: FloatArray,
+    ) -> tuple[float, float]:
+        r = Fraction(radius)
+        low = tuple(g - r * a for g, a in zip(exact.gaps, rational(down), strict=True))
+        high = tuple(-g - r * a for g, a in zip(exact.gaps, rational(up), strict=True))
+        return (float(self._lp_minimize(exact, tolerance, low)[0]),
+                float(-self._lp_minimize(exact, tolerance, high)[0]))
+
+    def _lp_breakdown(
+        self, exact: ExactWeights, tolerance: float, down: FloatArray, up: FloatArray,
+    ) -> Breakdown:
+        negative = tuple(-g for g in exact.gaps)
+        lo, low_weights = self._lp_minimize(exact, tolerance, exact.gaps)
+        hi, high_weights = self._lp_minimize(exact, tolerance, negative)
+        hi = -hi
+        zero = Fraction(0)
+        if lo <= 0 <= hi:
+            share = -lo / (hi - lo) if lo != hi else zero
+            weights = np.array([(1 - share) * a + share * b
+                                for a, b in zip(low_weights, high_weights, strict=True)], dtype=float)
+            return self._certify(0, weights, np.zeros(self.n_donors), tolerance, exact=(zero, zero))
+        sign = 1 if lo > 0 else -1
+        required, opposite = (down, up) if sign > 0 else (up, down)
+        exposure = rational(required)
+        mass, witness = self._lp_minimize(exact, tolerance, tuple(-a for a in exposure))
+        if mass < 0:
+            # Each step moves to a vertex with a strictly smaller ratio, so the loop ends.
+            signed = exact.gaps if sign > 0 else negative
+            while True:
+                gap = exact_dot(signed, witness)
+                radius = gap / exact_dot(exposure, witness)
+                value, candidate = self._lp_minimize(
+                    exact, tolerance, tuple(g - radius * a for g, a in zip(signed, exposure, strict=True)))
+                if value >= 0:
+                    break
+                witness = candidate
+            shifts = np.array([float(-sign * radius * a) for a in exposure])
+            return self._certify(float_ceiling(radius), np.array(witness, dtype=float), shifts, tolerance,
+                                 exact=(sign * gap, -sign * gap))
+        if self._lp_minimize(exact, tolerance, tuple(-a for a in rational(opposite)))[0] < 0:
+            return Breakdown("wrong_direction")
+        return Breakdown("no_exposure")
 
     def _shifted_costs(self, shift: FloatArray, active: NDArray[np.intp]) -> FloatArray:
         # Subtract the common post level before adding spillover. Adding first
@@ -421,13 +589,20 @@ class SyntheticControl:
 
     def _certify(
         self, radius: float, weights: FloatArray, spillover: FloatArray, tolerance: float,
+        exact: tuple[Fraction, Fraction] | None = None,
     ) -> Breakdown:
-        gap = self.gap(weights)
         pre_error = self._check_fit(weights, tolerance)
-        correction = fsum(spillover * weights)
-        adjusted_gap = fsum((gap, correction))
-        arithmetic_scale = fsum(np.abs(self._gaps * weights)) + fsum(np.abs(spillover * weights))
-        self._check_zero(adjusted_gap, arithmetic_scale)
+        if exact is None:
+            gap = self.gap(weights)
+            correction = fsum(spillover * weights)
+            adjusted_gap = self._endpoint(weights, spillover)
+            arithmetic_scale = fsum(np.abs(self._gaps * weights)) + fsum(np.abs(spillover * weights))
+            self._check_zero(adjusted_gap, arithmetic_scale)
+        else:
+            # The rational witness is known. Its gap and correction are reported
+            # directly, since rounding the weights can move a large gap visibly.
+            gap, correction = float(exact[0]), float(exact[1])
+            adjusted_gap = float(exact[0] + exact[1])
         status = "zero" if radius == 0 else "finite"
         return Breakdown(status, radius, weights, spillover, pre_error, gap, correction, adjusted_gap)
 
@@ -443,19 +618,21 @@ class SyntheticControl:
             share = -lo / (hi - lo) if lo != hi else Fraction(0)
             weights = np.array([(1 - share) * a + share * b
                                 for a, b in zip(vertices[imin], vertices[imax], strict=True)], dtype=float)
-            return self._certify(0, weights, np.zeros(self.n_donors), tolerance)
+            zero = Fraction(0)
+            return self._certify(0, weights, np.zeros(self.n_donors), tolerance, exact=(zero, zero))
         sign = 1 if lo > 0 else -1
         required, opposite = (down, up) if sign > 0 else (up, down)
         exposure = rational(required)
-        candidates = [(abs(gap) / mass, weights)
+        candidates = [(abs(gap) / mass, gap, weights)
                       for gap, weights in zip(gaps, vertices, strict=True)
                       if (mass := exact_dot(exposure, weights)) > 0]
         if candidates:
-            radius, witness = min(candidates, key=lambda item: item[0])
+            radius, gap, witness = min(candidates, key=lambda item: item[0])
             # The reported budget rounds outward. The shifts use the attaining
             # rational value, since the larger rounded budget also admits it.
             shifts = np.array([float(-sign * radius * a) for a in exposure])
-            return self._certify(float_ceiling(radius), np.array(witness, dtype=float), shifts, tolerance)
+            return self._certify(float_ceiling(radius), np.array(witness, dtype=float), shifts, tolerance,
+                                 exact=(gap, -gap))
         opposite_exposure = rational(opposite)
         if any(exact_dot(opposite_exposure, w) > 0 for w in vertices):
             return Breakdown("wrong_direction")
@@ -481,9 +658,12 @@ class SyntheticControl:
             return self._float_breakdown(tolerance, down, up)
         except (RuntimeError, ValueError):
             exact = self._bounded_exact()
+            if exact is not None:
+                return self._exact_breakdown(exact, tolerance, down, up)
+            exact = self._lp_inputs()
             if exact is None:
                 raise
-            return self._exact_breakdown(exact, tolerance, down, up)
+            return self._lp_breakdown(exact, tolerance, down, up)
 
     def _float_breakdown(self, tolerance: float, down: FloatArray, up: FloatArray) -> Breakdown:
         system = self._weight_system(tolerance)
@@ -492,6 +672,8 @@ class SyntheticControl:
         high_weights = self._extreme(-costs, tolerance, system)
         lo = self.gap(low_weights)
         hi = self.gap(high_weights)
+        for weights in (low_weights, high_weights):
+            self._confirm(weights, tolerance, self.gap, fsum(np.abs(self._gaps * weights)))
         if self._uncertain_sign(lo, low_weights) or self._uncertain_sign(hi, high_weights):
             exact = self._bounded_exact()
             if exact is not None:
@@ -548,6 +730,10 @@ class SyntheticControl:
             margin = sign * fsum((self.gap(candidate), fsum(shift * candidate)))
             uncertainty = ROUNDING * (fsum(np.abs(self._gaps * candidate)) + fsum(np.abs(shift * candidate)))
             if margin >= -uncertainty:
+                def ratio(w: FloatArray) -> float:
+                    mass = fsum(exposure * w)
+                    return sign * self.gap(w) / mass / exposure_scale if mass > 0 else inf
+                self._confirm(weights, tolerance, ratio)
                 return self._certify(radius, weights, shift, tolerance)
             if radius >= previous:
                 break

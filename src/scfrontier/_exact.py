@@ -172,3 +172,68 @@ def certify_dual(
         if bound >= target:
             return True
     return False
+
+
+def solve_lp(
+    rows: tuple[RationalVector, ...], limits: tuple[Fraction, ...],
+    normalizer: RationalVector, costs: RationalVector,
+) -> tuple[Fraction, RationalVector] | None:
+    """Minimize `costs·x` over `x >= 0`, `rows·x <= limits`, `normalizer·x = 1`.
+
+    A two-phase rational simplex with Bland's rule. All limits must be
+    nonnegative. Returns the optimal value and an optimal vertex, or nothing
+    when the constraints are inconsistent. The feasible set must be bounded
+    in the direction of the objective.
+    """
+    count, size = len(rows), len(costs)
+    zero, one = Fraction(0), Fraction(1)
+    if any(limit < 0 for limit in limits):
+        raise ValueError("limits must be nonnegative")
+    width = size + count + 1  # variables, slacks, one artificial column
+    table = [list(row) + [one if i == k else zero for k in range(count)] + [zero, limit]
+             for i, (row, limit) in enumerate(zip(rows, limits, strict=True))]
+    table.append(list(normalizer) + [zero] * count + [one, one])
+    basis = list(range(size, size + count)) + [width - 1]
+
+    def pivot(row: int, column: int) -> None:
+        leading = table[row][column]
+        table[row] = [value / leading for value in table[row]]
+        for i, other in enumerate(table):
+            if i != row and other[column]:
+                factor = other[column]
+                table[i] = [a - factor * b for a, b in zip(other, table[row], strict=True)]
+        basis[row] = column
+
+    def optimize(objective: list[Fraction], columns: int) -> None:
+        while True:
+            reduced = list(objective)
+            for i, variable in enumerate(basis):
+                if objective[variable]:
+                    weight = objective[variable]
+                    reduced = [a - weight * b for a, b in zip(reduced, table[i][:-1], strict=True)]
+            entering = next((j for j in range(columns) if reduced[j] < 0), None)
+            if entering is None:
+                return
+            ratios = [(table[i][-1] / table[i][entering], basis[i], i)
+                      for i in range(len(table)) if table[i][entering] > 0]
+            if not ratios:
+                raise RuntimeError("The exact linear program is unbounded")
+            pivot(min(ratios)[2], entering)
+
+    optimize([zero] * (width - 1) + [one], width)
+    last = basis.index(width - 1) if width - 1 in basis else None
+    if last is not None:
+        if table[last][-1] > 0:
+            return None
+        column = next((j for j in range(width - 1) if table[last][j]), None)
+        if column is None:
+            del table[last], basis[last]
+        else:
+            pivot(last, column)
+    optimize(list(costs) + [zero] * (count + 1), width - 1)
+    solution = [zero] * size
+    for i, variable in enumerate(basis):
+        if variable < size:
+            solution[variable] = table[i][-1]
+    point = tuple(solution)
+    return dot(costs, point), point

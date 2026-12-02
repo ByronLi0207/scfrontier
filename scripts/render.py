@@ -285,7 +285,8 @@ def update_readme(study: dict[str, Any]) -> None:
     if holdout:
         holdout_detail = (
             f" {holdout['at_least_actual_gap']} of {holdout['count']} overlapping two-month gaps "
-            f"matched or exceeded the observed gap. They ranged from {signed(holdout['min'])} "
+            f"matched or exceeded the observed best-fit gap of {signed(scenario['fit_gap'])} log points. "
+            f"They ranged from {signed(holdout['min'])} "
             f"to {signed(holdout['max'])} log points."
         )
         common = comparison["common_fit_cap"]
@@ -322,6 +323,11 @@ def update_readme(study: dict[str, Any]) -> None:
                 f"{spatial['backtest_count']} covered. With a fixed January 2012 anchor and a 90th-percentile budget "
                 f"that excludes the target market from early fits, coverage is {frozen['covered']} of {frozen['count']} "
                 f"in comparison markets and {frozen['vancouver_covered']} of {frozen['vancouver_count']} in Vancouver. "
+                f"These counts score one best-fit weight vector per window. Scored over every weight vector within "
+                f"the default fit allowance, coverage runs from {frozen['covered_all_weights']} to "
+                f"{frozen['covered_some_weights']} of {frozen['count']} in comparison markets and from "
+                f"{frozen['vancouver_covered_all_weights']} to {frozen['vancouver_covered_some_weights']} of "
+                f"{frozen['vancouver_count']} in Vancouver. "
                 f"The resulting {frozen['vancouver_budget']:.3f}-log-point budget admits either sign for the "
                 "policy-window gap at the default fit allowance."
             )

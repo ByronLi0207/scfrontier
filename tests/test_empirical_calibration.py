@@ -307,3 +307,27 @@ def test_common_shock_quantifier_comparison_is_union_and_intersection(study: dic
         assert not row["universal_zero"] or (row["universal_feasible"] and row["existential_zero"])
     threshold = next(row for row in comparison["rows"] if row["case"] == "no_spillover" and row["budget_case"] == "existential_zero_budget")
     assert threshold["existential_zero"] and threshold["universal_feasible"] and not threshold["universal_zero"]
+
+
+def test_later_gaps_are_scored_over_all_admissible_weights(study: dict) -> None:
+    spatial = study["diagnostics"]["spatial_calibration"]
+    frozen = spatial["fixed_anchor_p90"]
+    for row in frozen["rows"]:
+        assert row["gap_lower"] <= row["gap"] <= row["gap_upper"]
+        assert row["least_absolute_error"] <= row["absolute_error"] <= row["greatest_absolute_error"]
+    # One best-fit weight vector per window sits between the two set-valued counts.
+    assert (frozen["covered_all_weights"], frozen["covered"], frozen["covered_some_weights"]) == (98, 107, 109)
+    assert (frozen["vancouver_covered_all_weights"], frozen["vancouver_covered_some_weights"]) == (3, 5)
+    assert (spatial["leave_city_out_covered_all_weights"], spatial["leave_city_out_covered_some_weights"]) == (118, 120)
+
+
+def test_time_separated_risk_coverage_uses_disjoint_windows(study: dict) -> None:
+    stress = study["stress_simulation"]
+    rows = stress["risk_coverage_disjoint_rows"]
+    assert len(rows) == len(stress["risk_coverage_rows"])
+    for row in rows:
+        # Consecutive windows share a month, so one window separates the batches.
+        assert row["calibration_windows"] + row["evaluation_windows"] + 1 == stress["pseudo_post_windows"]
+    joint = next(row for row in rows if row["method"] == "joint"
+                 and row["assumed_radius"] == 0.35 and row["target_coverage"] == 0.5)
+    assert joint["evaluation_call_count"] == 2959 and joint["incorrect_sign_count"] == 752

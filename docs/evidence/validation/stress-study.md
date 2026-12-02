@@ -89,4 +89,19 @@ Evaluate each frozen rule on the original 400 independent draws with seed `20261
 
 The joint method had the lowest risk among sign calls at the 10% target and the spillover-only method had the lowest risk at the 50% target for this cap. The achievable coverage differed by method. The joint curve ended at 50.29%, where the threshold retains every joint sign call. This evaluation describes the balanced simulation mixture and retained donor trajectories. Each draw is one independent unit because all designs share that draw's input data. Call coverage uses the standard error of draw-level call fractions, and risk uses the delta method for the ratio of mean wrong-call to call fractions. The reported standard errors condition on the calibration batch. [Risk–coverage figure](risk_coverage.png) · [All thresholds, risks, coverage and Monte Carlo errors](stress_risk_coverage.csv)
 
+### Calibration and evaluation windows separated in time
+
+The table above draws its calibration and evaluation batches from the same 11 overlapping two-month windows and the same three donor histories, with different random seeds. A second pass removes the shared windows: thresholds are frozen on draws from the five earliest windows, the middle window is dropped because it shares a month with each side, and calls are scored on draws from the five latest windows. The training histories remain common to both batches. At an assumed cap of 0.35 log points the results are as follows.
+
+| Method | Target call coverage | Frozen threshold (log points) | Evaluation call coverage | Wrong signs / calls | Risk among calls |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Weights only | 10% | 1.040 | 7.05% ± 0.16 | 134 / 790 | 16.96% ± 0.90 |
+| Spillover only | 10% | 1.088 | 12.12% ± 0.10 | 380 / 1,358 | 27.98% ± 0.46 |
+| Joint | 10% | 0.869 | 6.59% ± 0.15 | 96 / 738 | 13.01% ± 0.95 |
+| Weights only | 50% | 0.235 | 30.35% ± 0.57 | 899 / 3,399 | 26.45% ± 0.28 |
+| Spillover only | 50% | 0.367 | 51.38% ± 0.20 | 1,354 / 5,754 | 23.53% ± 0.15 |
+| Joint | 50% | 0.151 | 26.42% ± 0.48 | 752 / 2,959 | 25.41% ± 0.31 |
+
+With the windows separated, the thresholds of the two methods that vary the weights no longer deliver the target call coverage: at the 50% target they call a sign in 26% to 30% of intervals. The ordering of risks at the 10% target is unchanged, with the joint method lowest. At the 50% target the spillover-only method again has the lowest risk and is the only one near its target coverage. The shared-window table therefore overstates how well a frozen threshold transfers to later months for the joint and weights-only methods. [Time-separated results](stress_risk_coverage_disjoint.csv)
+
 Run `make all` from the repository root to reproduce the study from the source archive, or `make offline` with the retained panel. [Simulation code](../scripts/simulate.py)

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep the reduced dimension after donors are excluded by the fit cap, confirm each floating-point endpoint and threshold against an exactly feasible neighbour, fall back to a rational simplex method when they disagree, and evaluate cancelling endpoints exactly.
+- Score later backtest gaps over every weight vector within the default fit allowance, and add a risk and coverage check with calibration and evaluation windows separated in time.
 - Center donor outcomes before applying spillover, preserve strict gap signs, solve zero-fit constraints over exact donor mixtures, and check marginal fit caps with rational vertices.
 - Audit Calgary's influence on cross-market error budgets, compare a fixed-anchor calibration, and evaluate simulation sign rules at independently calibrated thresholds.
 - Plot the frontier at three post-window error budgets, clarify the current assumptions in the demo, and ship an icon for static hosting.

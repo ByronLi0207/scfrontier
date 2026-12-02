@@ -78,6 +78,15 @@ The common-anchor rule fixes January 2012 for every market. For each target mark
 | Largest other-market maximum excluding Calgary as a budget source | 111/120 | 4/6 | 2.065153 |
 | Common January 2012 anchor, 90th percentile of other-market maxima | 107/120 | 5/6 | 2.213930 |
 
+The counts above score one best-fit weight vector per window, the one returned by the solver. The main analysis admits every weight vector within the default fit allowance of 0.10 log points, and a later gap then has a range across that set. Scoring each of the 126 later windows at the admissible weights nearest to zero and farthest from zero, with budgets unchanged, gives the following bounds.
+
+| Early budget rule | Later peer gaps covered, single best fit | Covered for some admissible weights | Covered for all admissible weights |
+| --- | ---: | ---: | ---: |
+| Largest other-market maximum | 118/120 | 120/120 | 118/120 |
+| Common January 2012 anchor, 90th percentile of other-market maxima | 107/120 | 109/120 | 98/120 |
+
+Under the common-anchor rule Vancouver's later gaps are covered in **5 of 6** windows for some admissible weights and in **3 of 6** for all of them. The median width of a later gap range at the default allowance is **1.147** log points. The single-weight counts therefore sit inside a range that the choice of weights can move by up to 11 windows. [Common-anchor late folds](spatial_fixed_anchor.csv) list `gap_lower` and `gap_upper` for each window.
+
 All three pooled budgets exceed the **0.732961** needed to admit zero at the default fit cap with zero spillover. The pooled results therefore measure the trade-off between historical error accommodation and the conclusions available in the policy window. [Selected folds](spatial_calibration.csv) · [Market-level summaries](spatial_calibration_markets.csv) · [Common-anchor late folds](spatial_fixed_anchor.csv) · [Early reference maxima](spatial_fixed_anchor_references.csv)
 
 Victoria’s median absolute two-month change before the tax is **0.176848** log points, with a 90th percentile of **0.716967**. **2 of 52** absolute changes reach the default threshold of 0.955360, and no observed two-month fall reaches it. `results.json` also records differences between consecutive two-month averages. All these benchmarks describe observed changes over time. The sensitivity radius instead represents a hypothetical difference between observed and no-tax Victoria prices over August–September 2016.

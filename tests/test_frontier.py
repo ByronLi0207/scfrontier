@@ -420,3 +420,87 @@ def test_zero_fit_cap_roundtrips_on_panel_without_victoria() -> None:
     assert model.gap_range(cap)[0] <= 0 <= model.gap_range(cap)[1]
     assert model.breakdown(cap).status == "zero"
     assert model.breakdown(cap - 1e-6).status == "no_exposure"
+
+
+# Counterexamples from the fifth review round: inputs where floating point alone
+# gave a wrong dimension, a finite threshold that does not exist, or a lost unit.
+
+def test_excluded_donor_columns_keep_the_reduced_dimension():
+    spare = 11
+    model = SyntheticControl(
+        [0, 0], [[2, -3] + [0] * spare, [0, 0] + [1] * spare], 2, [0, 1] + [0] * spare)
+    assert model.gap_range(0) == pytest.approx((1.6, 1.6))
+    result = model.breakdown(0, [1, 1] + [0] * spare)
+    assert result.status == "finite"
+    assert result.radius == pytest.approx(1.6)
+    assert result.weights[:2] == pytest.approx([0.6, 0.4])
+
+
+def test_cap_at_the_best_fit_does_not_admit_a_donor_by_rounding():
+    donors = 20
+    exposure = [1] + [0] * (donors - 1)
+    model = SyntheticControl(
+        [0, 0], [[2, 2] + [0] * (donors - 2), [2.0 ** -48, 0] + [2] * (donors - 2)], 1, [0] * donors)
+    error, weights = model.fit()
+    assert error == 1
+    assert weights[0] == 0
+    # Only weights with no mass on the first donor meet the cap of one exactly.
+    assert model.gap_range(1, 2, exposure) == (1, 1)
+    assert model.breakdown(1, exposure).status == "no_exposure"
+
+
+def test_donor_above_the_cap_by_less_than_one_ulp_is_excluded():
+    model = SyntheticControl(
+        [-1, 0], [[1, 1 + 2.0 ** -52, 9, 9, 9, 9, 9], [0.5, -0.5, 0, 0, 0, 0, 0]], 1,
+        [0, 2, 9, 9, 9, 9, 9])
+    # The first donor misses the treated unit by exactly two in the first month.
+    # The second misses by 2 + 2**-52, which the subtraction rounds to two, so
+    # floating point alone admits it under a cap of two.
+    assert model.gap_range(2) == (1, 1)
+    result = model.breakdown(2, [1] * 7)
+    assert (result.status, result.radius) == ("finite", 1)
+    assert result.weights[1] == 0
+
+
+def test_adjusted_gap_keeps_a_unit_next_to_large_outcomes():
+    model = SyntheticControl([0, 0], [[1] * 20, [2] * 20], 1, [-1e16] * 20)
+    result = model.breakdown(2, [1] * 20)
+    assert result.status == "finite"
+    # The exact threshold is 1e16 + 1, which rounds to the reported radius.
+    assert result.radius == 1e16
+    assert model.gap_range(2, result.radius, [1] * 20)[0] == 1
+    assert result.adjusted_gap == 1
+
+
+def test_exact_witness_fields_do_not_depend_on_rounded_weights():
+    model = SyntheticControl([0], [[2, -3]], 0.1, [-2e16, 3e16])
+    result = model.breakdown(0, [1, 1])
+    assert (result.gap, result.correction, result.adjusted_gap) == (0.1, -0.1, 0)
+
+
+def test_rational_simplex_matches_vertex_enumeration():
+    from fractions import Fraction
+
+    from scfrontier._exact import ExactWeights
+
+    rng = np.random.default_rng(20261202)
+    for _ in range(60):
+        donors, months = int(rng.integers(2, 6)), int(rng.integers(1, 4))
+        pre = rng.integers(-4, 5, (months, donors)).astype(float)
+        treated = rng.integers(-2, 3, months).astype(float)
+        post = rng.integers(-3, 4, donors).astype(float)
+        model = SyntheticControl(treated, pre, float(rng.integers(-3, 4)), post)
+        exact = ExactWeights(treated, pre, model._treated_post, post)
+        down = rng.integers(0, 3, donors).astype(float)
+        up = rng.integers(0, 3, donors).astype(float)
+        tolerance = float(Fraction(int(rng.integers(0, 9)), 2))
+        try:
+            expected = model._exact_range(exact, tolerance, 0.5, down, up)
+        except ValueError:
+            with pytest.raises(ValueError):
+                model._lp_range(exact, tolerance, 0.5, down, up)
+            continue
+        assert model._lp_range(exact, tolerance, 0.5, down, up) == expected
+        by_vertices = model._exact_breakdown(exact, tolerance, down, up)
+        by_simplex = model._lp_breakdown(exact, tolerance, down, up)
+        assert (by_simplex.status, by_simplex.radius) == (by_vertices.status, by_vertices.radius)

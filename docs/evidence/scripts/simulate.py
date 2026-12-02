@@ -447,6 +447,34 @@ def stress_grid(
     return legacy_rows, crossed_rows, matched_rows, risk_rows
 
 
+def disjoint_risk_coverage(
+    donor_pre: NDArray[np.float64], two_month_means: NDArray[np.float64], down: NDArray[np.float64],
+) -> list[dict[str, Any]]:
+    """Freeze thresholds on the earlier pseudo-post windows and score the later ones.
+
+    The main risk and coverage table draws its calibration and evaluation
+    windows from the same list. Here the two batches share no held-out month.
+    Consecutive windows overlap by one month, so the middle window is left out.
+    The training histories are still common to both batches.
+    """
+    profiles: list[tuple[float, int | None]] = [(0.0, None)]
+    profiles.extend((drift, target) for drift in STRESS_GRID_DRIFTS if drift > 0
+                    for target in range(len(STRESS_DONORS)))
+    cells = list(product(STRESS_GRID_EFFECTS, profiles, STRESS_GRID_BUDGETS))
+    half = len(two_month_means) // 2
+    calibration = stress_grid_bounds(
+        donor_pre, two_month_means[:half], down, cells, seed=STRESS_CALIBRATION_SEED)
+    evaluation = stress_grid_bounds(donor_pre, two_month_means[half + 1:], down, cells, seed=STRESS_SEED)
+    rows = []
+    for radius in STRESS_GRID_BUDGETS:
+        indices = [index for index, cell in enumerate(cells) if cell[2] == radius]
+        effects = np.array([cells[index][0] for index in indices])
+        for row in risk_coverage(calibration[indices], evaluation[indices], effects):
+            rows.append({"assumed_radius": radius, "calibration_windows": half,
+                         "evaluation_windows": len(two_month_means) - half - 1, **row})
+    return rows
+
+
 def simulate_stress(donor_history: NDArray[np.float64]) -> dict[str, Any]:
     """Test a known-effect design on the pre-tax donor histories in log points.
 
@@ -574,6 +602,7 @@ def simulate_stress(donor_history: NDArray[np.float64]) -> dict[str, Any]:
         "matched_abstention_bootstrap_seed": STRESS_BOOTSTRAP_SEED,
         "matched_abstention_bootstrap_repetitions": STRESS_BOOTSTRAP_REPETITIONS,
         "risk_coverage_rows": risk_coverage_rows,
+        "risk_coverage_disjoint_rows": disjoint_risk_coverage(donor_pre, two_month_means, down),
         "risk_coverage_calibration_seed": STRESS_CALIBRATION_SEED,
         "risk_coverage_evaluation_seed": STRESS_SEED,
     }

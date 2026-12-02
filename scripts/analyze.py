@@ -221,7 +221,16 @@ def block_forecast(panel: Panel, scenario: Scenario, start: int, split: str, tre
     }
     if split == "policy":
         return {**row, "observed_gap": gap}
-    return {**row, "gap": gap, "absolute_error": abs(gap)}
+    row = {**row, "gap": gap, "absolute_error": abs(gap)}
+    if split == "backtest":
+        # The main analysis admits every weight vector within the default fit
+        # allowance. Later gaps are also scored over that whole set, at the
+        # weights nearest to and farthest from zero.
+        lower, upper = model.gap_range(error + DEFAULT_SLACK)
+        row |= {"gap_lower": lower, "gap_upper": upper,
+                "least_absolute_error": distance_to_zero(lower, upper),
+                "greatest_absolute_error": max(abs(lower), abs(upper))}
+    return row
 
 
 def block_starts(panel: Panel, fit_count: int) -> tuple[list[int], list[int]]:
@@ -315,6 +324,10 @@ def spatial_calibration(panel: Panel, fit_count: int, vancouver: Record) -> Reco
             block_forecast(panel, SCENARIOS[DEFAULT], start, "backtest", city) for start in late_starts
         ]
         fixed_covered = sum(row["absolute_error"] <= p90 for row in fixed_late)
+        fixed_some = sum(row["least_absolute_error"] <= p90 for row in fixed_late)
+        fixed_all = sum(row["greatest_absolute_error"] <= p90 for row in fixed_late)
+        other_some = sum(row["least_absolute_error"] <= other_budget for row in late)
+        other_all = sum(row["greatest_absolute_error"] <= other_budget for row in late)
         markets.append({
             "market": city, "selected_anchor": result["selected_anchor"], "donor_count": len(panel.cities) - 1,
             "calibration_count": result["calibration_count"], "backtest_count": result["backtest_count"],
@@ -325,6 +338,10 @@ def spatial_calibration(panel: Panel, fit_count: int, vancouver: Record) -> Reco
             "leave_city_out_excluding_dominant_covered": trimmed_covered,
             "vancouver_budget_covered": vancouver_covered,
             "fixed_anchor_p90_budget": p90, "fixed_anchor_p90_covered": fixed_covered,
+            "fixed_anchor_p90_covered_some_weights": fixed_some,
+            "fixed_anchor_p90_covered_all_weights": fixed_all,
+            "leave_city_out_covered_some_weights": other_some,
+            "leave_city_out_covered_all_weights": other_all,
         })
         rows.extend({"market": city, **row} for row in selected)
         fixed_references.extend(references)
@@ -336,6 +353,8 @@ def spatial_calibration(panel: Panel, fit_count: int, vancouver: Record) -> Reco
         "market_count": len(peers), "backtest_count": sum(row["backtest_count"] for row in peers),
         "own_budget_covered": sum(row["own_budget_covered"] for row in peers),
         "leave_city_out_covered": sum(row["leave_city_out_covered"] for row in peers),
+        "leave_city_out_covered_some_weights": sum(row["leave_city_out_covered_some_weights"] for row in peers),
+        "leave_city_out_covered_all_weights": sum(row["leave_city_out_covered_all_weights"] for row in peers),
         "dominant_budget_market": dominant_market,
         "dominant_budget_peer_count": sum(row["leave_city_out_source"] == dominant_market for row in peers),
         "leave_city_out_excluding_dominant_covered": sum(
@@ -350,6 +369,10 @@ def spatial_calibration(panel: Panel, fit_count: int, vancouver: Record) -> Reco
         "fixed_anchor_p90": {
             "anchor": ANCHOR, "percentile": SPATIAL_PERCENTILE,
             "covered": sum(row["fixed_anchor_p90_covered"] for row in peers),
+            "covered_some_weights": sum(row["fixed_anchor_p90_covered_some_weights"] for row in peers),
+            "covered_all_weights": sum(row["fixed_anchor_p90_covered_all_weights"] for row in peers),
+            "vancouver_covered_some_weights": focal["fixed_anchor_p90_covered_some_weights"],
+            "vancouver_covered_all_weights": focal["fixed_anchor_p90_covered_all_weights"],
             "count": sum(row["backtest_count"] for row in peers),
             "vancouver_budget": focal["fixed_anchor_p90_budget"],
             "vancouver_covered": focal["fixed_anchor_p90_covered"],
@@ -669,7 +692,9 @@ def analyze() -> Record:
 
 def write_csv(filename: str, rows: list[Record]) -> None:
     with (OUTPUT / filename).open("w", encoding="utf-8", newline="") as file:
-        writer = csv.DictWriter(file, fieldnames=list(rows[0]), lineterminator="\n")
+        # Rows of one table may carry different fields. Keep first-seen order.
+        fields = list(dict.fromkeys(name for row in rows for name in row))
+        writer = csv.DictWriter(file, fieldnames=fields, restval="", lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -737,6 +762,7 @@ def write_results(results: Record) -> None:
     write_csv("stress_crossed_grid.csv", results["stress_simulation"]["crossed_grid_rows"])
     write_csv("stress_matched_abstention.csv", results["stress_simulation"]["matched_abstention_rows"])
     write_csv("stress_risk_coverage.csv", results["stress_simulation"]["risk_coverage_rows"])
+    write_csv("stress_risk_coverage_disjoint.csv", results["stress_simulation"]["risk_coverage_disjoint_rows"])
 
 
 def main() -> None:
