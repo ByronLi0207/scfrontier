@@ -1,0 +1,60 @@
+/* White article page with a single 720px text column. */
+:root {
+  --ink: #1f2328; --muted: #59636e; --rule: #d8dee4; --link: #0b5cad;
+  --data: #006699; --data2: #949d48; --flag: #c0504d; --context: #b3b3b3; --grid: #e5e5e5;
+}
+* { box-sizing: border-box; }
+html { background: #fff; }
+body { margin: 0; background: #fff; color: var(--ink);
+  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+.topbar { border-bottom: 1px solid var(--rule); font-size: 15px; }
+.topbar div { max-width: 920px; margin: 0 auto; padding: 10px 20px; display: flex; gap: 22px; }
+.topbar a { color: var(--ink); text-decoration: none; }
+.topbar a:hover { text-decoration: underline; }
+.topbar .name { font-weight: 600; margin-right: auto; }
+main { max-width: 760px; margin: 0 auto; padding: 28px 20px 64px; }
+h1 { font-size: 34px; line-height: 1.25; font-weight: 700; letter-spacing: 0; margin: 12px 0 6px; }
+.byline { color: var(--muted); font-size: 14px; margin: 0 0 22px; }
+h2 { font-size: 23px; line-height: 1.3; font-weight: 600; margin: 40px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--rule); }
+h3 { font-size: 18px; font-weight: 600; margin: 26px 0 6px; }
+p, ul, ol { margin: 0 0 16px; }
+a { color: var(--link); }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
+code { background: #f6f8fa; padding: 1px 4px; border-radius: 3px; }
+pre { background: #f6f8fa; padding: 12px 14px; overflow-x: auto; border-radius: 3px; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+figure { margin: 29px 0 22px; }
+.figure-heading { margin: 0 0 12px; }
+figcaption { color: var(--muted); font-size: 14px; line-height: 1.5; margin-top: 8px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 15px; margin: 0 0 14px; }
+.controls output { font-variant-numeric: tabular-nums; min-width: 3.5em; text-align: right; }
+.range-control { display: grid; grid-template-columns: auto minmax(64px, 1fr) auto; align-items: center; gap: 10px; width: 100%; }
+input[type=range] { width: 100%; min-width: 0; margin: 0; accent-color: var(--data); }
+select { max-width: 100%; background: #fff; color: var(--ink); font: inherit; padding: 2px 6px; }
+#chart { display: block; }
+table { border-collapse: collapse; font-size: 15px; margin: 0 0 16px; font-variant-numeric: tabular-nums; }
+table caption { caption-side: top; text-align: left; color: var(--muted); font-size: 14px; padding-bottom: 6px; }
+th, td { padding: 5px 14px 5px 0; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+thead th { border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--ink); font-weight: 600; }
+tbody tr:last-child td { border-bottom: 1.5px solid var(--ink); }
+.readout { font-size: 15px; color: var(--ink); margin: 8px 0 0; }
+.scenario-description { color: var(--muted); font-size: 14px; }
+.witness-heading { margin-top: 16px; }
+.witness-equation { border-left: 2px solid var(--data); padding-left: 12px; font-variant-numeric: tabular-nums; }
+.witness-table { max-width: 100%; }
+.validation-table td:last-child { text-align: left; }
+footer { border-top: 1px solid var(--rule); color: var(--muted); font-size: 14px; margin-top: 48px; padding-top: 14px; }
+/* chart text */
+svg text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #333; }
+svg .axis line, svg .axis path { stroke: #333; stroke-width: 1; fill: none; }
+svg .grid line { stroke: var(--grid); stroke-width: 1; }
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  h1 { font-size: 28px; }
+  main { padding: 20px 16px 48px; }
+  .topbar div { flex-wrap: wrap; gap: 4px 14px; padding-inline: 16px; }
+  .range-control { grid-template-columns: minmax(64px, 1fr) auto; }
+  .range-control label { grid-column: 1 / -1; }
+  th, td { padding-right: 8px; }
+}

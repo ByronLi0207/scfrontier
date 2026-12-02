@@ -1,0 +1,213 @@
+(() => {
+  "use strict";
+
+  const data = window.SCFRONTIER_STUDY;
+  const { meta, scenarios, diagnostics } = data;
+  const study = scenarios[meta.default_scenario];
+  const defaultIndex = study.frontier.findIndex(point => Math.abs(point.slack - meta.default_slack) < 1e-10);
+  const initial = study.frontier[defaultIndex];
+  const get = id => document.getElementById(id);
+  const set = (id, value) => { get(id).textContent = value; };
+  const slider = get("slack");
+  const select = get("scenario");
+  const chart = get("chart");
+  const chartContent = get("chart-content");
+  const svgNamespace = "http://www.w3.org/2000/svg";
+  const blue = "#006699";
+
+  const descriptions = {
+    victoria_down: "Victoria is the sole potentially exposed donor. Its observed price index may be below its no-tax level.",
+    victoria_up: "Victoria is the sole potentially exposed donor. Its observed price index may be above its no-tax level, as under buyer substitution.",
+    victoria_both: "Victoria is the sole potentially exposed donor. Its observed price index may be above or below its no-tax level.",
+    victoria_excluded: "The model is refitted with Victoria removed and with zero spillover for every remaining donor.",
+    west_down: "Victoria, Calgary, Edmonton, and Saskatoon may each fall by up to the same cap. This is a preset regional stress test.",
+    mixed: "Victoria may fall and Calgary and Edmonton may rise by up to the same cap. Shifts within those bounds vary independently.",
+    base_2007: "Only Victoria may fall. The analysis uses the published 2007-base log indexes in place of cumulative changes from January 2012.",
+    base_2013: "Only Victoria may fall. Log changes are measured from the alternative January 2013 anchor.",
+  };
+
+  function signed(value, decimals = 3) {
+    const magnitude = Math.abs(value).toFixed(decimals);
+    if (Number(magnitude) === 0) return magnitude;
+    return `${value < 0 ? "−" : "+"}${magnitude}`;
+  }
+
+  function element(name, attributes, label) {
+    const node = document.createElementNS(svgNamespace, name);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    if (label !== undefined) node.textContent = label;
+    chartContent.append(node);
+    return node;
+  }
+
+  function gridStep(highest) {
+    const raw = highest / 4;
+    const order = 10 ** Math.floor(Math.log10(raw));
+    const scale = [1, 2, 2.5, 5, 10].find(step => step * order >= raw);
+    return scale * order;
+  }
+
+  function draw(scenario, selected) {
+    chartContent.replaceChildren();
+    const width = Math.max(280, chart.clientWidth);
+    const height = width < 500 ? 258 : 310;
+    chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    chart.setAttribute("height", height);
+    const left = width < 500 ? 36 : 43;
+    const right = width - 13;
+    const top = 31;
+    const bottom = height - 48;
+    const lastSlack = scenario.frontier.at(-1).slack;
+    const maxSpillover = Math.max(0, ...scenario.frontier.map(point => point.radius ?? 0));
+    const step = gridStep(maxSpillover || 1);
+    const yMax = Math.ceil((maxSpillover || 1) / step) * step;
+    const x = allowance => left + allowance / lastSlack * (right - left);
+    const y = radius => bottom - radius / yMax * (bottom - top);
+
+    element("text", { x: left, y: 16, "font-weight": 600 }, "Required spillover cap (log points)");
+    for (let index = 0; index <= Math.round(yMax / step); index += 1) {
+      const tick = index * step;
+      element("line", { x1: left, x2: right, y1: y(tick), y2: y(tick), stroke: index === 0 ? "#6e7781" : "#e5e5e5" });
+      element("text", { x: left - 8, y: y(tick) + 4, "text-anchor": "end" }, +tick.toPrecision(3));
+    }
+    const xTicks = width < 500 ? 3 : 6;
+    for (let index = 0; index <= xTicks; index += 1) {
+      const tick = lastSlack * index / xTicks;
+      element("text", { x: x(tick), y: bottom + 18, "text-anchor": "middle" }, tick.toFixed(1));
+    }
+    element("text", { x: (left + right) / 2, y: height - 6, "text-anchor": "middle" }, "Extra pre-tax fit error (log points)");
+
+    const zero = scenario.zero_slack;
+    const zeroVisible = zero !== null && zero > 0 && zero <= lastSlack;
+    const points = [...scenario.frontier];
+    if (zeroVisible) points.push({ slack: zero, radius: 0 });
+    points.sort((a, b) => a.slack - b.slack);
+    if (points.every(point => point.radius === null)) {
+      element("text", { x: (left + right) / 2, y: (top + bottom) / 2, "text-anchor": "middle" }, "No finite threshold in this range");
+    } else {
+      let path = "";
+      let started = false;
+      for (const point of points) {
+        if (point.radius === null) {
+          started = false;
+          continue;
+        }
+        path += `${started ? "L" : "M"}${x(point.slack)},${y(point.radius)} `;
+        started = true;
+      }
+      element("path", { d: path, fill: "none", stroke: blue, "stroke-width": 2.4, "stroke-linejoin": "round" });
+    }
+
+    if (zeroVisible) {
+      const markerX = x(zero);
+      const roomToRight = markerX < right - 132;
+      const labelX = roomToRight ? markerX + 8 : right - 2;
+      const anchor = roomToRight ? "start" : "end";
+      element("line", { x1: markerX, x2: markerX, y1: bottom, y2: bottom - 29, stroke: "#9b9b9b" });
+      element("circle", { cx: markerX, cy: bottom, r: 3, fill: "#5a5a5a" });
+      element("text", { x: labelX, y: bottom - 48, "text-anchor": anchor }, "Zero with no spillover");
+      element("text", { x: labelX, y: bottom - 32, "text-anchor": anchor }, `+${zero.toFixed(3)} extra fit error`);
+    }
+    if (selected.radius !== null) {
+      const X = x(selected.slack);
+      const Y = y(selected.radius);
+      element("line", { x1: X, x2: X, y1: Y, y2: bottom, stroke: blue, "stroke-dasharray": "3 3" });
+      element("circle", { id: "selected-point", cx: X, cy: Y, r: 5, fill: blue, stroke: "white", "stroke-width": 1.5, "data-radius": selected.radius });
+      const nearZeroAnnotation = zeroVisible && Math.abs(X - x(zero)) < 134 && Y > bottom - 72;
+      if (selected.radius > 0 && !nearZeroAnnotation) {
+        const closeToRight = X > right - 25;
+        const labelY = Y > bottom - 43 ? Y - 28 : Y - 8;
+        element("text", { x: X + (closeToRight ? -8 : 8), y: labelY, "text-anchor": closeToRight ? "end" : "start", "font-weight": 600 }, selected.radius.toFixed(2));
+      }
+    }
+  }
+
+  function tableRow(body, cells) {
+    const row = body.insertRow();
+    for (const value of cells) row.insertCell().textContent = value;
+  }
+
+  function update() {
+    const scenario = scenarios[select.value];
+    const point = scenario.frontier[slider.valueAsNumber];
+    const allowance = `+${point.slack.toFixed(2)}`;
+    set("slack-value", allowance);
+    slider.setAttribute("aria-valuetext", `${point.slack.toFixed(2)} log points of extra pre-tax error`);
+    set("scenario-description", descriptions[select.value]);
+    set("baseline", `The minimax fit has a maximum pre-tax error of ${scenario.fit_error.toFixed(3)} log points and a post-tax gap of ${signed(scenario.fit_gap)} log points with zero spillover.`);
+    set("observed-range", `At ${allowance} extra fit error, the no-spillover gap ranges from ${signed(point.lower)} to ${signed(point.upper)} log points. The maximum permitted pre-tax error is ${point.tolerance.toFixed(3)}.`);
+    draw(scenario, point);
+
+    const isAttainable = point.radius !== null;
+    get("witness").hidden = !isAttainable;
+    get("unattainable").hidden = isAttainable;
+    if (!isAttainable) {
+      get("weights").replaceChildren();
+      const reason = point.status === "wrong_direction"
+        ? "The allowed spillover direction cannot move the observed gap toward zero."
+        : select.value === "victoria_excluded"
+          ? "All remaining donors are assigned zero spillover in this scenario."
+          : "All admissible weights put zero mass on donors that could move the gap toward zero.";
+      set("readout", `At ${allowance}, no finite spillover cap admits a zero gap.`);
+      set("unattainable", reason);
+      set("chart-description", `At ${allowance} extra fit error, zero is unreachable under the selected restrictions.`);
+      return;
+    }
+
+    const shift = point.spillover.Victoria ?? 0;
+    const individual = ["victoria_down", "victoria_up", "victoria_both", "base_2007", "base_2013"].includes(select.value);
+    const statement = point.radius === 0
+      ? `At ${allowance}, a zero gap is attainable with zero spillover.`
+      : individual
+        ? `At ${allowance}, a shift of ${signed(shift, 2)} log points in Victoria erases a ${signed(point.gap)} gap with a ${signed(point.correction)} weighted correction.`
+        : `At ${allowance}, a cap of ${point.radius.toFixed(2)} log points per exposed donor erases a ${signed(point.gap)} gap with a ${signed(point.correction)} weighted correction.`;
+    set("readout", statement);
+    set("chart-description", statement);
+    set("equation", `${signed(point.gap)} observed gap ${point.correction < -1e-9 ? "−" : "+"} ${Math.abs(point.correction).toFixed(3)} spillover correction = ${point.adjusted_gap.toFixed(3).replace("-0.000", "0.000")} log points.`);
+    set("witness-fit", `The weights below have a maximum pre-tax error of ${point.pre_error.toFixed(3)} log points.`);
+    const weights = get("weights");
+    weights.replaceChildren();
+    for (const [donor, weight] of Object.entries(point.weights).sort((a, b) => b[1] - a[1])) {
+      if (weight <= 1e-10) continue;
+      tableRow(weights, [donor, `${(weight * 100).toFixed(2)}%`, signed(point.spillover[donor] ?? 0)]);
+    }
+  }
+
+  function renderStudySummary() {
+    const drop = Math.abs(initial.spillover.Victoria).toFixed(2);
+    const p = get("study-finding");
+    const result = document.createElement("strong");
+    result.textContent = `A ${drop}-log-point decline in Victoria can erase the gap`;
+    p.replaceChildren(result, ` if the allowed pre-tax fit error increases by ${initial.slack.toFixed(2)} log points. Move the slider to see which city weights make that possible.`);
+
+    const placebos = diagnostics.placebos;
+    const volatility = diagnostics.victoria_volatility;
+    const base = scenarios.base_2007.frontier[defaultIndex];
+    const rows = [
+      ["Best fit, pre-tax maximum error", `${study.fit_error.toFixed(2)} log points`],
+      ["Last pre-tax year, held-out maximum error", `${diagnostics.holdout.holdout_max_error.toFixed(2)} log points`],
+      ["Placebo best-fit gaps as large as the actual gap", `${placebos.fit_gaps_at_least_actual} of ${placebos.count}`],
+      ["Placebo zeros with no spillover at the default fit allowance", `${placebos.zero_no_spillover_at_default} of ${placebos.count}`],
+      ["Victoria threshold using published 2007-base indexes", `${base.radius === null ? "No finite threshold" : `${base.radius.toFixed(2)} log points`}`],
+    ];
+    for (const row of rows) tableRow(get("validation-rows"), row);
+    const comparison = data.comparisons;
+    set("joint-comparison", `At the default fit allowance and boundary cap, the lowest gap is ${signed(comparison.fixed_weight.lower)} log points when only spillover varies and ${signed(comparison.weights_only.lower)} when only weights vary. Varying both brings it to ${signed(comparison.joint.lower)}.`);
+    set("calibration", `Across ${volatility.count} overlapping two-month pre-tax changes in Victoria’s index, the median absolute change was ${volatility.median.toFixed(2)} log points. ${volatility.at_least_default} of ${volatility.count} reached the ${drop}-log-point threshold in either direction, and ${volatility.at_most_negative_default} of ${volatility.count} were declines of that size.`);
+  }
+
+  for (const [id, scenario] of Object.entries(scenarios)) {
+    const option = document.createElement("option");
+    option.value = id;
+    option.textContent = scenario.label;
+    select.append(option);
+  }
+  select.value = meta.default_scenario;
+  slider.max = study.frontier.length - 1;
+  slider.value = defaultIndex;
+  select.addEventListener("change", update);
+  slider.addEventListener("input", update);
+  window.addEventListener("resize", update);
+  renderStudySummary();
+  update();
+})();

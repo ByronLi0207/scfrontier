@@ -1,0 +1,342 @@
+"""Rebuild the Vancouver analysis, donor diagnostics and simulation tables."""
+
+from __future__ import annotations
+
+import csv
+from dataclasses import dataclass
+from hashlib import sha256
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from numpy.typing import NDArray
+
+from scfrontier import SyntheticControl
+
+from fetch_data import PANEL_SHA256
+from simulate import simulate
+
+ROOT = Path(__file__).resolve().parents[1]
+PANEL = ROOT / "data/panel.csv"
+OUTPUT = ROOT / "validation"
+TREATED = "Vancouver"
+ANCHOR = "2012-01"
+FIT_END = "2016-06"
+POST = ("2016-08", "2016-09")
+DEFAULT = "victoria_down"
+DEFAULT_SLACK = 0.10
+SLACK_GRID = tuple(index / 100 for index in range(61))
+EPS = 1e-8
+
+FloatArray = NDArray[np.float64]
+Record = dict[str, Any]
+
+
+@dataclass(frozen=True)
+class Scenario:
+    label: str
+    down: tuple[str, ...] = ()
+    up: tuple[str, ...] = ()
+    anchor: str | None = ANCHOR
+    omit: str | None = None
+
+
+SCENARIOS = {
+    DEFAULT: Scenario("Victoria down", ("Victoria",)),
+    "victoria_up": Scenario("Victoria up", up=("Victoria",)),
+    "victoria_both": Scenario("Victoria, either direction", ("Victoria",), ("Victoria",)),
+    "victoria_excluded": Scenario("Victoria excluded", omit="Victoria"),
+    "west_down": Scenario("Western donors down", ("Victoria", "Calgary", "Edmonton", "Saskatoon")),
+    "mixed": Scenario("Victoria down, Alberta donors up", ("Victoria",), ("Calgary", "Edmonton")),
+    "base_2007": Scenario("Published 2007 base, Victoria down", ("Victoria",), anchor=None),
+    "base_2013": Scenario("January 2013 rebase, Victoria down", ("Victoria",), anchor="2013-01"),
+}
+
+
+@dataclass(frozen=True)
+class Panel:
+    months: tuple[str, ...]
+    cities: tuple[str, ...]
+    values: FloatArray
+
+    def log_outcomes(self, anchor: str | None) -> FloatArray:
+        if anchor is None:
+            return 100 * np.log(self.values)
+        return 100 * np.log(self.values / self.values[self.months.index(anchor)])
+
+
+def read_panel() -> Panel:
+    if sha256(PANEL.read_bytes()).hexdigest() != PANEL_SHA256:
+        raise ValueError("Frozen panel SHA-256 changed. Run scripts/fetch_data.py to rebuild it.")
+    with PANEL.open(encoding="utf-8", newline="") as file:
+        header, *rows = csv.reader(file)
+    return Panel(
+        tuple(row[0] for row in rows), tuple(header[1:]),
+        np.array([row[1:] for row in rows], dtype=float),
+    )
+
+
+def build_model(
+    panel: Panel, scenario: Scenario, fit_count: int, post_indices: list[int],
+) -> tuple[SyntheticControl, tuple[str, ...], FloatArray, FloatArray]:
+    donors = tuple(city for city in panel.cities if city not in (TREATED, scenario.omit))
+    donor_columns = [panel.cities.index(city) for city in donors]
+    treated_column = panel.cities.index(TREATED)
+    outcomes = panel.log_outcomes(scenario.anchor)
+    post = outcomes[post_indices].mean(axis=0)
+    model = SyntheticControl(
+        outcomes[:fit_count, treated_column], outcomes[:fit_count, donor_columns],
+        post[treated_column], post[donor_columns],
+    )
+    down = np.array([city in scenario.down for city in donors], dtype=float)
+    up = np.array([city in scenario.up for city in donors], dtype=float)
+    return model, donors, down, up
+
+
+def named(values: FloatArray | None, donors: tuple[str, ...]) -> dict[str, float] | None:
+    if values is None:
+        return None
+    return {city: float(value) for city, value in zip(donors, values) if abs(value) > 1e-13}
+
+
+def zero_slack(model: SyntheticControl, fit_error: float) -> tuple[float | None, float | None]:
+    tolerance = model.tolerance_to_zero()
+    return tolerance, None if tolerance is None else max(0.0, tolerance - fit_error)
+
+
+def frontier_point(
+    model: SyntheticControl, donors: tuple[str, ...], down: FloatArray, up: FloatArray,
+    fit_error: float, slack: float,
+) -> Record:
+    tolerance = fit_error + slack
+    lower, upper = model.gap_range(tolerance)
+    result = model.breakdown(tolerance, down, up)
+    at_radius = (None, None)
+    if result.radius is not None:
+        at_radius = model.gap_range(tolerance, result.radius, down, up)
+        if not at_radius[0] <= EPS or not at_radius[1] >= -EPS:
+            raise AssertionError("Claimed threshold does not admit a zero gap")
+        if result.radius > 1e-5:
+            below = model.gap_range(tolerance, result.radius - 1e-5, down, up)
+            if below[0] <= EPS and below[1] >= -EPS:
+                raise AssertionError("Zero is attained below the claimed threshold")
+        if result.weights is None or result.spillover is None:
+            raise AssertionError("A finite threshold has no witness")
+        if np.any(result.spillover < -result.radius * down - EPS) or np.any(result.spillover > result.radius * up + EPS):
+            raise AssertionError("Witness spillover violates its specified box")
+    return {
+        "slack": slack, "tolerance": tolerance, "lower": lower, "upper": upper,
+        "radius": result.radius, "status": result.status,
+        "weights": named(result.weights, donors), "spillover": named(result.spillover, donors),
+        "gap": result.gap, "correction": result.correction, "pre_error": result.pre_error,
+        "adjusted_gap": result.adjusted_gap,
+        "lower_at_radius": at_radius[0], "upper_at_radius": at_radius[1],
+    }
+
+
+def empirical_scenarios(panel: Panel, fit_count: int, post_indices: list[int]) -> dict[str, Record]:
+    scenarios = {}
+    for scenario_id, scenario in SCENARIOS.items():
+        model, donors, down, up = build_model(panel, scenario, fit_count, post_indices)
+        fit_error, weights = model.fit()
+        zero_tolerance, minimum_slack = zero_slack(model, fit_error)
+        frontier = [frontier_point(model, donors, down, up, fit_error, slack) for slack in SLACK_GRID]
+        scenarios[scenario_id] = {
+            "label": scenario.label, "anchor": scenario.anchor or "2007 (published base)",
+            "donor_count": len(donors), "down": list(scenario.down), "up": list(scenario.up),
+            "omitted_donor": scenario.omit, "fit_error": fit_error, "fit_gap": model.gap(weights),
+            "fit_weights": named(weights, donors), "zero_slack": minimum_slack,
+            "zero_tolerance": zero_tolerance, "frontier": frontier,
+        }
+    return scenarios
+
+
+def holdout(panel: Panel, fit_count: int, post_indices: list[int]) -> Record:
+    train_count = fit_count - 12
+    model, donors, *_ = build_model(panel, SCENARIOS[DEFAULT], train_count, post_indices)
+    train_error, weights = model.fit()
+    donor_columns = [panel.cities.index(city) for city in donors]
+    outcomes = panel.log_outcomes(ANCHOR)[train_count:fit_count]
+    predicted = np.einsum("ij,j->i", outcomes[:, donor_columns], weights)
+    errors = outcomes[:, panel.cities.index(TREATED)] - predicted
+    return {
+        "train_fit_error": train_error, "holdout_max_error": float(np.max(np.abs(errors))),
+        "holdout_ends": [panel.months[train_count], panel.months[fit_count - 1]],
+        "holdout_gaps": [float(value) for value in errors], "train_months": train_count,
+    }
+
+
+def placebos(
+    panel: Panel, fit_count: int, actual_fit_gap: float, actual_radius: float, actual_zero_slack: float,
+) -> Record:
+    rows = []
+    for start in range(25, fit_count - 1):
+        # The first train uses 24 months, then omits one month like the actual fit.
+        train_count = start - 1
+        post_indices = [start, start + 1]
+        model, _, down, up = build_model(panel, SCENARIOS[DEFAULT], train_count, post_indices)
+        error, weights = model.fit()
+        lower, upper = model.gap_range(error + DEFAULT_SLACK)
+        point = model.breakdown(error + DEFAULT_SLACK, down, up)
+        _, minimum_slack = zero_slack(model, error)
+        rows.append({
+            "start": panel.months[start], "end": panel.months[start + 1],
+            "fit_months": train_count, "fit_error": error, "fit_gap": model.gap(weights),
+            "lower": lower, "upper": upper, "radius": point.radius, "status": point.status,
+            "zero_slack": minimum_slack,
+        })
+    finite_slacks = [row["zero_slack"] for row in rows if row["zero_slack"] is not None]
+    return {
+        "count": len(rows), "positive_fit_gaps": sum(row["fit_gap"] > EPS for row in rows),
+        "fit_gaps_at_least_actual": sum(row["fit_gap"] >= actual_fit_gap - EPS for row in rows),
+        "zero_no_spillover_at_default": sum(row["status"] == "zero" for row in rows),
+        "zero_no_spillover_by_actual_slack": sum(slack <= actual_zero_slack + EPS for slack in finite_slacks),
+        "zero_slack_median": float(np.median(finite_slacks)),
+        "finite_downward": sum(row["status"] == "finite" for row in rows),
+        "finite_downward_above_actual": sum(
+            row["status"] == "finite" and row["radius"] >= actual_radius - EPS for row in rows
+        ),
+        "fit_gap_min": min(row["fit_gap"] for row in rows),
+        "fit_gap_max": max(row["fit_gap"] for row in rows),
+        "fit_gap_abs_median": float(np.median([abs(row["fit_gap"]) for row in rows])),
+        "rows": rows,
+    }
+
+
+def victoria_volatility(panel: Panel, fit_count: int, radius: float) -> Record:
+    index = panel.values[:fit_count, panel.cities.index("Victoria")]
+    changes = 100 * np.log(index[2:] / index[:-2])
+    change_sizes = np.abs(changes)
+    log_index = 100 * np.log(index)
+    pair_means = (log_index[:-1] + log_index[1:]) / 2
+    pair_differences = pair_means[2:] - pair_means[:-2]
+    return {
+        "count": len(changes), "median": float(np.median(change_sizes)),
+        "quantile_90": float(np.quantile(change_sizes, 0.90)),
+        "max": float(change_sizes.max()), "at_least_default": int(np.sum(change_sizes >= radius - EPS)),
+        "at_most_negative_default": int(np.sum(changes <= -radius + EPS)),
+        "consecutive_pair_means": {
+            "count": len(pair_differences), "median": float(np.median(np.abs(pair_differences))),
+            "at_least_default": int(np.sum(np.abs(pair_differences) >= radius - EPS)),
+            "at_most_negative_default": int(np.sum(pair_differences <= -radius + EPS)),
+        },
+        "series": [
+            {"start": start, "end": end, "change": float(change), "absolute_change": float(abs(change))}
+            for start, end, change in zip(panel.months, panel.months[2:fit_count], changes)
+        ],
+    }
+
+
+def leave_one_out(panel: Panel, fit_count: int, post_indices: list[int], fit_limit: float) -> list[Record]:
+    rows = []
+    for city in panel.cities:
+        if city == TREATED:
+            continue
+        scenario = Scenario(f"{city} omitted", ("Victoria",), omit=city)
+        model, _, down, up = build_model(panel, scenario, fit_count, post_indices)
+        error, weights = model.fit()
+        zero_tolerance, minimum_slack = zero_slack(model, error)
+        point = model.breakdown(error + DEFAULT_SLACK, down, up)
+        common = model.breakdown(fit_limit, down, up) if error <= fit_limit + EPS else None
+        rows.append({
+            "donor": city, "fit_error": error, "fit_gap": model.gap(weights),
+            "zero_slack": minimum_slack, "zero_tolerance": zero_tolerance,
+            "radius": point.radius, "status": point.status,
+            "common_fit_limit": fit_limit, "common_radius": None if common is None else common.radius,
+            "common_status": "infeasible_fit" if common is None else common.status,
+        })
+    return rows
+
+
+def analyze() -> Record:
+    panel = read_panel()
+    fit_count = panel.months.index(FIT_END) + 1
+    post_indices = [panel.months.index(month) for month in POST]
+    scenarios = empirical_scenarios(panel, fit_count, post_indices)
+    primary = scenarios[DEFAULT]
+    point = primary["frontier"][SLACK_GRID.index(DEFAULT_SLACK)]
+    fit_gap = primary["fit_gap"]
+    fixed_exposure = primary["fit_weights"].get("Victoria", 0)
+    return {
+        "meta": {
+            "treated": TREATED, "fit_start": panel.months[0], "fit_end": FIT_END, "fit_months": fit_count,
+            "post_months": list(POST), "donors": [city for city in panel.cities if city != TREATED],
+            "unit": "log points (100 × natural log)", "default_scenario": DEFAULT,
+            "default_slack": DEFAULT_SLACK, "panel_sha256": PANEL_SHA256,
+            "source": "Statistics Canada, New housing price index (2007=100), table 18-10-0052-01",
+        },
+        "scenarios": scenarios,
+        "diagnostics": {
+            "holdout": holdout(panel, fit_count, post_indices),
+            "victoria_volatility": victoria_volatility(panel, fit_count, point["radius"]),
+            "placebos": placebos(panel, fit_count, fit_gap, point["radius"], primary["zero_slack"]),
+            "leave_one_out": leave_one_out(panel, fit_count, post_indices, point["tolerance"]),
+        },
+        "comparisons": {
+            "fixed_weight": {
+                "gap": fit_gap, "exposure": fixed_exposure,
+                "radius": fit_gap / fixed_exposure,
+                "lower": fit_gap - point["radius"] * fixed_exposure, "upper": fit_gap,
+            },
+            "weights_only": {"lower": point["lower"], "upper": point["upper"]},
+            "joint": {"lower": point["lower_at_radius"], "upper": point["upper_at_radius"]},
+        },
+        "simulation": simulate(),
+    }
+
+
+def write_csv(filename: str, rows: list[Record]) -> None:
+    with (OUTPUT / filename).open("w", encoding="utf-8", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=list(rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def write_results(results: Record) -> None:
+    OUTPUT.mkdir(exist_ok=True)
+    (OUTPUT / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    frontier_rows = []
+    weights_rows = []
+    scenario_rows = []
+    for scenario, data in results["scenarios"].items():
+        point = data["frontier"][SLACK_GRID.index(DEFAULT_SLACK)]
+        scenario_rows.append({
+            "scenario": scenario, "label": data["label"], "anchor": data["anchor"],
+            "fit_error": data["fit_error"], "fit_gap": data["fit_gap"], "zero_slack": data["zero_slack"],
+            **{key: value for key, value in point.items() if key not in {"weights", "spillover"}},
+        })
+        for point in data["frontier"]:
+            frontier_rows.append({"scenario": scenario, **{
+                key: value for key, value in point.items() if key not in {"weights", "spillover"}
+            }})
+            if point["weights"] is not None:
+                market_names = sorted(point["weights"].keys() | point["spillover"].keys())
+                weights_rows.extend({
+                    "scenario": scenario, "slack": point["slack"], "donor": city,
+                    "weight": point["weights"].get(city, 0), "spillover": point["spillover"].get(city, 0),
+                } for city in market_names)
+    write_csv("frontier.csv", frontier_rows)
+    write_csv("weights.csv", weights_rows)
+    write_csv("scenarios.csv", scenario_rows)
+    write_csv("placebos.csv", results["diagnostics"]["placebos"]["rows"])
+    write_csv("victoria_volatility.csv", results["diagnostics"]["victoria_volatility"]["series"])
+    write_csv("leave_one_out.csv", results["diagnostics"]["leave_one_out"])
+    write_csv("simulation.csv", results["simulation"]["rows"])
+
+
+def main() -> None:
+    results = analyze()
+    write_results(results)
+    primary = results["scenarios"][DEFAULT]
+    point = primary["frontier"][SLACK_GRID.index(DEFAULT_SLACK)]
+    print(f"Panel: {results['meta']['fit_months']} fit months, {primary['donor_count']} donors")
+    print(f"Minimax pre-fit error {primary['fit_error']:.6f}, observed gap {primary['fit_gap']:+.6f}")
+    print(f"Default witness: gap {point['gap']:+.6f}, correction {point['correction']:+.6f}, radius {point['radius']:.6f}")
+    print(f"Zero without spillover at slack {primary['zero_slack']:.6f}")
+    print(f"Exported {len(SCENARIOS)} scenarios and {results['diagnostics']['placebos']['count']} placebo windows")
+    print(f"Simulation: {results['simulation']['repetitions_per_scenario']} replicates per scenario, seed {results['simulation']['seed']}")
+
+
+if __name__ == "__main__":
+    main()

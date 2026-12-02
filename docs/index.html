@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Spillover sensitivity in synthetic control · scfrontier</title>
+  <meta name="description" content="Explore the signed donor spillover needed to erase a synthetic-control price gap in Vancouver's new-home price index.">
+  <link rel="stylesheet" href="article.css">
+  <script src="study-data.js" defer></script>
+  <script src="frontier.js" defer></script>
+</head>
+<body>
+  <nav class="topbar" aria-label="On this page">
+    <div><span class="name">scfrontier</span><a href="#method">Method</a><a href="#validation">Validation</a><a href="#reproduce">Reproduce</a></div>
+  </nav>
+  <main>
+    <h1>Spillover sensitivity in synthetic control</h1>
+    <p class="byline">ByronLi0207 · version 0.1.0 · 2 December 2026</p>
+    <p>Vancouver’s new-home price index was higher than its synthetic comparison in August–September 2016, just after British Columbia’s foreign-buyer tax took effect. Both series measure cumulative log changes from January 2012. How far could the gap shrink if the tax also shifted prices in a comparison city?</p>
+    <p id="study-finding">The curve gives the smallest donor price shift that makes zero attainable at each pre-tax fit allowance. Move the slider to see the exact calculation and the comparison weights that attain it.</p>
+
+    <figure aria-labelledby="figure-heading">
+      <h2 id="figure-heading" class="figure-heading">Spillover needed to reach a zero gap</h2>
+      <div class="controls">
+        <label for="scenario">Scenario</label>
+        <select id="scenario" aria-describedby="scenario-description"></select>
+        <div class="range-control">
+          <label for="slack">Extra pre-tax fit error</label>
+          <input id="slack" type="range" min="0" max="60" step="1" value="10" aria-describedby="fit-units">
+          <output id="slack-value" for="slack">+0.10</output>
+        </div>
+      </div>
+      <svg id="chart" width="100%" height="310" role="img" aria-labelledby="chart-title chart-description">
+        <title id="chart-title">Minimum spillover cap by extra pre-tax fit error</title>
+        <desc id="chart-description">The chart compares the fit allowance with the minimum spillover cap that admits a zero gap.</desc>
+        <g id="chart-content" aria-hidden="true"></g>
+      </svg>
+      <p class="readout" id="readout" role="status" aria-live="polite"></p>
+      <figcaption id="fit-units">Both axes use log points, or 100 times the natural log ratio. Each slider position selects a precomputed optimization. Lines connect the sampled thresholds. The no-spillover crossing is solved separately.</figcaption>
+    </figure>
+
+    <p id="scenario-description" class="scenario-description"></p>
+    <h3 class="witness-heading">Calculation at the selected fit allowance</h3>
+    <p id="baseline"></p>
+    <p id="observed-range"></p>
+    <div id="witness" hidden>
+      <p id="equation" class="witness-equation"></p>
+      <p id="witness-fit"></p>
+      <table class="witness-table">
+        <caption>Donors with positive weight in one zero-gap solution.</caption>
+        <thead><tr><th scope="col">Donor</th><th scope="col">Weight</th><th scope="col">Price shift</th></tr></thead>
+        <tbody id="weights"></tbody>
+      </table>
+    </div>
+    <p id="unattainable" hidden></p>
+    <noscript><p>The interactive controls require JavaScript. The <a href="frontier.png">static figure</a> shows the Victoria-decline scenario.</p></noscript>
+
+    <h2 id="method">Method</h2>
+    <p>For each donor let <em>w</em><sub>j</sub> be a nonnegative weight, with Σ<sub>j</sub> <em>w</em><sub>j</sub> = 1. Let <em>e</em>(<em>w</em>) = max<sub>t</sub> |<em>Y</em><sub>t</sub> − Σ<sub>j</sub> <em>X</em><sub>tj</sub><em>w</em><sub>j</sub>| over pre-tax months. The fit allowance <em>δ</em> keeps the weights in <em>W</em>(<em>δ</em>) = {<em>w</em> on the simplex: <em>e</em>(<em>w</em>) ≤ min<sub>v</sub> <em>e</em>(<em>v</em>) + <em>δ</em>}.</p>
+    <p>Write <em>G</em>(<em>w</em>) = <em>y</em> − <em>z</em><sup>⊤</sup><em>w</em> for the difference between Vancouver and the weighted observed donor outcomes. If a donor’s observed outcome is its untreated outcome plus <em>b</em><sub>j</sub>, the adjusted gap is <em>G</em>(<em>w</em>) + <em>b</em><sup>⊤</sup><em>w</em>. Each scenario assigns lower and upper exposures <em>ℓ</em><sub>j</sub>, <em>u</em><sub>j</sub> ≥ 0 with −<em>rℓ</em><sub>j</sub> ≤ <em>b</em><sub>j</sub> ≤ <em>ru</em><sub>j</sub>.</p>
+    <p>At cap <em>r</em>, the exact attainable interval is [min<sub><em>w</em>∈<em>W</em>(<em>δ</em>)</sub> {<em>G</em>(<em>w</em>) − <em>rℓ</em><sup>⊤</sup><em>w</em>}, max<sub><em>w</em>∈<em>W</em>(<em>δ</em>)</sub> {<em>G</em>(<em>w</em>) + <em>ru</em><sup>⊤</sup><em>w</em>}]. Each endpoint is a linear program. Nonnegative weights attain it with donor shifts at the corresponding box endpoints. The domain of weights and shifts is connected, so all intermediate gaps are attainable.</p>
+    <p>If the zero-spillover interval already includes zero, the threshold is zero. For an entirely positive interval, the smallest cap is the minimum of <em>G</em>(<em>w</em>)/(<em>ℓ</em><sup>⊤</sup><em>w</em>) over admissible weights with positive downward exposure. For an entirely negative interval, use −<em>G</em>(<em>w</em>)/(<em>u</em><sup>⊤</sup><em>w</em>) and positive upward exposure. The threshold is infinite when the needed direction has zero exposure for every admissible weight. The package solves the ratios by the Charnes–Cooper linear-program transformation.</p>
+
+    <h2 id="validation">Validation</h2>
+    <table class="validation-table">
+      <caption>Selected checks using the historical new-home price panel.</caption>
+      <thead><tr><th scope="col">Check</th><th scope="col">Result</th></tr></thead>
+      <tbody id="validation-rows"></tbody>
+    </table>
+    <p id="joint-comparison"></p>
+    <p id="calibration"></p>
+    <p>The historical changes use the same index and units as the threshold. They measure movements between two observed dates. The spillover threshold instead compares one observed outcome with its unobserved no-tax counterpart. Gordon describes cooling across connected markets, and the British Columbia Real Estate Association reports brief spikes in the capital region’s foreign transaction share. These sources make opposing directions worth checking and leave the August–September new-home price spillover unidentified. <a href="https://doi.org/10.3138/cpp.2019-009">Gordon</a>, <a href="https://web.bcrea.bc.ca/Connections/articles/2017-07_article3.html">BCREA analysis</a>.</p>
+    <p>The repository checks both endpoints and the zero threshold against enumerated low-dimensional examples. It also simulates known effects and spillovers to compare weight-only, spillover-only, and joint ranges. The <a href="study-data.js" download>computed study data</a> include the exact values used here.</p>
+
+    <h2 id="limitations">Limitations</h2>
+    <p>The plotted ranges are conditional on the allowed weights and exposure patterns. A causal reading requires some admissible weights to recover Vancouver’s untreated outcome after removing donor shifts. It also requires a valid pre-tax fit period and adequate restrictions on interference. The holdout and placebo checks assess extrapolation within the available panel. They cannot identify the no-tax counterfactual in the actual post-tax window.</p>
+    <p>The index measures newly built homes and includes land. The study compares cumulative log changes from January 2012 by default. Using the original published base changes what the pre-tax fit constrains and can move the boundary. The two post-tax months give a short-run comparison. Sampling uncertainty is outside the modeled ranges.</p>
+
+    <h2 id="reproduce">Reproduce</h2>
+    <p>From the repository root with <code>uv</code> and <code>make</code> available, rebuild the panel from the official archive, recompute the results, regenerate the site data and figures, and run the tests.</p>
+    <pre><code>make all</code></pre>
+    <p>Use <code>make offline</code> to use the frozen extraction and <code>make demo</code> to serve the <code>docs/</code> directory locally. This page also opens directly from <code>docs/index.html</code>.</p>
+
+    <h2 id="references">References</h2>
+    <ul>
+      <li><a href="https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810005201">Statistics Canada, New housing price index (2007=100)</a></li>
+      <li><a href="https://news.gov.bc.ca/releases/2016PREM0080-001346">Province of British Columbia, foreign-buyer tax announcement</a></li>
+      <li><a href="https://www.canada.ca/en/department-finance/news/2016/10/technical-backgrounder-mortgage-insurance-rules-income-proposals-revised-october-14-2016.html">Department of Finance Canada, October mortgage-insurance changes</a></li>
+      <li><a href="https://doi.org/10.1002/nav.3800090303">Charnes and Cooper, linear-fractional programming</a></li>
+      <li><a href="https://github.com/apwheele/SynthBounds/blob/main/report.md">Wheeler, SynthBounds</a></li>
+      <li><a href="https://arxiv.org/abs/2406.11399">O’Riordan and Gilligan-Lee, spillover detection</a></li>
+      <li><a href="https://arxiv.org/abs/2511.02632v3">Koo and Guo, synthetic control with weight uncertainty</a></li>
+      <li><a href="https://arxiv.org/abs/2608.13466">Wei, panel treatment effects under unknown interference</a></li>
+    </ul>
+    <footer>
+      <p>Adapted from Statistics Canada, New housing price index (2007=100), table 18-10-0052-01, January 2012 to September 2016. This does not constitute an endorsement by Statistics Canada of this product. <a href="https://www.statcan.gc.ca/en/terms-conditions/open-licence">Statistics Canada Open Licence</a>.</p>
+      <p>ByronLi0207/scfrontier · MIT license for project code.</p>
+    </footer>
+  </main>
+</body>
+</html>
