@@ -138,16 +138,42 @@ def main() -> None:
         links = check_local_links(page, article, article.parent)
         if args.screenshots:
             page.screenshot(path=args.screenshots / "demo.png")
+        # A positive threshold near the exact crossing must retain its magnitude and sign.
+        near_crossing = next(
+            row for row in results["scenarios"]["victoria_down"]["frontier"] if row["slack"] == 0.49
+        )
+        page.locator("#slack").fill("49")
+        assert near_crossing["radius"] > 0
+        near_crossing_readout = page.locator("#readout").inner_text()
+        expected_shift = f"−{near_crossing['radius']:.2g} log points"
+        assert expected_shift in near_crossing_readout, near_crossing_readout
         page.locator("#slack").press("Home")
         assert page.locator("#slack-value").inner_text() == "+0.00"
         page.locator("#slack").press("End")
         assert "zero spillover" in page.locator("#readout").inner_text()
+        y_max = float(page.locator("#chart").get_attribute("data-y-max"))
+        assert y_max >= max(
+            row["radius"] or 0
+            for scenario in results["scenarios"].values()
+            for row in scenario["frontier"]
+        )
+        page.locator("#scenario").select_option("base_2013")
+        assert float(page.locator("#chart").get_attribute("data-y-max")) == y_max
+        if common := results["comparisons"].get("common_fit_cap"):
+            assert "changes the index anchor" in page.locator("#common-fit").inner_text()
+            page.locator("#scenario").select_option("victoria_excluded")
+            common_fit = page.locator("#common-fit").inner_text()
+            assert f"{common['cap']:.3f}" in common_fit and "no weights fit" in common_fit
+            excluded = next(row for row in common["rows"] if row["scenario"] == "victoria_excluded")
+            assert f"{excluded['fit_error']:.3f}" in common_fit
+            print("Chrome article: common absolute fit cap checked across donor and anchor changes.")
         page.locator("#scenario").select_option("victoria_up")
         page.locator("#slack").press("Home")
         assert page.locator("#unattainable").is_visible()
         count = check_grid(page, results)
         assert not errors, errors
         print(f"Chrome article: {count} selections match Python results, including every displayed witness.")
+        print("Chrome article: small positive threshold and shared chart scale checked.")
         print(f"Chrome article: {links} local assets/links resolve. No script errors. Keyboard, standalone file, and desktop width checked.")
 
         page.set_viewport_size({"width": 390, "height": 1250})

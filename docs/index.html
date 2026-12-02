@@ -18,10 +18,9 @@
     <h1>Spillover sensitivity in synthetic control</h1>
     <p class="byline">ByronLi0207 · version 0.1.0 · 2 December 2026</p>
     <p>Vancouver’s new-home price index was higher than its synthetic comparison in August–September 2016, just after British Columbia’s foreign-buyer tax took effect. Both series measure cumulative log changes from January 2012. How far could the gap shrink if the tax also shifted prices in a comparison city?</p>
-    <p id="study-finding">The curve gives the smallest donor price shift that makes zero attainable at each pre-tax fit allowance. Move the slider to see the exact calculation and the comparison weights that attain it.</p>
+    <p id="study-finding">The curve gives the smallest donor price shift that makes zero attainable at each pre-tax fit allowance.</p>
 
-    <figure aria-labelledby="figure-heading">
-      <h2 id="figure-heading" class="figure-heading">Spillover needed to reach a zero gap</h2>
+    <figure aria-labelledby="chart-title">
       <div class="controls">
         <label for="scenario">Scenario</label>
         <select id="scenario" aria-describedby="scenario-description"></select>
@@ -37,23 +36,24 @@
         <g id="chart-content" aria-hidden="true"></g>
       </svg>
       <p class="readout" id="readout" role="status" aria-live="polite"></p>
-      <figcaption id="fit-units">Both axes use log points, or 100 times the natural log ratio. Each slider position selects a precomputed optimization. Lines connect the sampled thresholds. The no-spillover crossing is solved separately.</figcaption>
+      <div id="witness" hidden>
+        <p id="equation" class="witness-equation"></p>
+        <table class="witness-table">
+          <caption id="witness-fit"></caption>
+          <thead><tr><th scope="col">Donor</th><th scope="col">Weight</th><th scope="col">Price shift</th></tr></thead>
+          <tbody id="weights"></tbody>
+        </table>
+      </div>
+      <p id="unattainable" hidden></p>
+      <figcaption id="fit-units">All scenarios share a vertical scale. Both axes use log points, or 100 times the natural log ratio. The lines connect solved slider positions. The no-spillover crossing is solved separately.</figcaption>
     </figure>
 
-    <p id="scenario-description" class="scenario-description"></p>
-    <h3 class="witness-heading">Calculation at the selected fit allowance</h3>
-    <p id="baseline"></p>
-    <p id="observed-range"></p>
-    <div id="witness" hidden>
-      <p id="equation" class="witness-equation"></p>
-      <p id="witness-fit"></p>
-      <table class="witness-table">
-        <caption>Donors with positive weight in one zero-gap solution.</caption>
-        <thead><tr><th scope="col">Donor</th><th scope="col">Weight</th><th scope="col">Price shift</th></tr></thead>
-        <tbody id="weights"></tbody>
-      </table>
+    <div class="fit-context">
+      <p id="scenario-description"></p>
+      <p id="baseline"></p>
+      <p id="observed-range"></p>
+      <p id="common-fit" hidden></p>
     </div>
-    <p id="unattainable" hidden></p>
     <noscript><p>The interactive controls require JavaScript. The <a href="frontier.png">static figure</a> shows the Victoria-decline scenario.</p></noscript>
 
     <h2 id="method">Method</h2>
@@ -61,6 +61,7 @@
     <p>Write <em>G</em>(<em>w</em>) = <em>y</em> − <em>z</em><sup>⊤</sup><em>w</em> for the difference between Vancouver and the weighted observed donor outcomes. If a donor’s observed outcome is its untreated outcome plus <em>b</em><sub>j</sub>, the adjusted gap is <em>G</em>(<em>w</em>) + <em>b</em><sup>⊤</sup><em>w</em>. Each scenario assigns lower and upper exposures <em>ℓ</em><sub>j</sub>, <em>u</em><sub>j</sub> ≥ 0 with −<em>rℓ</em><sub>j</sub> ≤ <em>b</em><sub>j</sub> ≤ <em>ru</em><sub>j</sub>.</p>
     <p>At cap <em>r</em>, the exact attainable interval is [min<sub><em>w</em>∈<em>W</em>(<em>δ</em>)</sub> {<em>G</em>(<em>w</em>) − <em>rℓ</em><sup>⊤</sup><em>w</em>}, max<sub><em>w</em>∈<em>W</em>(<em>δ</em>)</sub> {<em>G</em>(<em>w</em>) + <em>ru</em><sup>⊤</sup><em>w</em>}]. Each endpoint is a linear program. Nonnegative weights attain it with donor shifts at the corresponding box endpoints. The domain of weights and shifts is connected, so all intermediate gaps are attainable.</p>
     <p>If the zero-spillover interval already includes zero, the threshold is zero. For an entirely positive interval, the smallest cap is the minimum of <em>G</em>(<em>w</em>)/(<em>ℓ</em><sup>⊤</sup><em>w</em>) over admissible weights with positive downward exposure. For an entirely negative interval, use −<em>G</em>(<em>w</em>)/(<em>u</em><sup>⊤</sup><em>w</em>) and positive upward exposure. The threshold is infinite when the needed direction has zero exposure for every admissible weight. The package solves the ratios by the Charnes–Cooper linear-program transformation.</p>
+    <p>The chart sets post-window counterfactual error to zero. The validation analysis also allows the untreated Vancouver outcome to differ from the spillover-corrected synthetic control by a residual of up to <em>B</em> log points in either direction. An attainable gap interval [<em>L</em>, <em>U</em>] then expands to [<em>L</em> − <em>B</em>, <em>U</em> + <em>B</em>].</p>
 
     <h2 id="validation">Validation</h2>
     <table class="validation-table">
@@ -69,6 +70,7 @@
       <tbody id="validation-rows"></tbody>
     </table>
     <p id="joint-comparison"></p>
+    <p id="extrapolation" hidden></p>
     <p id="calibration"></p>
     <p>The historical changes use the same index and units as the threshold. They measure movements between two observed dates. The spillover threshold instead compares one observed outcome with its unobserved no-tax counterpart. Gordon describes cooling across connected markets, and the British Columbia Real Estate Association reports brief spikes in the capital region’s foreign transaction share. These sources make opposing directions worth checking and leave the August–September new-home price spillover unidentified. <a href="https://doi.org/10.3138/cpp.2019-009">Gordon</a>, <a href="https://web.bcrea.bc.ca/Connections/articles/2017-07_article3.html">BCREA analysis</a>.</p>
     <p>The repository checks both endpoints and the zero threshold against enumerated low-dimensional examples. It also simulates known effects and spillovers to compare weight-only, spillover-only, and joint ranges. The <a href="study-data.js" download>computed study data</a> include the exact values used here.</p>

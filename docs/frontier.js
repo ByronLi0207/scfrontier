@@ -14,6 +14,11 @@
   const chartContent = get("chart-content");
   const svgNamespace = "http://www.w3.org/2000/svg";
   const blue = "#006699";
+  const maxSpillover = Math.max(1, ...Object.values(scenarios).flatMap(scenario =>
+    scenario.frontier.map(point => point.radius ?? 0)
+  ));
+  const yStep = gridStep(maxSpillover);
+  const yMax = Math.ceil(maxSpillover / yStep) * yStep;
 
   const descriptions = {
     victoria_down: "Victoria is the sole potentially exposed donor. Its observed price index may be below its no-tax level.",
@@ -26,10 +31,16 @@
     base_2013: "Only Victoria may fall. Log changes are measured from the alternative January 2013 anchor.",
   };
 
-  function signed(value, decimals = 3) {
-    const magnitude = Math.abs(value).toFixed(decimals);
-    if (Number(magnitude) === 0) return magnitude;
-    return `${value < 0 ? "−" : "+"}${magnitude}`;
+  function magnitude(value, decimals, preserveSmall = false) {
+    const absolute = Math.abs(value);
+    const fixed = absolute.toFixed(decimals);
+    return preserveSmall && absolute > 0 && Number(fixed) === 0 ? absolute.toPrecision(2) : fixed;
+  }
+
+  function signed(value, decimals = 3, preserveSmall = false) {
+    const number = magnitude(value, decimals, preserveSmall);
+    if (Number(number) === 0) return number;
+    return `${value < 0 ? "−" : "+"}${number}`;
   }
 
   function element(name, attributes, label) {
@@ -41,7 +52,7 @@
   }
 
   function gridStep(highest) {
-    const raw = highest / 4;
+    const raw = highest / 5;
     const order = 10 ** Math.floor(Math.log10(raw));
     const scale = [1, 2, 2.5, 5, 10].find(step => step * order >= raw);
     return scale * order;
@@ -53,20 +64,18 @@
     const height = width < 500 ? 258 : 310;
     chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
     chart.setAttribute("height", height);
+    chart.setAttribute("data-y-max", yMax);
     const left = width < 500 ? 36 : 43;
     const right = width - 13;
     const top = 31;
     const bottom = height - 48;
     const lastSlack = scenario.frontier.at(-1).slack;
-    const maxSpillover = Math.max(0, ...scenario.frontier.map(point => point.radius ?? 0));
-    const step = gridStep(maxSpillover || 1);
-    const yMax = Math.ceil((maxSpillover || 1) / step) * step;
     const x = allowance => left + allowance / lastSlack * (right - left);
     const y = radius => bottom - radius / yMax * (bottom - top);
 
     element("text", { x: left, y: 16, "font-weight": 600 }, "Required spillover cap (log points)");
-    for (let index = 0; index <= Math.round(yMax / step); index += 1) {
-      const tick = index * step;
+    for (let index = 0; index <= Math.round(yMax / yStep); index += 1) {
+      const tick = index * yStep;
       element("line", { x1: left, x2: right, y1: y(tick), y2: y(tick), stroke: index === 0 ? "#6e7781" : "#e5e5e5" });
       element("text", { x: left - 8, y: y(tick) + 4, "text-anchor": "end" }, +tick.toPrecision(3));
     }
@@ -117,7 +126,7 @@
       if (selected.radius > 0 && !nearZeroAnnotation) {
         const closeToRight = X > right - 25;
         const labelY = Y > bottom - 43 ? Y - 28 : Y - 8;
-        element("text", { x: X + (closeToRight ? -8 : 8), y: labelY, "text-anchor": closeToRight ? "end" : "start", "font-weight": 600 }, selected.radius.toFixed(2));
+        element("text", { x: X + (closeToRight ? -8 : 8), y: labelY, "text-anchor": closeToRight ? "end" : "start", "font-weight": 600 }, magnitude(selected.radius, 2, true));
       }
     }
   }
@@ -127,6 +136,28 @@
     for (const value of cells) row.insertCell().textContent = value;
   }
 
+  function showCommonFit(scenarioId) {
+    const comparison = data.comparisons.common_fit_cap;
+    if (!comparison) return;
+    const row = comparison.rows.find(candidate => candidate.scenario === scenarioId);
+    const cap = comparison.cap.toFixed(3);
+    const atCap = `At the common pre-tax fit cap of ${cap} log points,`;
+    let message;
+    if (row.status === "different_anchor") {
+      message = `The common ${cap}-log-point fit cap applies to January 2012 anchor scenarios. This scenario changes the index anchor.`;
+    } else if (row.status === "infeasible_fit") {
+      message = `${atCap} no weights fit this donor pool. Its best error is ${row.fit_error.toFixed(3)}.`;
+    } else {
+      const gap = `the no-spillover gap is [${signed(row.lower)}, ${signed(row.upper)}]`;
+      const threshold = row.radius === null
+        ? "no finite cap makes it zero."
+        : `a spillover cap of ${magnitude(row.radius, 3, true)} log points makes zero possible.`;
+      message = `${atCap} ${gap} and ${threshold}`;
+    }
+    set("common-fit", message);
+    get("common-fit").hidden = false;
+  }
+
   function update() {
     const scenario = scenarios[select.value];
     const point = scenario.frontier[slider.valueAsNumber];
@@ -134,8 +165,9 @@
     set("slack-value", allowance);
     slider.setAttribute("aria-valuetext", `${point.slack.toFixed(2)} log points of extra pre-tax error`);
     set("scenario-description", descriptions[select.value]);
-    set("baseline", `The minimax fit has a maximum pre-tax error of ${scenario.fit_error.toFixed(3)} log points and a post-tax gap of ${signed(scenario.fit_gap)} log points with zero spillover.`);
-    set("observed-range", `At ${allowance} extra fit error, the no-spillover gap ranges from ${signed(point.lower)} to ${signed(point.upper)} log points. The maximum permitted pre-tax error is ${point.tolerance.toFixed(3)}.`);
+    set("baseline", `The best pre-tax fit error is ${scenario.fit_error.toFixed(3)} log points. Its post-tax gap without spillover is ${signed(scenario.fit_gap)}.`);
+    set("observed-range", `At ${allowance} extra fit error, the pre-tax fit cap is ${point.tolerance.toFixed(3)} and the no-spillover gap is [${signed(point.lower)}, ${signed(point.upper)}] log points.`);
+    showCommonFit(select.value);
     draw(scenario, point);
 
     const isAttainable = point.radius !== null;
@@ -159,17 +191,17 @@
     const statement = point.radius === 0
       ? `At ${allowance}, a zero gap is attainable with zero spillover.`
       : individual
-        ? `At ${allowance}, a shift of ${signed(shift, 2)} log points in Victoria erases a ${signed(point.gap)} gap with a ${signed(point.correction)} weighted correction.`
-        : `At ${allowance}, a cap of ${point.radius.toFixed(2)} log points per exposed donor erases a ${signed(point.gap)} gap with a ${signed(point.correction)} weighted correction.`;
+        ? `At ${allowance}, a shift of ${signed(shift, 2, true)} log points in Victoria can erase the gap.`
+        : `At ${allowance}, a cap of ${magnitude(point.radius, 2, true)} log points per exposed donor can erase the gap.`;
     set("readout", statement);
     set("chart-description", statement);
     set("equation", `${signed(point.gap)} observed gap ${point.correction < -1e-9 ? "−" : "+"} ${Math.abs(point.correction).toFixed(3)} spillover correction = ${point.adjusted_gap.toFixed(3).replace("-0.000", "0.000")} log points.`);
-    set("witness-fit", `The weights below have a maximum pre-tax error of ${point.pre_error.toFixed(3)} log points.`);
+    set("witness-fit", `Weights that reach zero. Maximum pre-tax error ${point.pre_error.toFixed(3)} log points.`);
     const weights = get("weights");
     weights.replaceChildren();
     for (const [donor, weight] of Object.entries(point.weights).sort((a, b) => b[1] - a[1])) {
       if (weight <= 1e-10) continue;
-      tableRow(weights, [donor, `${(weight * 100).toFixed(2)}%`, signed(point.spillover[donor] ?? 0)]);
+      tableRow(weights, [donor, `${magnitude(weight * 100, 2, true)}%`, signed(point.spillover[donor] ?? 0, 3, true)]);
     }
   }
 
@@ -178,18 +210,34 @@
     const p = get("study-finding");
     const result = document.createElement("strong");
     result.textContent = `A ${drop}-log-point decline in Victoria can erase the gap`;
-    p.replaceChildren(result, ` if the allowed pre-tax fit error increases by ${initial.slack.toFixed(2)} log points. Move the slider to see which city weights make that possible.`);
+    p.replaceChildren(result, ` with ${initial.slack.toFixed(2)} extra log points of pre-tax fit error.`);
 
     const placebos = diagnostics.placebos;
     const volatility = diagnostics.victoria_volatility;
     const base = scenarios.base_2007.frontier[defaultIndex];
     const rows = [
-      ["Best fit, pre-tax maximum error", `${study.fit_error.toFixed(2)} log points`],
       ["Last pre-tax year, held-out maximum error", `${diagnostics.holdout.holdout_max_error.toFixed(2)} log points`],
       ["Placebo best-fit gaps as large as the actual gap", `${placebos.fit_gaps_at_least_actual} of ${placebos.count}`],
       ["Placebo zeros with no spillover at the default fit allowance", `${placebos.zero_no_spillover_at_default} of ${placebos.count}`],
       ["Victoria threshold using published 2007-base indexes", `${base.radius === null ? "No finite threshold" : `${base.radius.toFixed(2)} log points`}`],
     ];
+    const holdout = diagnostics.holdout.two_month;
+    if (holdout) {
+      rows.splice(1, 0, [
+        "Held-out two-month gaps as large as the actual gap",
+        `${holdout.at_least_actual_gap} of ${holdout.count}. Observed range [${signed(holdout.min)}, ${signed(holdout.max)}] log points.`,
+      ]);
+      const errors = diagnostics.counterfactual_error;
+      set("extrapolation", `A residual counterfactual error allowance of ${errors.zero_spillover_budget.toFixed(3)} log points would already admit zero at the default fit allowance. The rolling pre-tax two-month forecasts had a median absolute gap of ${placebos.fit_gap_abs_median.toFixed(3)} log points. These gaps give a descriptive scale for possible extrapolation error.`);
+      get("extrapolation").hidden = false;
+    }
+    if (data.stress_simulation) {
+      const stress = data.stress_simulation.rows.find(row => row.scenario === "combined_negative" && row.method === "joint");
+      rows.push([
+        "Joint wrong-sign rate for a small negative effect under combined stress",
+        `${(100 * stress.incorrect_sign).toFixed(1)}% across ${data.stress_simulation.repetitions_per_scenario} runs`,
+      ]);
+    }
     for (const row of rows) tableRow(get("validation-rows"), row);
     const comparison = data.comparisons;
     set("joint-comparison", `At the default fit allowance and boundary cap, the lowest gap is ${signed(comparison.fixed_weight.lower)} log points when only spillover varies and ${signed(comparison.weights_only.lower)} when only weights vary. Varying both brings it to ${signed(comparison.joint.lower)}.`);

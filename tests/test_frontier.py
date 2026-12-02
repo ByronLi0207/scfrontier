@@ -149,3 +149,30 @@ def test_small_outcome_units_preserve_the_threshold() -> None:
     assert result.status == "finite"
     assert result.radius / scale == pytest.approx(0.25)
     assert model.tolerance_to_zero() / scale == pytest.approx(0.2)
+
+
+@pytest.mark.parametrize("exposure", [1e-10, 5e-10])
+@pytest.mark.parametrize("sign", [1, -1])
+def test_tiny_exposure_on_the_only_admissible_donor_is_reachable(exposure: float, sign: int) -> None:
+    model = SyntheticControl([0], [[1, 0]], sign, [0, 0])
+    direction = {"lower_exposure" if sign > 0 else "upper_exposure": [1, exposure]}
+    result = model.breakdown(0, **direction)
+    assert result.status == "finite"
+    assert result.radius == pytest.approx(1 / exposure)
+    assert_allclose(result.weights, [0, 1], atol=1e-12)
+    assert result.adjusted_gap == pytest.approx(0, abs=1e-12)
+    expected = [0, 1] if sign > 0 else [-1, 0]
+    assert_allclose(model.gap_range(0, result.radius, **direction), expected, atol=1e-12)
+    opposite = {"upper_exposure" if sign > 0 else "lower_exposure": [1, exposure]}
+    assert model.breakdown(0, **opposite).status == "wrong_direction"
+
+
+def test_zero_fit_tolerance_does_not_drop_a_smaller_donor_residual() -> None:
+    model = SyntheticControl([0], [[1e10, 1, 0]], 0, [0, 10, -1])
+    assert_allclose(model.gap_range(0), [1, 1], atol=1e-12)
+    result = model.breakdown(0, lower_exposure=[0, 0, 1])
+    assert result.status == "finite"
+    assert result.radius == pytest.approx(1.0)
+    assert_allclose(result.weights, [0, 0, 1], atol=1e-12)
+    assert result.pre_error == pytest.approx(0.0, abs=1e-12)
+    assert model.tolerance_to_zero() == pytest.approx(1 / 11)

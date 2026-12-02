@@ -152,3 +152,149 @@ def simulate() -> dict[str, Any]:
         "rows": outcomes,
         "scenario_summary": summaries,
     }
+
+
+STRESS_SEED = 20261203
+STRESS_DONORS = ("Victoria", "Toronto and Oshawa", "Edmonton")
+STRESS_TRAIN_MONTHS = 42
+STRESS_MONTHS = 54
+STRESS_FIT_SLACK = 0.10
+STRESS_RADIUS = 0.35
+STRESS_PRE_NOISE = 0.05
+STRESS_WEIGHT_CONCENTRATION = (33, 15, 12)
+
+
+@dataclass(frozen=True)
+class StressDesign:
+    name: str
+    effect: float
+    victoria_spillover: tuple[float, float] = (-0.32, -0.10)
+    drift_to: int = 0
+    drift_share: float = 0
+    post_residual: tuple[float, float] = (0, 0)
+
+
+STRESS_DESIGNS = (
+    StressDesign("stable_positive", 0.10),
+    StressDesign("stable_negative", -0.10),
+    StressDesign("weight_drift_positive", 0.10, drift_share=0.12),
+    StressDesign("weight_drift_negative", -0.10, drift_to=1, drift_share=0.12),
+    StressDesign("post_residual_negative", -0.10, post_residual=(0.10, 0.40)),
+    StressDesign("understated_budget_negative", -0.10, victoria_spillover=(-0.85, -0.45)),
+    StressDesign("combined_negative", -0.10, victoria_spillover=(-0.70, -0.35),
+                 drift_to=1, drift_share=0.05, post_residual=(-0.10, 0.25)),
+)
+
+
+def simulate_stress(donor_history: NDArray[np.float64]) -> dict[str, Any]:
+    """Test a known-effect design on the pre-tax donor histories in log points.
+
+    Columns follow STRESS_DONORS. The first 42 months are used for fitting and
+    the final 12 months supply 11 possible two-month pseudo-post windows.
+    """
+    if donor_history.shape != (STRESS_MONTHS, len(STRESS_DONORS)) or not np.isfinite(donor_history).all():
+        raise ValueError("Expected 54 finite monthly outcomes for the three stress-study donors")
+
+    donor_pre = donor_history[:STRESS_TRAIN_MONTHS]
+    holdout = donor_history[STRESS_TRAIN_MONTHS:]
+    two_month_means = (holdout[:-1] + holdout[1:]) / 2
+    down = np.array([1.0, 0.0, 0.0])
+    up = np.zeros(len(STRESS_DONORS))
+    vertices = np.eye(len(STRESS_DONORS))
+    rows = []
+    summaries = []
+
+    for design in STRESS_DESIGNS:
+        # Reset so effect and misspecification comparisons use common random draws.
+        rng = np.random.default_rng(STRESS_SEED)
+        method_runs: dict[str, list[tuple[float, float]]] = {method: [] for method in METHODS}
+        validity: dict[str, list[bool]] = {
+            "weight_admitted": [], "spillover_admitted": [], "residual_zero": [],
+            "true_configuration_admitted": [],
+        }
+        for _ in range(REPETITIONS):
+            pre_weights = rng.dirichlet(STRESS_WEIGHT_CONCENTRATION)
+            errors = rng.uniform(-STRESS_PRE_NOISE, STRESS_PRE_NOISE, STRESS_TRAIN_MONTHS)
+            treated_pre = np.einsum("ij,j->i", donor_pre, pre_weights) + errors
+            donor_untreated = two_month_means[rng.integers(len(two_month_means))]
+            post_weights = (1 - design.drift_share) * pre_weights + design.drift_share * vertices[design.drift_to]
+            residual_quantile, spillover_quantile = rng.random(2)
+            residual = design.post_residual[0] + residual_quantile * (design.post_residual[1] - design.post_residual[0])
+            shift = design.victoria_spillover[0] + spillover_quantile * (
+                design.victoria_spillover[1] - design.victoria_spillover[0]
+            )
+            treated_post = float(donor_untreated @ post_weights) + residual + design.effect
+            donor_observed = donor_untreated + down * shift
+
+            model = SyntheticControl(treated_pre, donor_pre, treated_post, donor_observed)
+            fit_error, weights = model.fit()
+            fit_limit = fit_error + STRESS_FIT_SLACK
+            gap = model.gap(weights)
+            intervals = {
+                "weights_only": model.gap_range(fit_limit),
+                "spillover_only": (gap - STRESS_RADIUS * float(down @ weights), gap),
+                "joint": model.gap_range(fit_limit, STRESS_RADIUS, down, up),
+            }
+            weight_admitted = model.pre_error(post_weights) <= fit_limit + TOLERANCE
+            spillover_admitted = -STRESS_RADIUS - TOLERANCE <= shift <= TOLERANCE
+            residual_zero = abs(residual) <= TOLERANCE
+            admitted = weight_admitted and spillover_admitted and residual_zero
+            validity["weight_admitted"].append(weight_admitted)
+            validity["spillover_admitted"].append(spillover_admitted)
+            validity["residual_zero"].append(residual_zero)
+            validity["true_configuration_admitted"].append(admitted)
+
+            lower, upper = intervals["joint"]
+            if admitted and not lower - TOLERANCE <= design.effect <= upper + TOLERANCE:
+                raise AssertionError(f"Joint range omits an admissible stress-study effect in {design.name}")
+            for method, interval in intervals.items():
+                method_runs[method].append(interval)
+
+        for method, intervals in method_runs.items():
+            decisions = [sign(interval) for interval in intervals]
+            widths = np.array([upper - lower for lower, upper in intervals])
+            coverage, coverage_mcse = rate([
+                lower - TOLERANCE <= design.effect <= upper + TOLERANCE for lower, upper in intervals
+            ])
+            zero_excluded, zero_excluded_mcse = rate([decision != 0 for decision in decisions])
+            incorrect_sign, incorrect_sign_mcse = rate([
+                decision != 0 and decision != np.sign(design.effect) for decision in decisions
+            ])
+            rows.append({
+                "scenario": design.name,
+                "method": method,
+                "true_effect": design.effect,
+                "coverage": coverage,
+                "coverage_mcse": coverage_mcse,
+                "zero_excluded": zero_excluded,
+                "zero_excluded_mcse": zero_excluded_mcse,
+                "incorrect_sign": incorrect_sign,
+                "incorrect_sign_mcse": incorrect_sign_mcse,
+                "mean_interval_width": float(widths.mean()),
+                "mean_interval_width_mcse": float(widths.std(ddof=1) / sqrt(REPETITIONS)),
+            })
+        summary: dict[str, Any] = {
+            "scenario": design.name,
+            "true_effect": design.effect,
+            "true_victoria_spillover_range": design.victoria_spillover,
+            "drift_target": STRESS_DONORS[design.drift_to] if design.drift_share else None,
+            "drift_share": design.drift_share,
+            "post_residual_range": design.post_residual,
+        }
+        for metric, indicators in validity.items():
+            summary[metric], summary[f"{metric}_mcse"] = rate(indicators)
+        summaries.append(summary)
+
+    return {
+        "seed": STRESS_SEED,
+        "repetitions_per_scenario": REPETITIONS,
+        "donors": STRESS_DONORS,
+        "training_months": STRESS_TRAIN_MONTHS,
+        "pseudo_post_windows": len(two_month_means),
+        "assumed_radius": STRESS_RADIUS,
+        "fit_slack": STRESS_FIT_SLACK,
+        "pre_residual_halfwidth": STRESS_PRE_NOISE,
+        "weight_concentration": STRESS_WEIGHT_CONCENTRATION,
+        "rows": rows,
+        "scenario_summary": summaries,
+    }

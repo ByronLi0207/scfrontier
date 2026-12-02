@@ -15,7 +15,7 @@ from numpy.typing import NDArray
 from scfrontier import SyntheticControl
 
 from fetch_data import PANEL_SHA256
-from simulate import simulate
+from simulate import STRESS_DONORS, simulate, simulate_stress
 
 ROOT = Path(__file__).resolve().parents[1]
 PANEL = ROOT / "data/panel.csv"
@@ -79,6 +79,7 @@ def read_panel() -> Panel:
 
 def build_model(
     panel: Panel, scenario: Scenario, fit_count: int, post_indices: list[int],
+    *, counterfactual_residual: float = 0.0,
 ) -> tuple[SyntheticControl, tuple[str, ...], FloatArray, FloatArray]:
     donors = tuple(city for city in panel.cities if city not in (TREATED, scenario.omit))
     donor_columns = [panel.cities.index(city) for city in donors]
@@ -87,7 +88,7 @@ def build_model(
     post = outcomes[post_indices].mean(axis=0)
     model = SyntheticControl(
         outcomes[:fit_count, treated_column], outcomes[:fit_count, donor_columns],
-        post[treated_column], post[donor_columns],
+        post[treated_column] - counterfactual_residual, post[donor_columns],
     )
     down = np.array([city in scenario.down for city in donors], dtype=float)
     up = np.array([city in scenario.up for city in donors], dtype=float)
@@ -152,7 +153,10 @@ def empirical_scenarios(panel: Panel, fit_count: int, post_indices: list[int]) -
     return scenarios
 
 
-def holdout(panel: Panel, fit_count: int, post_indices: list[int]) -> Record:
+def holdout(
+    panel: Panel, fit_count: int, post_indices: list[int], actual_fit_gap: float,
+    actual_min_gap: float,
+) -> Record:
     train_count = fit_count - 12
     model, donors, *_ = build_model(panel, SCENARIOS[DEFAULT], train_count, post_indices)
     train_error, weights = model.fit()
@@ -160,17 +164,37 @@ def holdout(panel: Panel, fit_count: int, post_indices: list[int]) -> Record:
     outcomes = panel.log_outcomes(ANCHOR)[train_count:fit_count]
     predicted = np.einsum("ij,j->i", outcomes[:, donor_columns], weights)
     errors = outcomes[:, panel.cities.index(TREATED)] - predicted
+    months = panel.months[train_count:fit_count]
+    pair_gaps = [float(gap) for gap in (errors[1:] + errors[:-1]) / 2]
+    pairs = [
+        {"start": start, "end": end, "gap": gap}
+        for start, end, gap in zip(months[:-1], months[1:], pair_gaps, strict=True)
+    ]
     return {
         "train_fit_error": train_error, "holdout_max_error": float(np.max(np.abs(errors))),
         "holdout_ends": [panel.months[train_count], panel.months[fit_count - 1]],
         "holdout_gaps": [float(value) for value in errors], "train_months": train_count,
+        "train_weights": named(weights, donors),
+        "two_month": {
+            "count": len(pairs), "min": min(pair_gaps), "max": max(pair_gaps),
+            "median_absolute": float(np.median(np.abs(pair_gaps))),
+            "at_least_actual_gap": sum(gap >= actual_fit_gap - EPS for gap in pair_gaps),
+            "absolute_at_least_actual_min_gap": sum(abs(gap) >= actual_min_gap - EPS for gap in pair_gaps),
+            "rows": pairs,
+        },
     }
+
+
+def distance_to_zero(lower: float, upper: float) -> float:
+    """Smallest symmetric additive error budget that makes zero attainable."""
+    return max(lower, -upper, 0.0)
 
 
 def placebos(
     panel: Panel, fit_count: int, actual_fit_gap: float, actual_radius: float, actual_zero_slack: float,
 ) -> Record:
     rows = []
+    fits = []
     for start in range(25, fit_count - 1):
         # The first train uses 24 months, then omits one month like the actual fit.
         train_count = start - 1
@@ -180,19 +204,36 @@ def placebos(
         lower, upper = model.gap_range(error + DEFAULT_SLACK)
         point = model.breakdown(error + DEFAULT_SLACK, down, up)
         _, minimum_slack = zero_slack(model, error)
+        fits.append((model, error))
         rows.append({
             "start": panel.months[start], "end": panel.months[start + 1],
             "fit_months": train_count, "fit_error": error, "fit_gap": model.gap(weights),
             "lower": lower, "upper": upper, "radius": point.radius, "status": point.status,
-            "zero_slack": minimum_slack,
+            "zero_slack": minimum_slack, "residual_budget_at_default": distance_to_zero(lower, upper),
         })
     finite_slacks = [row["zero_slack"] for row in rows if row["zero_slack"] is not None]
+    median_slack = float(np.median(finite_slacks))
+    calibration = []
+    for label, slack in (
+        ("Best fit", 0.0), ("Default slack", DEFAULT_SLACK),
+        ("Actual window's zero-spillover crossing", actual_zero_slack),
+        ("Median crossing among finite rolling windows", median_slack),
+    ):
+        bounds = [model.gap_range(error + slack) for model, error in fits]
+        budgets = [distance_to_zero(lower, upper) for lower, upper in bounds]
+        widths = [upper - lower for lower, upper in bounds]
+        calibration.append({
+            "label": label, "slack": slack, "windows_bracketing_zero": sum(b <= EPS for b in budgets),
+            "median_residual_budget": float(np.median(budgets)),
+            "median_interval_width": float(np.median(widths)),
+        })
     return {
         "count": len(rows), "positive_fit_gaps": sum(row["fit_gap"] > EPS for row in rows),
         "fit_gaps_at_least_actual": sum(row["fit_gap"] >= actual_fit_gap - EPS for row in rows),
         "zero_no_spillover_at_default": sum(row["status"] == "zero" for row in rows),
         "zero_no_spillover_by_actual_slack": sum(slack <= actual_zero_slack + EPS for slack in finite_slacks),
-        "zero_slack_median": float(np.median(finite_slacks)),
+        "zero_slack_median": median_slack, "finite_zero_slack_count": len(finite_slacks),
+        "fit_slack_calibration": calibration,
         "finite_downward": sum(row["status"] == "finite" for row in rows),
         "finite_downward_above_actual": sum(
             row["status"] == "finite" and row["radius"] >= actual_radius - EPS for row in rows
@@ -202,6 +243,75 @@ def placebos(
         "fit_gap_abs_median": float(np.median([abs(row["fit_gap"]) for row in rows])),
         "rows": rows,
     }
+
+
+def counterfactual_error(
+    panel: Panel, fit_count: int, post_indices: list[int], point: Record,
+    rolling_median: float, holdout_median: float,
+) -> Record:
+    """Add a symmetric bound on the untreated Vancouver prediction error."""
+    scenario = SCENARIOS[DEFAULT]
+    model, donors, down, up = build_model(panel, scenario, fit_count, post_indices)
+    lower, upper, tolerance = point["lower"], point["upper"], point["tolerance"]
+    zero_budget = distance_to_zero(lower, upper)
+    direction = 1 if lower > 0 else -1 if upper < 0 else 0
+    rows = []
+    for label, budget in (
+        ("Exact post-window fit", 0.0),
+        ("Half the zero-spillover error needed", zero_budget / 2),
+        ("Smallest error that suffices with zero spillover", zero_budget),
+        ("Median absolute rolling two-month forecast gap", rolling_median),
+        ("Median absolute fixed-holdout two-month gap", holdout_median),
+    ):
+        # With nonnegative weights the nearest endpoint moves toward zero by the
+        # full error budget. A larger budget needs only the error at first contact.
+        residual = direction * min(budget, zero_budget)
+        shifted, *_ = build_model(panel, scenario, fit_count, post_indices, counterfactual_residual=residual)
+        result = shifted.breakdown(tolerance, down, up)
+        gap = model.gap(result.weights) if result.weights is not None else None
+        zero_residual = None
+        if result.radius is not None:
+            adjusted = model.gap_range(tolerance, result.radius, down, up)
+            zero_residual = gap + result.correction - residual
+            if abs(zero_residual) > EPS or distance_to_zero(*adjusted) > budget + EPS:
+                raise AssertionError("Counterfactual error witness does not attain zero")
+            if result.radius > 1e-5:
+                below = model.gap_range(tolerance, result.radius - 1e-5, down, up)
+                if distance_to_zero(*below) <= budget + EPS:
+                    raise AssertionError("Counterfactual error threshold was not minimal")
+        rows.append({
+            "label": label, "budget": budget, "radius": result.radius, "status": result.status,
+            "lower_no_spillover": lower - budget, "upper_no_spillover": upper + budget,
+            "counterfactual_residual": residual if gap is not None else None,
+            "observed_gap": gap, "spillover_correction": result.correction,
+            "adjusted_gap": zero_residual, "fit_error": result.pre_error,
+            "weights": named(result.weights, donors), "spillover": named(result.spillover, donors),
+        })
+    return {"tolerance": tolerance, "zero_spillover_budget": zero_budget, "rows": rows}
+
+
+def common_fit_cap(
+    panel: Panel, fit_count: int, post_indices: list[int], scenarios: dict[str, Record], cap: float,
+) -> Record:
+    """Compare same-index specifications at the primary absolute fit cap."""
+    rows = []
+    for scenario_id, scenario in SCENARIOS.items():
+        error = scenarios[scenario_id]["fit_error"]
+        radius = lower = upper = None
+        if scenario.anchor != ANCHOR:
+            status = "different_anchor"
+        elif error > cap + EPS:
+            status = "infeasible_fit"
+        else:
+            model, _, down, up = build_model(panel, scenario, fit_count, post_indices)
+            lower, upper = model.gap_range(cap)
+            result = model.breakdown(cap, down, up)
+            status, radius = result.status, result.radius
+        rows.append({
+            "scenario": scenario_id, "label": scenario.label, "fit_error": error,
+            "status": status, "radius": radius, "lower": lower, "upper": upper,
+        })
+    return {"anchor": ANCHOR, "cap": cap, "rows": rows}
 
 
 def victoria_volatility(panel: Panel, fit_count: int, radius: float) -> Record:
@@ -258,6 +368,9 @@ def analyze() -> Record:
     point = primary["frontier"][SLACK_GRID.index(DEFAULT_SLACK)]
     fit_gap = primary["fit_gap"]
     fixed_exposure = primary["fit_weights"].get("Victoria", 0)
+    holdout_results = holdout(panel, fit_count, post_indices, fit_gap, point["lower"])
+    placebo_results = placebos(panel, fit_count, fit_gap, point["radius"], primary["zero_slack"])
+    stress_cols = [panel.cities.index(donor) for donor in STRESS_DONORS]
     return {
         "meta": {
             "treated": TREATED, "fit_start": panel.months[0], "fit_end": FIT_END, "fit_months": fit_count,
@@ -268,10 +381,14 @@ def analyze() -> Record:
         },
         "scenarios": scenarios,
         "diagnostics": {
-            "holdout": holdout(panel, fit_count, post_indices),
+            "holdout": holdout_results,
             "victoria_volatility": victoria_volatility(panel, fit_count, point["radius"]),
-            "placebos": placebos(panel, fit_count, fit_gap, point["radius"], primary["zero_slack"]),
+            "placebos": placebo_results,
             "leave_one_out": leave_one_out(panel, fit_count, post_indices, point["tolerance"]),
+            "counterfactual_error": counterfactual_error(
+                panel, fit_count, post_indices, point, placebo_results["fit_gap_abs_median"],
+                holdout_results["two_month"]["median_absolute"],
+            ),
         },
         "comparisons": {
             "fixed_weight": {
@@ -281,8 +398,10 @@ def analyze() -> Record:
             },
             "weights_only": {"lower": point["lower"], "upper": point["upper"]},
             "joint": {"lower": point["lower_at_radius"], "upper": point["upper_at_radius"]},
+            "common_fit_cap": common_fit_cap(panel, fit_count, post_indices, scenarios, point["tolerance"]),
         },
         "simulation": simulate(),
+        "stress_simulation": simulate_stress(panel.log_outcomes(ANCHOR)[:fit_count, stress_cols]),
     }
 
 
@@ -320,9 +439,17 @@ def write_results(results: Record) -> None:
     write_csv("weights.csv", weights_rows)
     write_csv("scenarios.csv", scenario_rows)
     write_csv("placebos.csv", results["diagnostics"]["placebos"]["rows"])
+    write_csv("fit_slack_calibration.csv", results["diagnostics"]["placebos"]["fit_slack_calibration"])
+    write_csv("holdout_two_month.csv", results["diagnostics"]["holdout"]["two_month"]["rows"])
+    write_csv("counterfactual_error.csv", [
+        {key: value for key, value in row.items() if key not in {"weights", "spillover"}}
+        for row in results["diagnostics"]["counterfactual_error"]["rows"]
+    ])
+    write_csv("common_fit_cap.csv", results["comparisons"]["common_fit_cap"]["rows"])
     write_csv("victoria_volatility.csv", results["diagnostics"]["victoria_volatility"]["series"])
     write_csv("leave_one_out.csv", results["diagnostics"]["leave_one_out"])
     write_csv("simulation.csv", results["simulation"]["rows"])
+    write_csv("stress_simulation.csv", results["stress_simulation"]["rows"])
 
 
 def main() -> None:
@@ -336,6 +463,8 @@ def main() -> None:
     print(f"Zero without spillover at slack {primary['zero_slack']:.6f}")
     print(f"Exported {len(SCENARIOS)} scenarios and {results['diagnostics']['placebos']['count']} placebo windows")
     print(f"Simulation: {results['simulation']['repetitions_per_scenario']} replicates per scenario, seed {results['simulation']['seed']}")
+    stress = results["stress_simulation"]
+    print(f"Stress simulation: {stress['repetitions_per_scenario']} replicates per scenario, seed {stress['seed']}")
 
 
 if __name__ == "__main__":

@@ -34,6 +34,8 @@ The endpoints come from linear programs and the interval between them is attaina
 
 ### Python example
 
+Install the package from the local checkout with `python -m pip install .` in a Python 3.11–3.13 virtual environment. For reproducing the study, use the locked `uv` environment above.
+
 ```python
 from scfrontier import SyntheticControl
 
@@ -47,6 +49,15 @@ print(solution.radius, solution.weights, solution.adjusted_gap)
 ```
 
 The example allows only donor 1 to decline. Its exact radius is `0.25`, attained at weights `(0.4, 0.6)`. Run it inside the locked environment with `uv run --locked python`. [Technical example and proof](paper/method.md).
+
+| API | Interpretation |
+| --- | --- |
+| `fit()` | Smallest absolute pre-fit error `e*` and one attaining weight vector |
+| `gap_range(tolerance, radius=0, lower_exposure=None, upper_exposure=None)` | Adjusted gap endpoints. Pass the **absolute** limit `e* + δ` as `tolerance`. A missing exposure vector means all zeros in that direction. |
+| `breakdown(tolerance, lower_exposure=None, upper_exposure=None)` | Threshold and an original-unit witness. Status `zero` means no spillover is required. Status `finite` gives a positive radius. Status `wrong_direction` means only the opposite direction has admissible exposure. Status `no_exposure` means neither direction has admissible exposure. The last two statuses have `radius=None` and no witness. |
+| `tolerance_to_zero()` | Smallest absolute fit limit admitting zero spillover and zero gap, or `None` if the observed donor simplex cannot attain the treated outcome |
+
+The solver checks returned weights, caps, and zero-gap residuals in original outcome units. The fit and zero-gap acceptance allowances are at most `1e-8` outcome units and shrink for small coefficient scales. Inputs close to these tolerances may be numerically ambiguous. Infeasible fit limits and invalid arguments raise `ValueError`. A failure to certify a computed result raises `RuntimeError`. [Numerical checks](validation/verification.md).
 
 ## Data and study design
 
@@ -65,14 +76,18 @@ The demo also refits after excluding Victoria, uses the published base and an al
 | At +0.10 extra fit error | No-spillover gaps from +0.733 to +2.040 log points |
 | Zero-gap witness | 76.72% Victoria and 23.28% Toronto and Oshawa. Observed gap +0.733, correction −0.733, adjusted gap 0.000 log points. Pre-tax error 2.030 log points. |
 | Extra fit error that admits zero without spillover | 0.492 log points |
-| Last pre-tax year held out | Maximum pre-tax error 4.597 log points |
+| Last pre-tax year held out | Maximum monthly error 4.597 log points. 10 of 11 overlapping two-month gaps matched or exceeded the observed gap. They ranged from +1.233 to +4.489 log points. |
 | Rolling two-month placebos | 10 of 28 best-fit placebo gaps reached the actual best-fit gap. At +0.10, 0 of 28 admitted zero without spillover. |
 | Victoria’s two-month pre-tax changes | Median absolute change 0.177 log points. 2 of 52 absolute changes reach the default threshold and 0 of 52 were declines of that size. |
 | Alternative index anchors at +0.10 | Victoria thresholds 0.281 log points using the published 2007-base index and 1.553 log points using January 2013 cumulative changes. |
 
 At +0.10 fit allowance and the exact boundary cap (about 0.96 log points), the lowest gap is +1.241 log points when only spillover varies around the fixed minimax weights, +0.733 when only the weights vary, and 0.000 when both vary. The first two intervals preserve a positive gap and the joint interval permits zero.
 
+At the common absolute pre-tax cap of 2.030 log points, removing Victoria leaves no feasible weights because the best remaining fit error is 2.500. At the default fit allowance, an additive post-window counterfactual error of up to 0.733 log points makes zero possible without donor spillover. The median absolute rolling two-month gap was 1.215. The rolling gaps are descriptive benchmarks for extrapolation. [Fit and residual comparisons](validation/README.md).
+
 The solver is checked against an exact analytic example and independent low-dimensional enumeration. The simulation uses 400 repetitions per scenario and seed `20261202`. At the stipulated budgets, the joint range included the true null in 100.0% of sparse-shift runs (MCSE 0.00 percentage points) and 5.5% of runs with a misspecified exposure set (MCSE 1.14 percentage points). Only the joint range admitted zero in 100.0% of sparse-shift runs. The three methods agreed on whether zero was attainable in 100.0% of runs with a positive effect and no spillover.
+
+The original correctly specified simulations place the true weights and spillover inside the assumed sets by construction. In the semi-synthetic design with a small negative effect, post-period weight drift, counterfactual error and an understated spillover cap, the joint analysis declared the wrong sign in 88.25% of 400 runs and had mean width 0.923 log points. [Semi-synthetic stress study](validation/stress-study.md).
 <!-- validation-summary:end -->
 
 The [machine-readable results](validation/results.json) include the full frontiers, witness weights and shifts, rolling placebo windows, historical Victoria changes, leave-one-out refits, three-way comparisons, and the simulation estimates with Monte Carlo standard errors. The [rolling window figure](validation/placebos.png) places the actual gap alongside pre-tax placebo gaps. The [simulation figure](validation/simulation.png) compares the proportion of runs whose attainable interval contains the true effect across the simulated scenarios.
@@ -86,6 +101,7 @@ Two-month changes in Victoria's index provide an empirical scale. They compare t
 ## Related methods
 
 - **SynthBounds** varies near-optimal weights to obtain attainable gaps under a relative fit allowance on squared loss. The zero-spillover slice here is a related weight sensitivity analysis with an additive allowance on worst pre-tax error. [Wheeler’s report and software](https://github.com/apwheele/SynthBounds/blob/main/report.md).
+- **Ferguson–Ross** optimize pre-treatment fit subject to an exact post-period match and calibrate misspecification with placebos. That constrained optimization is the closest antecedent for the zero-spillover fit calculation. This project also gives the minimum signed donor shift at a chosen fit cap and uses rolling time windows to describe prediction error. [Ferguson and Ross, §4.1](https://arxiv.org/html/2012.15367v3#S4.SS1).
 - **Spillover detection** uses a donor selection procedure and studies bias under selection errors, including how large a donor spillover could change the sign. Here the user specifies exposures before minimizing the signed spillover magnitude jointly over admissible weights. [O’Riordan and Gilligan-Lee](https://arxiv.org/abs/2406.11399).
 - **Synthetic control with weight uncertainty** builds an effect range over admissible weights and develops inference for its point closest to zero. The target here is the conditional spillover cap at which the range first includes zero. [Koo and Guo](https://arxiv.org/abs/2511.02632v3).
 - **Panels under unknown interference** derives sharp sets with fit-scaled validity bounds and general application-specific interference restrictions, with bootstrap inference. This project uses a signed donor box and reports the smallest cap with an explicit zero-gap witness. [Wei](https://arxiv.org/abs/2608.13466).

@@ -46,7 +46,16 @@ def _nonnegative(value: float, name: str) -> float:
 
 
 def _scale(values: FloatArray) -> float:
-    return float(np.max(np.abs(values))) or 1.0
+    magnitudes = np.abs(values)
+    largest = float(magnitudes.max())
+    if largest == 0:
+        return 1.0
+    smallest = float(magnitudes[magnitudes > 0].min())
+    # Keep nonzero coefficients above HiGHS' matrix cutoff where possible.
+    # Leave ordinarily scaled models near one and limit the largest coefficient.
+    if smallest / largest >= 1e-8:
+        return largest
+    return max(smallest, largest / 1e12)
 
 
 def _solve(
@@ -95,7 +104,9 @@ class SyntheticControl:
             self._gaps = observed_treated - observed_donor
         if not np.isfinite(self._residuals).all() or not np.isfinite(self._gaps).all():
             raise ValueError("Outcome differences exceed floating-point range")
-        # Solve in unit-scale coordinates so changing outcome units preserves the sign test.
+        # Keep uniformly scaled problems near one without losing smaller coefficients
+        # when columns have widely different magnitudes.
+        self._max_pre_residual = float(np.max(np.abs(self._residuals)))
         self._pre_scale = _scale(self._residuals)
         self._gap_scale = _scale(self._gaps)
         residuals = self._residuals / self._pre_scale
@@ -139,12 +150,16 @@ class SyntheticControl:
         if result is None:
             raise RuntimeError("Minimax fitting should always be feasible on the simplex")
         weights = result.x[:-1]
-        return self.pre_error(weights), weights
+        return self._check_fit(weights, float(result.x[-1]) * self._pre_scale), weights
 
     def tolerance_to_zero(self) -> float | None:
         """Smallest absolute fit tolerance admitting zero at radius zero, if any."""
         result = self._minimax(require_zero=True)
-        return None if result is None else self.pre_error(result.x[:-1])
+        if result is None:
+            return None
+        weights = result.x[:-1]
+        self._check_zero(self.gap(weights))
+        return self._check_fit(weights, float(result.x[-1]) * self._pre_scale)
 
     def _exposure(self, values: ArrayLike | None, name: str) -> FloatArray:
         if values is None:
@@ -156,7 +171,19 @@ class SyntheticControl:
 
     def _scaled_limit(self, tolerance: float) -> float:
         # At and above the largest absolute input residual, the limit cannot bind.
-        return min(tolerance, self._pre_scale) / self._pre_scale
+        return min(tolerance, self._max_pre_residual) / self._pre_scale
+
+    def _check_fit(self, weights: FloatArray, tolerance: float) -> float:
+        error = self.pre_error(weights)
+        # Apply a bounded allowance in original units. A large predictor may
+        # change the optimization scaling but cannot relax the requested cap.
+        if not np.isfinite(error) or error - tolerance > CHECK_TOL * min(1, self._pre_scale):
+            raise RuntimeError("HiGHS weights fail the pre-fit cap in the original outcome units")
+        return error
+
+    def _check_zero(self, gap: float) -> None:
+        if not np.isfinite(gap) or abs(gap) > CHECK_TOL * min(1, self._gap_scale):
+            raise RuntimeError("HiGHS weights fail the zero-gap equation in the original outcome units")
 
     def _extreme(self, objective: FloatArray, tolerance: float) -> FloatArray:
         result = _solve(objective / _scale(objective), self._constraints,
@@ -164,7 +191,14 @@ class SyntheticControl:
                         self._simplex, self._one)
         if result is None:
             raise ValueError("No weights meet the requested fit tolerance")
+        self._check_fit(result.x, tolerance)
         return result.x
+
+    def _has_exposed_weight(self, exposure: FloatArray, tolerance: float) -> bool:
+        # On the simplex, positive weighted exposure is equivalent to
+        # positive mass on the exposed support, irrespective of magnitudes.
+        support = (exposure > 0).astype(float)
+        return bool(support.any() and support @ self._extreme(-support, tolerance) > 0)
 
     def gap_range(
         self, tolerance: float, radius: float = 0,
@@ -192,12 +226,10 @@ class SyntheticControl:
         self, radius: float, weights: FloatArray, spillover: FloatArray, tolerance: float,
     ) -> Breakdown:
         gap = self.gap(weights)
-        pre_error = self.pre_error(weights)
+        pre_error = self._check_fit(weights, tolerance)
         correction = float(spillover @ weights)
         adjusted_gap = gap + correction
-        if (pre_error / self._pre_scale > self._scaled_limit(tolerance) + CHECK_TOL
-                or abs(adjusted_gap) / self._gap_scale > CHECK_TOL):
-            raise RuntimeError("The computed witness failed the original fit or zero-gap equation")
+        self._check_zero(adjusted_gap)
         status = "zero" if radius == 0 else "finite"
         return Breakdown(status, radius, weights, spillover, pre_error, gap, correction, adjusted_gap)
 
@@ -217,11 +249,13 @@ class SyntheticControl:
         up = self._exposure(upper_exposure, "upper_exposure")
         low_weights = self._extreme(self._gaps, tolerance)
         high_weights = self._extreme(-self._gaps, tolerance)
-        lo = float(self._scaled_gaps @ low_weights)
-        hi = float(self._scaled_gaps @ high_weights)
-        if lo <= FEASIBILITY_TOL and hi >= -FEASIBILITY_TOL:
+        lo = self.gap(low_weights)
+        hi = self.gap(high_weights)
+        zero_tol = FEASIBILITY_TOL * min(1, self._gap_scale)
+        if lo <= zero_tol and hi >= -zero_tol:
             if lo < 0 < hi:
-                fraction = -lo / (hi - lo)
+                scale = max(-lo, hi)
+                fraction = (-lo / scale) / (hi / scale - lo / scale)
                 weights = (1 - fraction) * low_weights + fraction * high_weights
             else:
                 weights = low_weights if abs(lo) < abs(hi) else high_weights
@@ -229,27 +263,31 @@ class SyntheticControl:
 
         sign = 1 if lo > 0 else -1
         required, opposite = (down, up) if sign > 0 else (up, down)
-        scale = float(required.max())
-        if scale > 0:
-            # Charnes–Cooper with an exposure vector normalized by its largest entry.
+        if required.any():
+            # Charnes–Cooper with a coefficient scale that preserves tiny exposures.
             # For v=w/(a'w) and t=1/(a'w), require a'v=1 and sum(v)=t.
+            scale = _scale(required)
             exposure = required / scale
             constraints = np.c_[self._constraints, -np.full(len(self._constraints), self._scaled_limit(tolerance))]
             equalities = np.vstack((np.r_[self._ones, -1], np.r_[exposure, 0]))
             result = _solve(np.r_[sign * self._scaled_gaps, 0], constraints,
                             np.zeros(len(constraints)), equalities, np.array([0.0, 1.0]))
             if result is not None:
+                if result.x[-1] <= 0:
+                    raise RuntimeError("HiGHS returned a nonpositive transformed weight scale")
                 weights = result.x[:-1] / result.x[-1]
                 # Form the weighted correction at the returned witness in original units.
-                radius_scaled = sign * self.gap(weights) / float(exposure @ weights)
+                capacity = float(exposure @ weights)
+                if capacity <= 0:
+                    raise RuntimeError("HiGHS returned a threshold witness without positive exposure")
+                radius_scaled = sign * self.gap(weights) / capacity
                 radius = radius_scaled / scale
-                if not np.isfinite(radius):
-                    raise RuntimeError("The finite threshold exceeds floating-point range")
+                if not np.isfinite(radius) or radius <= 0:
+                    raise RuntimeError("The positive threshold could not be represented in floating point")
                 return self._certify(radius, weights, -sign * radius_scaled * exposure, tolerance)
+            if self._has_exposed_weight(required, tolerance):
+                raise RuntimeError("HiGHS could not resolve the threshold despite positive admissible exposure")
 
-        opposite_scale = float(opposite.max())
-        if opposite_scale > 0:
-            opposite_share = opposite / opposite_scale
-            if opposite_share @ self._extreme(-opposite_share, tolerance) > FEASIBILITY_TOL:
-                return Breakdown("wrong_direction")
+        if self._has_exposed_weight(opposite, tolerance):
+            return Breakdown("wrong_direction")
         return Breakdown("no_exposure")

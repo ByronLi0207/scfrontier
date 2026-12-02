@@ -32,12 +32,12 @@ def frontier_figure(study: dict[str, Any], output: Path, *, height: int) -> None
     points = scenario["frontier"]
     default = next(row for row in points if abs(row["slack"] - meta["default_slack"]) < 1e-10)
     radius, delta, zero = default["radius"], default["slack"], scenario["zero_slack"]
-    title = f"A {radius:.2f}-log-point Victoria decline can erase Vancouver’s gap."
+    title = f"At +{delta:.2f} extra fit error, a {radius:.2f}-log-point Victoria decline can erase the gap."
     figure, axis = new_figure(
         title,
-        "Conditional threshold for the August–September 2016 new-home price gap, in log points",
+        "Vancouver’s August–September 2016 new-home price gap. Both axes are in log points.",
         height_px=height,
-        title_chars=49,
+        title_chars=56,
         subtitle_chars=85,
     )
     style_axes(axis, grid_axis="y")
@@ -48,14 +48,14 @@ def frontier_figure(study: dict[str, Any], output: Path, *, height: int) -> None
     axis.vlines(delta, 0, radius, color=COLORS["neutral"], linewidth=0.8, linestyles="dashed")
     axis.scatter([delta, zero], [radius, 0], color=[COLORS["main"], COLORS["ink"]], s=22, zorder=4)
     axis.annotate(
-        f"{radius:.2f} decline\nwith +{delta:.2f} extra fit error",
+        f"{radius:.2f} at +{delta:.2f}",
         (delta, radius), xytext=(11, 12), textcoords="offset points",
-        color=COLORS["ink"], fontsize=9.5, fontfamily=SANS, va="bottom",
+        color=COLORS["main"], fontsize=13.5, fontfamily=SANS, fontweight="bold", va="bottom",
     )
     axis.annotate(
-        f"Zero with no spillover\nat +{zero:.3f} extra fit error",
+        f"Zero spillover\nat +{zero:.3f}",
         (zero, 0), xytext=(0, 16), textcoords="offset points",
-        ha="center", va="bottom", color=COLORS["ink"], fontsize=9.5, fontfamily=SANS,
+        ha="center", va="bottom", color=COLORS["ink"], fontsize=13.5, fontfamily=SANS,
         arrowprops={"arrowstyle": "-", "color": COLORS["neutral"], "linewidth": 0.8},
     )
     axis.set_xlim(-0.005, max(x) + 0.015)
@@ -164,6 +164,41 @@ def update_readme(study: dict[str, Any]) -> None:
     clean_summary = next(row for row in simulation["scenario_summary"] if row["scenario"] == "clean_positive")
     weights = point["weights"]
     comparison = study["comparisons"]
+    holdout = diag["holdout"].get("two_month")
+    holdout_detail = ""
+    extrapolation = ""
+    if holdout:
+        holdout_detail = (
+            f" {holdout['at_least_actual_gap']} of {holdout['count']} overlapping two-month gaps "
+            f"matched or exceeded the observed gap. They ranged from {signed(holdout['min'])} "
+            f"to {signed(holdout['max'])} log points."
+        )
+        error = diag["counterfactual_error"]
+        common = comparison["common_fit_cap"]
+        omitted = next(row for row in common["rows"] if row["scenario"] == "victoria_excluded")
+        extrapolation = (
+            f"\n\nAt the common absolute pre-tax cap of {common['cap']:.3f} log points, removing Victoria "
+            f"leaves no feasible weights because the best remaining fit error is {omitted['fit_error']:.3f}. "
+            f"At the default fit allowance, an additive post-window counterfactual error of up to "
+            f"{error['zero_spillover_budget']:.3f} log points makes zero possible without donor spillover. "
+            f"The median absolute rolling two-month gap was {placebo['fit_gap_abs_median']:.3f}. "
+            "The rolling gaps are descriptive benchmarks for extrapolation. "
+            "[Fit and residual comparisons](validation/README.md)."
+        )
+    stress_simulation = study.get("stress_simulation")
+    stress_detail = ""
+    if stress_simulation:
+        combined = next(row for row in stress_simulation["rows"]
+                        if row["scenario"] == "combined_negative" and row["method"] == "joint")
+        stress_detail = (
+            "\n\nThe original correctly specified simulations place the true weights and spillover inside "
+            "the assumed sets by construction. In the semi-synthetic design with a small negative effect, "
+            "post-period weight drift, counterfactual error and an understated spillover cap, the joint "
+            f"analysis declared the wrong sign in {combined['incorrect_sign']:.2%} of "
+            f"{stress_simulation['repetitions_per_scenario']:,} runs and had mean width "
+            f"{combined['mean_interval_width']:.3f} log points. "
+            "[Semi-synthetic stress study](validation/stress-study.md)."
+        )
 
     validation = f"""| Check | Result |
 | --- | --- |
@@ -171,14 +206,14 @@ def update_readme(study: dict[str, Any]) -> None:
 | At +{point['slack']:.2f} extra fit error | No-spillover gaps from {signed(point['lower'])} to {signed(point['upper'])} log points |
 | Zero-gap witness | {weights['Victoria']:.2%} Victoria and {weights['Toronto and Oshawa']:.2%} Toronto and Oshawa. Observed gap {signed(point['gap'])}, correction {signed(point['correction'])}, adjusted gap {signed(point['adjusted_gap'])} log points. Pre-tax error {point['pre_error']:.3f} log points. |
 | Extra fit error that admits zero without spillover | {scenario['zero_slack']:.3f} log points |
-| Last pre-tax year held out | Maximum pre-tax error {diag['holdout']['holdout_max_error']:.3f} log points |
+| Last pre-tax year held out | Maximum monthly error {diag['holdout']['holdout_max_error']:.3f} log points.{holdout_detail} |
 | Rolling two-month placebos | {placebo['fit_gaps_at_least_actual']} of {placebo['count']} best-fit placebo gaps reached the actual best-fit gap. At +{point['slack']:.2f}, {placebo['zero_no_spillover_at_default']} of {placebo['count']} admitted zero without spillover. |
 | Victoria’s two-month pre-tax changes | Median absolute change {volatility['median']:.3f} log points. {volatility['at_least_default']} of {volatility['count']} absolute changes reach the default threshold and {volatility['at_most_negative_default']} of {volatility['count']} were declines of that size. |
 | Alternative index anchors at +{point['slack']:.2f} | Victoria thresholds {format_radius(base['radius'])} using the published 2007-base index and {format_radius(alt['radius'])} using January 2013 cumulative changes. |
 
-At +{point['slack']:.2f} fit allowance and the exact boundary cap (about {drop:.2f} log points), the lowest gap is {signed(comparison['fixed_weight']['lower'])} log points when only spillover varies around the fixed minimax weights, {signed(comparison['weights_only']['lower'])} when only the weights vary, and {signed(comparison['joint']['lower'])} when both vary. The first two intervals preserve a positive gap and the joint interval permits zero.
+At +{point['slack']:.2f} fit allowance and the exact boundary cap (about {drop:.2f} log points), the lowest gap is {signed(comparison['fixed_weight']['lower'])} log points when only spillover varies around the fixed minimax weights, {signed(comparison['weights_only']['lower'])} when only the weights vary, and {signed(comparison['joint']['lower'])} when both vary. The first two intervals preserve a positive gap and the joint interval permits zero.{extrapolation}
 
-The solver is checked against an exact analytic example and independent low-dimensional enumeration. The simulation uses {simulation['repetitions_per_scenario']:,} repetitions per scenario and seed `{simulation['seed']}`. At the stipulated budgets, the joint range included the true null in {sparse['coverage']:.1%} of sparse-shift runs (MCSE {sparse['coverage_mcse'] * 100:.2f} percentage points) and {missing['coverage']:.1%} of runs with a misspecified exposure set (MCSE {missing['coverage_mcse'] * 100:.2f} percentage points). Only the joint range admitted zero in {sparse_summary['joint_only_erasure']:.1%} of sparse-shift runs. The three methods agreed on whether zero was attainable in {clean_summary['methods_agree']:.1%} of runs with a positive effect and no spillover."""
+The solver is checked against an exact analytic example and independent low-dimensional enumeration. The simulation uses {simulation['repetitions_per_scenario']:,} repetitions per scenario and seed `{simulation['seed']}`. At the stipulated budgets, the joint range included the true null in {sparse['coverage']:.1%} of sparse-shift runs (MCSE {sparse['coverage_mcse'] * 100:.2f} percentage points) and {missing['coverage']:.1%} of runs with a misspecified exposure set (MCSE {missing['coverage_mcse'] * 100:.2f} percentage points). Only the joint range admitted zero in {sparse_summary['joint_only_erasure']:.1%} of sparse-shift runs. The three methods agreed on whether zero was attainable in {clean_summary['methods_agree']:.1%} of runs with a positive effect and no spillover.{stress_detail}"""
 
     path = ROOT / "README.md"
     readme = path.read_text(encoding="utf-8")

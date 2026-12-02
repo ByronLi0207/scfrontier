@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Preserve small positive exposures and certify fit caps and zero-gap witnesses in original outcome units.
+- Compare scenarios on common plot axes and report exact common fit caps for the fixed normalization.
+- Report two-month prediction errors, sensitivity to a separate post-period error budget, and semi-synthetic stress tests with violated assumptions.
+- Document the package API and add a test matrix for Python 3.11–3.13.
+
 ## 0.1.0 (2026-12-02)
 
 - Implemented sharp gap intervals and minimum signed spillover radii for minimax synthetic controls, with reconstructible zero-gap witnesses.

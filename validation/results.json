@@ -1123,17 +1123,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.003969415897772715,
-            "London": 0.00022074006991372247,
-            "St. Catharines-Niagara": 0.0004252353493644391,
-            "Toronto and Oshawa": 0.2715602689245349,
-            "Victoria": 0.7238243397584129
+            "Charlottetown": 0.003969415897772652,
+            "London": 0.00022074006991371894,
+            "St. Catharines-Niagara": 0.00042523534936443234,
+            "Toronto and Oshawa": 0.27156026892453494,
+            "Victoria": 0.723824339758413
           },
           "spillover": {},
-          "gap": 8.881784197001252e-16,
+          "gap": 4.440892098500626e-16,
           "correction": 0.0,
           "pre_error": 2.429956019605506,
-          "adjusted_gap": 8.881784197001252e-16,
+          "adjusted_gap": 4.440892098500626e-16,
           "lower_at_radius": -0.015593383669703087,
           "upper_at_radius": 2.973634488284388
         },
@@ -1145,17 +1145,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.008633232242914502,
-            "London": 0.0005156373810730309,
-            "St. Catharines-Niagara": 0.0009617153481344768,
+            "Charlottetown": 0.008633232242914436,
+            "London": 0.0005156373810730269,
+            "St. Catharines-Niagara": 0.0009617153481344694,
             "Toronto and Oshawa": 0.2709177313754526,
-            "Victoria": 0.7189716836524241
+            "Victoria": 0.7189716836524243
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.439956019605506,
-          "adjusted_gap": -4.440892098500626e-16,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.034307238837508525,
           "upper_at_radius": 2.992461415529808
         },
@@ -1167,17 +1167,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.013191803249990433,
-            "London": 0.0008421103362233305,
-            "St. Catharines-Niagara": 0.0015257321985058508,
-            "Toronto and Oshawa": 0.2702408310065228,
-            "Victoria": 0.7141995232087566
+            "Charlottetown": 0.013191803249990364,
+            "London": 0.0008421103362233262,
+            "St. Catharines-Niagara": 0.0015257321985058428,
+            "Toronto and Oshawa": 0.27024083100652285,
+            "Victoria": 0.7141995232087567
           },
           "spillover": {},
-          "gap": 8.881784197001252e-16,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.449956019605506,
-          "adjusted_gap": 8.881784197001252e-16,
+          "pre_error": 2.4499560196055064,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.05302109400531396,
           "upper_at_radius": 3.0112883427752255
         },
@@ -1189,17 +1189,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.017648354351586442,
-            "Edmonton": 2.3973840267690635e-06,
-            "London": 0.0011967844787722198,
-            "St. Catharines-Niagara": 0.002116229876366036,
+            "Charlottetown": 0.017648354351586376,
+            "Edmonton": 2.3973840267690547e-06,
+            "London": 0.0011967844787722152,
+            "St. Catharines-Niagara": 0.0021162298763660278,
             "Toronto and Oshawa": 0.269531691891901,
-            "Victoria": 0.7095045420173465
+            "Victoria": 0.7095045420173466
           },
           "spillover": {},
           "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.459956019605506,
+          "pre_error": 2.4599560196055057,
           "adjusted_gap": 0.0,
           "lower_at_radius": -0.0717349491731194,
           "upper_at_radius": 3.0301107458240333
@@ -1212,18 +1212,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.021908441906885765,
-            "Edmonton": 0.00040164641928565044,
-            "London": 0.0012119970941848678,
-            "St. Catharines-Niagara": 0.0027230198136442138,
-            "Toronto and Oshawa": 0.2689356893181241,
+            "Charlottetown": 0.0219084419068858,
+            "Edmonton": 0.00040164641928565104,
+            "London": 0.0012119970941848698,
+            "St. Catharines-Niagara": 0.002723019813644218,
+            "Toronto and Oshawa": 0.26893568931812406,
             "Victoria": 0.7048192054478745
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 4.440892098500626e-16,
           "correction": 0.0,
-          "pre_error": 2.4699560196055064,
-          "adjusted_gap": -4.440892098500626e-16,
+          "pre_error": 2.469956019605506,
+          "adjusted_gap": 4.440892098500626e-16,
           "lower_at_radius": -0.09044880434092528,
           "upper_at_radius": 3.048333898706238
         },
@@ -1235,18 +1235,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.026035868277483425,
-            "Edmonton": 0.0009546545006242657,
-            "London": 0.0011126499839508358,
-            "St. Catharines-Niagara": 0.003350916021954494,
-            "Toronto and Oshawa": 0.2683650601156661,
-            "Victoria": 0.7001808511003201
+            "Charlottetown": 0.02603586827748328,
+            "Edmonton": 0.0009546545006242602,
+            "London": 0.0011126499839508295,
+            "St. Catharines-Niagara": 0.0033509160219544754,
+            "Toronto and Oshawa": 0.26836506011566613,
+            "Victoria": 0.7001808511003202
           },
           "spillover": {},
-          "gap": 8.881784197001252e-16,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.479956019605506,
-          "adjusted_gap": 8.881784197001252e-16,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.10916265950873072,
           "upper_at_radius": 3.0665570515884415
         },
@@ -1258,10 +1258,10 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.030035209215794136,
-            "Edmonton": 0.001656118167742216,
-            "London": 0.0009026945445731109,
-            "St. Catharines-Niagara": 0.003999190503345731,
+            "Charlottetown": 0.030035209215794167,
+            "Edmonton": 0.0016561181677422177,
+            "London": 0.0009026945445731118,
+            "St. Catharines-Niagara": 0.0039991905033457354,
             "Toronto and Oshawa": 0.2678189291056619,
             "Victoria": 0.6955878584628823
           },
@@ -1281,10 +1281,10 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.03391083243025261,
-            "Edmonton": 0.0025009750907357274,
-            "London": 0.0005859025159245709,
-            "St. Catharines-Niagara": 0.004667148359470714,
+            "Charlottetown": 0.03391083243025263,
+            "Edmonton": 0.0025009750907357287,
+            "London": 0.0005859025159245712,
+            "St. Catharines-Niagara": 0.0046671483594707165,
             "Toronto and Oshawa": 0.26729646090066805,
             "Victoria": 0.6910386807029476
           },
@@ -1304,12 +1304,12 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.03766690927624554,
-            "Edmonton": 0.0034843905198883203,
-            "London": 0.00016587607696781374,
-            "St. Catharines-Niagara": 0.005354125931569208,
+            "Charlottetown": 0.03766690927624549,
+            "Edmonton": 0.003484390519888316,
+            "London": 0.00016587607696781355,
+            "St. Catharines-Niagara": 0.005354125931569201,
             "Toronto and Oshawa": 0.266796857668603,
-            "Victoria": 0.6865318405267256
+            "Victoria": 0.6865318405267257
           },
           "spillover": {},
           "gap": 0.0,
@@ -1327,18 +1327,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.041339237847677,
-            "Edmonton": 0.004092620896832634,
-            "St. Catharines-Niagara": 0.0058116263866031075,
-            "St. John's": 0.00030630040929731915,
-            "Toronto and Oshawa": 0.2663166232997052,
-            "Victoria": 0.6821335911598845
+            "Charlottetown": 0.04133923784767701,
+            "Edmonton": 0.004092620896832636,
+            "St. Catharines-Niagara": 0.005811626386603109,
+            "St. John's": 0.00030630040929731925,
+            "Toronto and Oshawa": 0.2663166232997051,
+            "Victoria": 0.6821335911598844
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.519956019605506,
-          "adjusted_gap": -4.440892098500626e-16,
+          "pre_error": 2.5199560196055057,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.18401808017995247,
           "upper_at_radius": 3.138867742306456
         },
@@ -1350,10 +1350,10 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.044923128817322466,
-            "Edmonton": 0.004452935494529589,
-            "St. Catharines-Niagara": 0.006103034995186841,
-            "St. John's": 0.0008398802076548025,
+            "Charlottetown": 0.04492312881732248,
+            "Edmonton": 0.00445293549452959,
+            "St. Catharines-Niagara": 0.006103034995186843,
+            "St. John's": 0.0008398802076548027,
             "Toronto and Oshawa": 0.26585579023995043,
             "Victoria": 0.6778252302453558
           },
@@ -2194,17 +2194,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.003969415897772715,
-            "London": 0.00022074006991372247,
-            "St. Catharines-Niagara": 0.0004252353493644391,
-            "Toronto and Oshawa": 0.2715602689245349,
-            "Victoria": 0.7238243397584129
+            "Charlottetown": 0.003969415897772652,
+            "London": 0.00022074006991371894,
+            "St. Catharines-Niagara": 0.00042523534936443234,
+            "Toronto and Oshawa": 0.27156026892453494,
+            "Victoria": 0.723824339758413
           },
           "spillover": {},
-          "gap": 8.881784197001252e-16,
+          "gap": 4.440892098500626e-16,
           "correction": 0.0,
           "pre_error": 2.429956019605506,
-          "adjusted_gap": 8.881784197001252e-16,
+          "adjusted_gap": 4.440892098500626e-16,
           "lower_at_radius": -0.015593383669703087,
           "upper_at_radius": 2.973634488284388
         },
@@ -2216,17 +2216,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.008633232242914502,
-            "London": 0.0005156373810730309,
-            "St. Catharines-Niagara": 0.0009617153481344768,
+            "Charlottetown": 0.008633232242914436,
+            "London": 0.0005156373810730269,
+            "St. Catharines-Niagara": 0.0009617153481344694,
             "Toronto and Oshawa": 0.2709177313754526,
-            "Victoria": 0.7189716836524241
+            "Victoria": 0.7189716836524243
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.439956019605506,
-          "adjusted_gap": -4.440892098500626e-16,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.034307238837508525,
           "upper_at_radius": 2.992461415529808
         },
@@ -2238,17 +2238,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.013191803249990433,
-            "London": 0.0008421103362233305,
-            "St. Catharines-Niagara": 0.0015257321985058508,
-            "Toronto and Oshawa": 0.2702408310065228,
-            "Victoria": 0.7141995232087566
+            "Charlottetown": 0.013191803249990364,
+            "London": 0.0008421103362233262,
+            "St. Catharines-Niagara": 0.0015257321985058428,
+            "Toronto and Oshawa": 0.27024083100652285,
+            "Victoria": 0.7141995232087567
           },
           "spillover": {},
-          "gap": 8.881784197001252e-16,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.449956019605506,
-          "adjusted_gap": 8.881784197001252e-16,
+          "pre_error": 2.4499560196055064,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.05302109400531396,
           "upper_at_radius": 3.0112883427752255
         },
@@ -2260,17 +2260,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.017648354351586442,
-            "Edmonton": 2.3973840267690635e-06,
-            "London": 0.0011967844787722198,
-            "St. Catharines-Niagara": 0.002116229876366036,
+            "Charlottetown": 0.017648354351586376,
+            "Edmonton": 2.3973840267690547e-06,
+            "London": 0.0011967844787722152,
+            "St. Catharines-Niagara": 0.0021162298763660278,
             "Toronto and Oshawa": 0.269531691891901,
-            "Victoria": 0.7095045420173465
+            "Victoria": 0.7095045420173466
           },
           "spillover": {},
           "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.459956019605506,
+          "pre_error": 2.4599560196055057,
           "adjusted_gap": 0.0,
           "lower_at_radius": -0.0717349491731194,
           "upper_at_radius": 3.0301107458240333
@@ -2283,18 +2283,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.021908441906885765,
-            "Edmonton": 0.00040164641928565044,
-            "London": 0.0012119970941848678,
-            "St. Catharines-Niagara": 0.0027230198136442138,
-            "Toronto and Oshawa": 0.2689356893181241,
+            "Charlottetown": 0.0219084419068858,
+            "Edmonton": 0.00040164641928565104,
+            "London": 0.0012119970941848698,
+            "St. Catharines-Niagara": 0.002723019813644218,
+            "Toronto and Oshawa": 0.26893568931812406,
             "Victoria": 0.7048192054478745
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 4.440892098500626e-16,
           "correction": 0.0,
-          "pre_error": 2.4699560196055064,
-          "adjusted_gap": -4.440892098500626e-16,
+          "pre_error": 2.469956019605506,
+          "adjusted_gap": 4.440892098500626e-16,
           "lower_at_radius": -0.09044880434092528,
           "upper_at_radius": 3.048333898706238
         },
@@ -2306,18 +2306,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.026035868277483425,
-            "Edmonton": 0.0009546545006242657,
-            "London": 0.0011126499839508358,
-            "St. Catharines-Niagara": 0.003350916021954494,
-            "Toronto and Oshawa": 0.2683650601156661,
-            "Victoria": 0.7001808511003201
+            "Charlottetown": 0.02603586827748328,
+            "Edmonton": 0.0009546545006242602,
+            "London": 0.0011126499839508295,
+            "St. Catharines-Niagara": 0.0033509160219544754,
+            "Toronto and Oshawa": 0.26836506011566613,
+            "Victoria": 0.7001808511003202
           },
           "spillover": {},
-          "gap": 8.881784197001252e-16,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.479956019605506,
-          "adjusted_gap": 8.881784197001252e-16,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.10916265950873072,
           "upper_at_radius": 3.0665570515884415
         },
@@ -2329,10 +2329,10 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.030035209215794136,
-            "Edmonton": 0.001656118167742216,
-            "London": 0.0009026945445731109,
-            "St. Catharines-Niagara": 0.003999190503345731,
+            "Charlottetown": 0.030035209215794167,
+            "Edmonton": 0.0016561181677422177,
+            "London": 0.0009026945445731118,
+            "St. Catharines-Niagara": 0.0039991905033457354,
             "Toronto and Oshawa": 0.2678189291056619,
             "Victoria": 0.6955878584628823
           },
@@ -2352,10 +2352,10 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.03391083243025261,
-            "Edmonton": 0.0025009750907357274,
-            "London": 0.0005859025159245709,
-            "St. Catharines-Niagara": 0.004667148359470714,
+            "Charlottetown": 0.03391083243025263,
+            "Edmonton": 0.0025009750907357287,
+            "London": 0.0005859025159245712,
+            "St. Catharines-Niagara": 0.0046671483594707165,
             "Toronto and Oshawa": 0.26729646090066805,
             "Victoria": 0.6910386807029476
           },
@@ -2375,12 +2375,12 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.03766690927624554,
-            "Edmonton": 0.0034843905198883203,
-            "London": 0.00016587607696781374,
-            "St. Catharines-Niagara": 0.005354125931569208,
+            "Charlottetown": 0.03766690927624549,
+            "Edmonton": 0.003484390519888316,
+            "London": 0.00016587607696781355,
+            "St. Catharines-Niagara": 0.005354125931569201,
             "Toronto and Oshawa": 0.266796857668603,
-            "Victoria": 0.6865318405267256
+            "Victoria": 0.6865318405267257
           },
           "spillover": {},
           "gap": 0.0,
@@ -2398,18 +2398,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.041339237847677,
-            "Edmonton": 0.004092620896832634,
-            "St. Catharines-Niagara": 0.0058116263866031075,
-            "St. John's": 0.00030630040929731915,
-            "Toronto and Oshawa": 0.2663166232997052,
-            "Victoria": 0.6821335911598845
+            "Charlottetown": 0.04133923784767701,
+            "Edmonton": 0.004092620896832636,
+            "St. Catharines-Niagara": 0.005811626386603109,
+            "St. John's": 0.00030630040929731925,
+            "Toronto and Oshawa": 0.2663166232997051,
+            "Victoria": 0.6821335911598844
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.519956019605506,
-          "adjusted_gap": -4.440892098500626e-16,
+          "pre_error": 2.5199560196055057,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.18401808017995247,
           "upper_at_radius": 3.138867742306456
         },
@@ -2421,10 +2421,10 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.044923128817322466,
-            "Edmonton": 0.004452935494529589,
-            "St. Catharines-Niagara": 0.006103034995186841,
-            "St. John's": 0.0008398802076548025,
+            "Charlottetown": 0.04492312881732248,
+            "Edmonton": 0.00445293549452959,
+            "St. Catharines-Niagara": 0.006103034995186843,
+            "St. John's": 0.0008398802076548027,
             "Toronto and Oshawa": 0.26585579023995043,
             "Victoria": 0.6778252302453558
           },
@@ -3526,17 +3526,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.003969415897772715,
-            "London": 0.00022074006991372247,
-            "St. Catharines-Niagara": 0.0004252353493644391,
-            "Toronto and Oshawa": 0.2715602689245349,
-            "Victoria": 0.7238243397584129
+            "Charlottetown": 0.003969415897772652,
+            "London": 0.00022074006991371894,
+            "St. Catharines-Niagara": 0.00042523534936443234,
+            "Toronto and Oshawa": 0.27156026892453494,
+            "Victoria": 0.723824339758413
           },
           "spillover": {},
-          "gap": 8.881784197001252e-16,
+          "gap": 4.440892098500626e-16,
           "correction": 0.0,
           "pre_error": 2.429956019605506,
-          "adjusted_gap": 8.881784197001252e-16,
+          "adjusted_gap": 4.440892098500626e-16,
           "lower_at_radius": -0.015593383669703087,
           "upper_at_radius": 2.973634488284388
         },
@@ -3548,17 +3548,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.008633232242914502,
-            "London": 0.0005156373810730309,
-            "St. Catharines-Niagara": 0.0009617153481344768,
+            "Charlottetown": 0.008633232242914436,
+            "London": 0.0005156373810730269,
+            "St. Catharines-Niagara": 0.0009617153481344694,
             "Toronto and Oshawa": 0.2709177313754526,
-            "Victoria": 0.7189716836524241
+            "Victoria": 0.7189716836524243
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.439956019605506,
-          "adjusted_gap": -4.440892098500626e-16,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.034307238837508525,
           "upper_at_radius": 2.992461415529808
         },
@@ -3570,17 +3570,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.013191803249990433,
-            "London": 0.0008421103362233305,
-            "St. Catharines-Niagara": 0.0015257321985058508,
-            "Toronto and Oshawa": 0.2702408310065228,
-            "Victoria": 0.7141995232087566
+            "Charlottetown": 0.013191803249990364,
+            "London": 0.0008421103362233262,
+            "St. Catharines-Niagara": 0.0015257321985058428,
+            "Toronto and Oshawa": 0.27024083100652285,
+            "Victoria": 0.7141995232087567
           },
           "spillover": {},
-          "gap": 8.881784197001252e-16,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.449956019605506,
-          "adjusted_gap": 8.881784197001252e-16,
+          "pre_error": 2.4499560196055064,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.05302109400531396,
           "upper_at_radius": 3.0112883427752255
         },
@@ -3592,17 +3592,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.017648354351586442,
-            "Edmonton": 2.3973840267690635e-06,
-            "London": 0.0011967844787722198,
-            "St. Catharines-Niagara": 0.002116229876366036,
+            "Charlottetown": 0.017648354351586376,
+            "Edmonton": 2.3973840267690547e-06,
+            "London": 0.0011967844787722152,
+            "St. Catharines-Niagara": 0.0021162298763660278,
             "Toronto and Oshawa": 0.269531691891901,
-            "Victoria": 0.7095045420173465
+            "Victoria": 0.7095045420173466
           },
           "spillover": {},
           "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.459956019605506,
+          "pre_error": 2.4599560196055057,
           "adjusted_gap": 0.0,
           "lower_at_radius": -0.0717349491731194,
           "upper_at_radius": 3.0301107458240333
@@ -3615,18 +3615,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.021908441906885765,
-            "Edmonton": 0.00040164641928565044,
-            "London": 0.0012119970941848678,
-            "St. Catharines-Niagara": 0.0027230198136442138,
-            "Toronto and Oshawa": 0.2689356893181241,
+            "Charlottetown": 0.0219084419068858,
+            "Edmonton": 0.00040164641928565104,
+            "London": 0.0012119970941848698,
+            "St. Catharines-Niagara": 0.002723019813644218,
+            "Toronto and Oshawa": 0.26893568931812406,
             "Victoria": 0.7048192054478745
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 4.440892098500626e-16,
           "correction": 0.0,
-          "pre_error": 2.4699560196055064,
-          "adjusted_gap": -4.440892098500626e-16,
+          "pre_error": 2.469956019605506,
+          "adjusted_gap": 4.440892098500626e-16,
           "lower_at_radius": -0.09044880434092528,
           "upper_at_radius": 3.048333898706238
         },
@@ -3638,18 +3638,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.026035868277483425,
-            "Edmonton": 0.0009546545006242657,
-            "London": 0.0011126499839508358,
-            "St. Catharines-Niagara": 0.003350916021954494,
-            "Toronto and Oshawa": 0.2683650601156661,
-            "Victoria": 0.7001808511003201
+            "Charlottetown": 0.02603586827748328,
+            "Edmonton": 0.0009546545006242602,
+            "London": 0.0011126499839508295,
+            "St. Catharines-Niagara": 0.0033509160219544754,
+            "Toronto and Oshawa": 0.26836506011566613,
+            "Victoria": 0.7001808511003202
           },
           "spillover": {},
-          "gap": 8.881784197001252e-16,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.479956019605506,
-          "adjusted_gap": 8.881784197001252e-16,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.10916265950873072,
           "upper_at_radius": 3.0665570515884415
         },
@@ -3661,10 +3661,10 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.030035209215794136,
-            "Edmonton": 0.001656118167742216,
-            "London": 0.0009026945445731109,
-            "St. Catharines-Niagara": 0.003999190503345731,
+            "Charlottetown": 0.030035209215794167,
+            "Edmonton": 0.0016561181677422177,
+            "London": 0.0009026945445731118,
+            "St. Catharines-Niagara": 0.0039991905033457354,
             "Toronto and Oshawa": 0.2678189291056619,
             "Victoria": 0.6955878584628823
           },
@@ -3684,10 +3684,10 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.03391083243025261,
-            "Edmonton": 0.0025009750907357274,
-            "London": 0.0005859025159245709,
-            "St. Catharines-Niagara": 0.004667148359470714,
+            "Charlottetown": 0.03391083243025263,
+            "Edmonton": 0.0025009750907357287,
+            "London": 0.0005859025159245712,
+            "St. Catharines-Niagara": 0.0046671483594707165,
             "Toronto and Oshawa": 0.26729646090066805,
             "Victoria": 0.6910386807029476
           },
@@ -3707,12 +3707,12 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.03766690927624554,
-            "Edmonton": 0.0034843905198883203,
-            "London": 0.00016587607696781374,
-            "St. Catharines-Niagara": 0.005354125931569208,
+            "Charlottetown": 0.03766690927624549,
+            "Edmonton": 0.003484390519888316,
+            "London": 0.00016587607696781355,
+            "St. Catharines-Niagara": 0.005354125931569201,
             "Toronto and Oshawa": 0.266796857668603,
-            "Victoria": 0.6865318405267256
+            "Victoria": 0.6865318405267257
           },
           "spillover": {},
           "gap": 0.0,
@@ -3730,18 +3730,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.041339237847677,
-            "Edmonton": 0.004092620896832634,
-            "St. Catharines-Niagara": 0.0058116263866031075,
-            "St. John's": 0.00030630040929731915,
-            "Toronto and Oshawa": 0.2663166232997052,
-            "Victoria": 0.6821335911598845
+            "Charlottetown": 0.04133923784767701,
+            "Edmonton": 0.004092620896832636,
+            "St. Catharines-Niagara": 0.005811626386603109,
+            "St. John's": 0.00030630040929731925,
+            "Toronto and Oshawa": 0.2663166232997051,
+            "Victoria": 0.6821335911598844
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.519956019605506,
-          "adjusted_gap": -4.440892098500626e-16,
+          "pre_error": 2.5199560196055057,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.18401808017995247,
           "upper_at_radius": 3.138867742306456
         },
@@ -3753,10 +3753,10 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.044923128817322466,
-            "Edmonton": 0.004452935494529589,
-            "St. Catharines-Niagara": 0.006103034995186841,
-            "St. John's": 0.0008398802076548025,
+            "Charlottetown": 0.04492312881732248,
+            "Edmonton": 0.00445293549452959,
+            "St. Catharines-Niagara": 0.006103034995186843,
+            "St. John's": 0.0008398802076548027,
             "Toronto and Oshawa": 0.26585579023995043,
             "Victoria": 0.6778252302453558
           },
@@ -6004,17 +6004,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.003969415897772715,
-            "London": 0.00022074006991372247,
-            "St. Catharines-Niagara": 0.0004252353493644391,
-            "Toronto and Oshawa": 0.2715602689245349,
-            "Victoria": 0.7238243397584129
+            "Charlottetown": 0.003969415897772652,
+            "London": 0.00022074006991371894,
+            "St. Catharines-Niagara": 0.00042523534936443234,
+            "Toronto and Oshawa": 0.27156026892453494,
+            "Victoria": 0.723824339758413
           },
           "spillover": {},
-          "gap": 8.881784197001252e-16,
+          "gap": 4.440892098500626e-16,
           "correction": 0.0,
           "pre_error": 2.429956019605506,
-          "adjusted_gap": 8.881784197001252e-16,
+          "adjusted_gap": 4.440892098500626e-16,
           "lower_at_radius": -0.015593383669703087,
           "upper_at_radius": 2.973634488284388
         },
@@ -6026,17 +6026,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.008633232242914502,
-            "London": 0.0005156373810730309,
-            "St. Catharines-Niagara": 0.0009617153481344768,
+            "Charlottetown": 0.008633232242914436,
+            "London": 0.0005156373810730269,
+            "St. Catharines-Niagara": 0.0009617153481344694,
             "Toronto and Oshawa": 0.2709177313754526,
-            "Victoria": 0.7189716836524241
+            "Victoria": 0.7189716836524243
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.439956019605506,
-          "adjusted_gap": -4.440892098500626e-16,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.034307238837508525,
           "upper_at_radius": 2.992461415529808
         },
@@ -6048,17 +6048,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.013191803249990433,
-            "London": 0.0008421103362233305,
-            "St. Catharines-Niagara": 0.0015257321985058508,
-            "Toronto and Oshawa": 0.2702408310065228,
-            "Victoria": 0.7141995232087566
+            "Charlottetown": 0.013191803249990364,
+            "London": 0.0008421103362233262,
+            "St. Catharines-Niagara": 0.0015257321985058428,
+            "Toronto and Oshawa": 0.27024083100652285,
+            "Victoria": 0.7141995232087567
           },
           "spillover": {},
-          "gap": 8.881784197001252e-16,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.449956019605506,
-          "adjusted_gap": 8.881784197001252e-16,
+          "pre_error": 2.4499560196055064,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.05302109400531396,
           "upper_at_radius": 3.0112883427752255
         },
@@ -6070,17 +6070,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.017648354351586442,
-            "Edmonton": 2.3973840267690635e-06,
-            "London": 0.0011967844787722198,
-            "St. Catharines-Niagara": 0.002116229876366036,
+            "Charlottetown": 0.017648354351586376,
+            "Edmonton": 2.3973840267690547e-06,
+            "London": 0.0011967844787722152,
+            "St. Catharines-Niagara": 0.0021162298763660278,
             "Toronto and Oshawa": 0.269531691891901,
-            "Victoria": 0.7095045420173465
+            "Victoria": 0.7095045420173466
           },
           "spillover": {},
           "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.459956019605506,
+          "pre_error": 2.4599560196055057,
           "adjusted_gap": 0.0,
           "lower_at_radius": -0.0717349491731194,
           "upper_at_radius": 3.0301107458240333
@@ -6093,18 +6093,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.021908441906885765,
-            "Edmonton": 0.00040164641928565044,
-            "London": 0.0012119970941848678,
-            "St. Catharines-Niagara": 0.0027230198136442138,
-            "Toronto and Oshawa": 0.2689356893181241,
+            "Charlottetown": 0.0219084419068858,
+            "Edmonton": 0.00040164641928565104,
+            "London": 0.0012119970941848698,
+            "St. Catharines-Niagara": 0.002723019813644218,
+            "Toronto and Oshawa": 0.26893568931812406,
             "Victoria": 0.7048192054478745
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 4.440892098500626e-16,
           "correction": 0.0,
-          "pre_error": 2.4699560196055064,
-          "adjusted_gap": -4.440892098500626e-16,
+          "pre_error": 2.469956019605506,
+          "adjusted_gap": 4.440892098500626e-16,
           "lower_at_radius": -0.09044880434092528,
           "upper_at_radius": 3.048333898706238
         },
@@ -6116,18 +6116,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.026035868277483425,
-            "Edmonton": 0.0009546545006242657,
-            "London": 0.0011126499839508358,
-            "St. Catharines-Niagara": 0.003350916021954494,
-            "Toronto and Oshawa": 0.2683650601156661,
-            "Victoria": 0.7001808511003201
+            "Charlottetown": 0.02603586827748328,
+            "Edmonton": 0.0009546545006242602,
+            "London": 0.0011126499839508295,
+            "St. Catharines-Niagara": 0.0033509160219544754,
+            "Toronto and Oshawa": 0.26836506011566613,
+            "Victoria": 0.7001808511003202
           },
           "spillover": {},
-          "gap": 8.881784197001252e-16,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.479956019605506,
-          "adjusted_gap": 8.881784197001252e-16,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.10916265950873072,
           "upper_at_radius": 3.0665570515884415
         },
@@ -6139,10 +6139,10 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.030035209215794136,
-            "Edmonton": 0.001656118167742216,
-            "London": 0.0009026945445731109,
-            "St. Catharines-Niagara": 0.003999190503345731,
+            "Charlottetown": 0.030035209215794167,
+            "Edmonton": 0.0016561181677422177,
+            "London": 0.0009026945445731118,
+            "St. Catharines-Niagara": 0.0039991905033457354,
             "Toronto and Oshawa": 0.2678189291056619,
             "Victoria": 0.6955878584628823
           },
@@ -6162,10 +6162,10 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.03391083243025261,
-            "Edmonton": 0.0025009750907357274,
-            "London": 0.0005859025159245709,
-            "St. Catharines-Niagara": 0.004667148359470714,
+            "Charlottetown": 0.03391083243025263,
+            "Edmonton": 0.0025009750907357287,
+            "London": 0.0005859025159245712,
+            "St. Catharines-Niagara": 0.0046671483594707165,
             "Toronto and Oshawa": 0.26729646090066805,
             "Victoria": 0.6910386807029476
           },
@@ -6185,12 +6185,12 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.03766690927624554,
-            "Edmonton": 0.0034843905198883203,
-            "London": 0.00016587607696781374,
-            "St. Catharines-Niagara": 0.005354125931569208,
+            "Charlottetown": 0.03766690927624549,
+            "Edmonton": 0.003484390519888316,
+            "London": 0.00016587607696781355,
+            "St. Catharines-Niagara": 0.005354125931569201,
             "Toronto and Oshawa": 0.266796857668603,
-            "Victoria": 0.6865318405267256
+            "Victoria": 0.6865318405267257
           },
           "spillover": {},
           "gap": 0.0,
@@ -6208,18 +6208,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.041339237847677,
-            "Edmonton": 0.004092620896832634,
-            "St. Catharines-Niagara": 0.0058116263866031075,
-            "St. John's": 0.00030630040929731915,
-            "Toronto and Oshawa": 0.2663166232997052,
-            "Victoria": 0.6821335911598845
+            "Charlottetown": 0.04133923784767701,
+            "Edmonton": 0.004092620896832636,
+            "St. Catharines-Niagara": 0.005811626386603109,
+            "St. John's": 0.00030630040929731925,
+            "Toronto and Oshawa": 0.2663166232997051,
+            "Victoria": 0.6821335911598844
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.519956019605506,
-          "adjusted_gap": -4.440892098500626e-16,
+          "pre_error": 2.5199560196055057,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.18401808017995247,
           "upper_at_radius": 3.138867742306456
         },
@@ -6231,10 +6231,10 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.044923128817322466,
-            "Edmonton": 0.004452935494529589,
-            "St. Catharines-Niagara": 0.006103034995186841,
-            "St. John's": 0.0008398802076548025,
+            "Charlottetown": 0.04492312881732248,
+            "Edmonton": 0.00445293549452959,
+            "St. Catharines-Niagara": 0.006103034995186843,
+            "St. John's": 0.0008398802076548027,
             "Toronto and Oshawa": 0.26585579023995043,
             "Victoria": 0.6778252302453558
           },
@@ -7337,17 +7337,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.003969415897772715,
-            "London": 0.00022074006991372247,
-            "St. Catharines-Niagara": 0.0004252353493644391,
-            "Toronto and Oshawa": 0.2715602689245349,
-            "Victoria": 0.7238243397584129
+            "Charlottetown": 0.003969415897772652,
+            "London": 0.00022074006991371894,
+            "St. Catharines-Niagara": 0.00042523534936443234,
+            "Toronto and Oshawa": 0.27156026892453494,
+            "Victoria": 0.723824339758413
           },
           "spillover": {},
-          "gap": 8.881784197001252e-16,
+          "gap": 4.440892098500626e-16,
           "correction": 0.0,
           "pre_error": 2.429956019605506,
-          "adjusted_gap": 8.881784197001252e-16,
+          "adjusted_gap": 4.440892098500626e-16,
           "lower_at_radius": -0.015593383669703087,
           "upper_at_radius": 2.973634488284388
         },
@@ -7359,17 +7359,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.008633232242914502,
-            "London": 0.0005156373810730309,
-            "St. Catharines-Niagara": 0.0009617153481344768,
+            "Charlottetown": 0.008633232242914436,
+            "London": 0.0005156373810730269,
+            "St. Catharines-Niagara": 0.0009617153481344694,
             "Toronto and Oshawa": 0.2709177313754526,
-            "Victoria": 0.7189716836524241
+            "Victoria": 0.7189716836524243
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.439956019605506,
-          "adjusted_gap": -4.440892098500626e-16,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.034307238837508525,
           "upper_at_radius": 2.992461415529808
         },
@@ -7381,17 +7381,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.013191803249990433,
-            "London": 0.0008421103362233305,
-            "St. Catharines-Niagara": 0.0015257321985058508,
-            "Toronto and Oshawa": 0.2702408310065228,
-            "Victoria": 0.7141995232087566
+            "Charlottetown": 0.013191803249990364,
+            "London": 0.0008421103362233262,
+            "St. Catharines-Niagara": 0.0015257321985058428,
+            "Toronto and Oshawa": 0.27024083100652285,
+            "Victoria": 0.7141995232087567
           },
           "spillover": {},
-          "gap": 8.881784197001252e-16,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.449956019605506,
-          "adjusted_gap": 8.881784197001252e-16,
+          "pre_error": 2.4499560196055064,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.05302109400531396,
           "upper_at_radius": 3.0112883427752255
         },
@@ -7403,17 +7403,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.017648354351586442,
-            "Edmonton": 2.3973840267690635e-06,
-            "London": 0.0011967844787722198,
-            "St. Catharines-Niagara": 0.002116229876366036,
+            "Charlottetown": 0.017648354351586376,
+            "Edmonton": 2.3973840267690547e-06,
+            "London": 0.0011967844787722152,
+            "St. Catharines-Niagara": 0.0021162298763660278,
             "Toronto and Oshawa": 0.269531691891901,
-            "Victoria": 0.7095045420173465
+            "Victoria": 0.7095045420173466
           },
           "spillover": {},
           "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.459956019605506,
+          "pre_error": 2.4599560196055057,
           "adjusted_gap": 0.0,
           "lower_at_radius": -0.0717349491731194,
           "upper_at_radius": 3.0301107458240333
@@ -7426,18 +7426,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.021908441906885765,
-            "Edmonton": 0.00040164641928565044,
-            "London": 0.0012119970941848678,
-            "St. Catharines-Niagara": 0.0027230198136442138,
-            "Toronto and Oshawa": 0.2689356893181241,
+            "Charlottetown": 0.0219084419068858,
+            "Edmonton": 0.00040164641928565104,
+            "London": 0.0012119970941848698,
+            "St. Catharines-Niagara": 0.002723019813644218,
+            "Toronto and Oshawa": 0.26893568931812406,
             "Victoria": 0.7048192054478745
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 4.440892098500626e-16,
           "correction": 0.0,
-          "pre_error": 2.4699560196055064,
-          "adjusted_gap": -4.440892098500626e-16,
+          "pre_error": 2.469956019605506,
+          "adjusted_gap": 4.440892098500626e-16,
           "lower_at_radius": -0.09044880434092528,
           "upper_at_radius": 3.048333898706238
         },
@@ -7449,18 +7449,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.026035868277483425,
-            "Edmonton": 0.0009546545006242657,
-            "London": 0.0011126499839508358,
-            "St. Catharines-Niagara": 0.003350916021954494,
-            "Toronto and Oshawa": 0.2683650601156661,
-            "Victoria": 0.7001808511003201
+            "Charlottetown": 0.02603586827748328,
+            "Edmonton": 0.0009546545006242602,
+            "London": 0.0011126499839508295,
+            "St. Catharines-Niagara": 0.0033509160219544754,
+            "Toronto and Oshawa": 0.26836506011566613,
+            "Victoria": 0.7001808511003202
           },
           "spillover": {},
-          "gap": 8.881784197001252e-16,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.479956019605506,
-          "adjusted_gap": 8.881784197001252e-16,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.10916265950873072,
           "upper_at_radius": 3.0665570515884415
         },
@@ -7472,10 +7472,10 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.030035209215794136,
-            "Edmonton": 0.001656118167742216,
-            "London": 0.0009026945445731109,
-            "St. Catharines-Niagara": 0.003999190503345731,
+            "Charlottetown": 0.030035209215794167,
+            "Edmonton": 0.0016561181677422177,
+            "London": 0.0009026945445731118,
+            "St. Catharines-Niagara": 0.0039991905033457354,
             "Toronto and Oshawa": 0.2678189291056619,
             "Victoria": 0.6955878584628823
           },
@@ -7495,10 +7495,10 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.03391083243025261,
-            "Edmonton": 0.0025009750907357274,
-            "London": 0.0005859025159245709,
-            "St. Catharines-Niagara": 0.004667148359470714,
+            "Charlottetown": 0.03391083243025263,
+            "Edmonton": 0.0025009750907357287,
+            "London": 0.0005859025159245712,
+            "St. Catharines-Niagara": 0.0046671483594707165,
             "Toronto and Oshawa": 0.26729646090066805,
             "Victoria": 0.6910386807029476
           },
@@ -7518,12 +7518,12 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.03766690927624554,
-            "Edmonton": 0.0034843905198883203,
-            "London": 0.00016587607696781374,
-            "St. Catharines-Niagara": 0.005354125931569208,
+            "Charlottetown": 0.03766690927624549,
+            "Edmonton": 0.003484390519888316,
+            "London": 0.00016587607696781355,
+            "St. Catharines-Niagara": 0.005354125931569201,
             "Toronto and Oshawa": 0.266796857668603,
-            "Victoria": 0.6865318405267256
+            "Victoria": 0.6865318405267257
           },
           "spillover": {},
           "gap": 0.0,
@@ -7541,18 +7541,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.041339237847677,
-            "Edmonton": 0.004092620896832634,
-            "St. Catharines-Niagara": 0.0058116263866031075,
-            "St. John's": 0.00030630040929731915,
-            "Toronto and Oshawa": 0.2663166232997052,
-            "Victoria": 0.6821335911598845
+            "Charlottetown": 0.04133923784767701,
+            "Edmonton": 0.004092620896832636,
+            "St. Catharines-Niagara": 0.005811626386603109,
+            "St. John's": 0.00030630040929731925,
+            "Toronto and Oshawa": 0.2663166232997051,
+            "Victoria": 0.6821335911598844
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.519956019605506,
-          "adjusted_gap": -4.440892098500626e-16,
+          "pre_error": 2.5199560196055057,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.18401808017995247,
           "upper_at_radius": 3.138867742306456
         },
@@ -7564,10 +7564,10 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.044923128817322466,
-            "Edmonton": 0.004452935494529589,
-            "St. Catharines-Niagara": 0.006103034995186841,
-            "St. John's": 0.0008398802076548025,
+            "Charlottetown": 0.04492312881732248,
+            "Edmonton": 0.00445293549452959,
+            "St. Catharines-Niagara": 0.006103034995186843,
+            "St. John's": 0.0008398802076548027,
             "Toronto and Oshawa": 0.26585579023995043,
             "Victoria": 0.6778252302453558
           },
@@ -7929,18 +7929,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.03080037722437856,
-            "Edmonton": 0.0028713130182928485,
-            "Ottawa-Gatineau": 0.013987599097191323,
-            "St. Catharines-Niagara": 0.002397112663115983,
-            "Toronto and Oshawa": 0.36120498661967093,
-            "Victoria": 0.5887386113773501
+            "Charlottetown": 0.030800377224378353,
+            "Edmonton": 0.002871313018292709,
+            "Ottawa-Gatineau": 0.013987599097191338,
+            "St. Catharines-Niagara": 0.0023971126631158663,
+            "Toronto and Oshawa": 0.3612049866196711,
+            "Victoria": 0.5887386113773503
           },
           "spillover": {},
-          "gap": 1.7763568394002505e-15,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 1.7279910144980497,
-          "adjusted_gap": 1.7763568394002505e-15,
+          "pre_error": 1.7279910144980504,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.04092884110250239,
           "upper_at_radius": 1.6765631249746287
         },
@@ -7952,18 +7952,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.03775559565808832,
-            "Edmonton": 0.0062913421269408095,
-            "Ottawa-Gatineau": 0.008688228066037857,
-            "St. Catharines-Niagara": 0.0056853141888019145,
-            "Toronto and Oshawa": 0.3589932175502258,
+            "Charlottetown": 0.0377555956580882,
+            "Edmonton": 0.006291342126940728,
+            "Ottawa-Gatineau": 0.008688228066037864,
+            "St. Catharines-Niagara": 0.005685314188801841,
+            "Toronto and Oshawa": 0.3589932175502259,
             "Victoria": 0.5825863024099053
           },
           "spillover": {},
-          "gap": 1.7763568394002505e-15,
+          "gap": -1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 1.7379910144980495,
-          "adjusted_gap": 1.7763568394002505e-15,
+          "pre_error": 1.7379910144980497,
+          "adjusted_gap": -1.7763568394002505e-15,
           "lower_at_radius": -0.09364500557480682,
           "upper_at_radius": 1.6979492476746882
         },
@@ -7975,18 +7975,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.044286575604802564,
-            "Edmonton": 0.00943268401610825,
-            "Ottawa-Gatineau": 0.003691486546971212,
-            "St. Catharines-Niagara": 0.009174591715056317,
-            "Toronto and Oshawa": 0.3566539888177552,
-            "Victoria": 0.5767606732993065
+            "Charlottetown": 0.04428657560480241,
+            "Edmonton": 0.009432684016108146,
+            "Ottawa-Gatineau": 0.0036914865469712156,
+            "St. Catharines-Niagara": 0.009174591715056217,
+            "Toronto and Oshawa": 0.3566539888177554,
+            "Victoria": 0.5767606732993067
           },
           "spillover": {},
-          "gap": 0.0,
+          "gap": -3.552713678800501e-15,
           "correction": 0.0,
-          "pre_error": 1.7479910144980495,
-          "adjusted_gap": 0.0,
+          "pre_error": 1.7479910144980486,
+          "adjusted_gap": -3.552713678800501e-15,
           "lower_at_radius": -0.14636117004711124,
           "upper_at_radius": 1.7193353703747478
         },
@@ -7998,18 +7998,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.0426163579685503,
-            "Edmonton": 0.012305404503983293,
-            "St. Catharines-Niagara": 0.012819115621634193,
-            "St. John's": 0.002320830513733825,
-            "Toronto and Oshawa": 0.3537607407973085,
-            "Victoria": 0.5761775505947898
+            "Charlottetown": 0.042616357968550206,
+            "Edmonton": 0.012305404503983227,
+            "St. Catharines-Niagara": 0.012819115621634125,
+            "St. John's": 0.0023208305137338266,
+            "Toronto and Oshawa": 0.3537607407973087,
+            "Victoria": 0.5761775505947899
           },
           "spillover": {},
-          "gap": 3.552713678800501e-15,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 1.7579910144980486,
-          "adjusted_gap": 3.552713678800501e-15,
+          "pre_error": 1.75799101449805,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.19868378979391466,
           "upper_at_radius": 1.7407214930748074
         },
@@ -8021,18 +8021,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.025984594256070474,
-            "Edmonton": 0.01472082987596426,
-            "St. Catharines-Niagara": 0.016354812414060168,
-            "St. John's": 0.008106810426326314,
-            "Toronto and Oshawa": 0.3502684102225524,
+            "Charlottetown": 0.025984594256070394,
+            "Edmonton": 0.014720829875964216,
+            "St. Catharines-Niagara": 0.016354812414060116,
+            "St. John's": 0.008106810426326317,
+            "Toronto and Oshawa": 0.3502684102225525,
             "Victoria": 0.5845645428050266
           },
           "spillover": {},
-          "gap": 1.7763568394002505e-15,
+          "gap": -1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 1.7679910144980493,
-          "adjusted_gap": 1.7763568394002505e-15,
+          "pre_error": 1.767991014498049,
+          "adjusted_gap": -1.7763568394002505e-15,
           "lower_at_radius": -0.24640768904789212,
           "upper_at_radius": 1.762107615774866
         },
@@ -8044,18 +8044,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.029698718376274105,
-            "Edmonton": 0.016688731355514918,
-            "St. Catharines-Niagara": 0.01969925432225336,
-            "St. John's": 0.0063142799567980565,
-            "Toronto and Oshawa": 0.3484055457461316,
-            "Victoria": 0.5791934702430279
+            "Charlottetown": 0.029698718376274184,
+            "Edmonton": 0.016688731355514963,
+            "St. Catharines-Niagara": 0.01969925432225341,
+            "St. John's": 0.006314279956798054,
+            "Toronto and Oshawa": 0.34840554574613153,
+            "Victoria": 0.5791934702430278
           },
           "spillover": {},
-          "gap": 0.0,
+          "gap": -1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 1.777991014498049,
-          "adjusted_gap": 0.0,
+          "pre_error": 1.7779910144980493,
+          "adjusted_gap": -1.7763568394002505e-15,
           "lower_at_radius": -0.28847073352326724,
           "upper_at_radius": 1.7834937384749248
         },
@@ -8067,18 +8067,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.03325154302467857,
-            "Edmonton": 0.01853480088439085,
-            "St. Catharines-Niagara": 0.023167221107656993,
-            "St. John's": 0.004590117497482561,
+            "Charlottetown": 0.03325154302467859,
+            "Edmonton": 0.018534800884390856,
+            "St. Catharines-Niagara": 0.023167221107657003,
+            "St. John's": 0.00459011749748256,
             "Toronto and Oshawa": 0.3464497833816914,
-            "Victoria": 0.5740065341040996
+            "Victoria": 0.5740065341040995
           },
           "spillover": {},
-          "gap": 1.7763568394002505e-15,
+          "gap": -1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 1.7879910144980489,
-          "adjusted_gap": 1.7763568394002505e-15,
+          "pre_error": 1.78799101449805,
+          "adjusted_gap": -1.7763568394002505e-15,
           "lower_at_radius": -0.33053377799864236,
           "upper_at_radius": 1.8048798611749843
         },
@@ -8090,18 +8090,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.03665703130592342,
-            "Edmonton": 0.020269585008446864,
-            "St. Catharines-Niagara": 0.026748019673964216,
-            "St. John's": 0.0029284046800801583,
-            "Toronto and Oshawa": 0.3444091649592322,
-            "Victoria": 0.568987794372353
+            "Charlottetown": 0.03665703130592349,
+            "Edmonton": 0.0202695850084469,
+            "St. Catharines-Niagara": 0.026748019673964264,
+            "St. John's": 0.002928404680080157,
+            "Toronto and Oshawa": 0.3444091649592321,
+            "Victoria": 0.5689877943723529
           },
           "spillover": {},
-          "gap": 0.0,
+          "gap": 1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 1.797991014498049,
-          "adjusted_gap": 0.0,
+          "pre_error": 1.7979910144980495,
+          "adjusted_gap": 1.7763568394002505e-15,
           "lower_at_radius": -0.37259682247401216,
           "upper_at_radius": 1.826265983875044
         },
@@ -8113,17 +8113,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.03992757987869353,
-            "Edmonton": 0.021902447113021865,
-            "St. Catharines-Niagara": 0.03043215652609649,
-            "St. John's": 0.0013238870863459787,
-            "Toronto and Oshawa": 0.34229083013889844,
-            "Victoria": 0.5641230992569437
+            "Charlottetown": 0.039927579878693574,
+            "Edmonton": 0.02190244711302189,
+            "St. Catharines-Niagara": 0.030432156526096526,
+            "St. John's": 0.0013238870863459783,
+            "Toronto and Oshawa": 0.3422908301388984,
+            "Victoria": 0.5641230992569436
           },
           "spillover": {},
           "gap": -1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 1.807991014498049,
+          "pre_error": 1.8079910144980489,
           "adjusted_gap": -1.7763568394002505e-15,
           "lower_at_radius": -0.4146598669493837,
           "upper_at_radius": 1.8476521065751017
@@ -8136,9 +8136,9 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.04273761777367409,
-            "Edmonton": 0.02325853729309832,
-            "St. Catharines-Niagara": 0.03394382197299161,
+            "Charlottetown": 0.042737617773674075,
+            "Edmonton": 0.02325853729309831,
+            "St. Catharines-Niagara": 0.033943821972991596,
             "Toronto and Oshawa": 0.3401646577954712,
             "Victoria": 0.5598953651647649
           },
@@ -8158,17 +8158,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.04357063451136497,
-            "Edmonton": 0.02352547876665798,
-            "St. Catharines-Niagara": 0.03598296238342912,
-            "Toronto and Oshawa": 0.3383636583133425,
+            "Charlottetown": 0.04357063451136491,
+            "Edmonton": 0.023525478766657948,
+            "St. Catharines-Niagara": 0.035982962383429073,
+            "Toronto and Oshawa": 0.33836365831334253,
             "Victoria": 0.5585572660252053
           },
           "spillover": {},
-          "gap": 0.0,
+          "gap": -1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 1.827991014498049,
-          "adjusted_gap": 0.0,
+          "pre_error": 1.8279910144980507,
+          "adjusted_gap": -1.7763568394002505e-15,
           "lower_at_radius": -0.4646058226052201,
           "upper_at_radius": 1.8904243519752209
         },
@@ -8180,8 +8180,8 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.04439569711643072,
-            "Edmonton": 0.023783608402452104,
+            "Charlottetown": 0.044395697116430724,
+            "Edmonton": 0.023783608402452108,
             "St. Catharines-Niagara": 0.03804891584699646,
             "Toronto and Oshawa": 0.33654792138363787,
             "Victoria": 0.5572238572504827
@@ -8202,16 +8202,16 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.04521313757261033,
-            "Edmonton": 0.024033293982485895,
-            "St. Catharines-Niagara": 0.040140563260199026,
-            "Toronto and Oshawa": 0.3347180621071069,
-            "Victoria": 0.5558949430775979
+            "Charlottetown": 0.04521313757261026,
+            "Edmonton": 0.024033293982485854,
+            "St. Catharines-Niagara": 0.04014056326019896,
+            "Toronto and Oshawa": 0.334718062107107,
+            "Victoria": 0.555894943077598
           },
           "spillover": {},
           "gap": 1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 1.847991014498048,
+          "pre_error": 1.8479910144980465,
           "adjusted_gap": 1.7763568394002505e-15,
           "lower_at_radius": -0.4892374237958812,
           "upper_at_radius": 1.9331965973753373
@@ -8224,16 +8224,16 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.046023269642353926,
-            "Edmonton": 0.024274883102648775,
-            "St. Catharines-Niagara": 0.042256846942754805,
-            "Toronto and Oshawa": 0.3328746618240253,
-            "Victoria": 0.5545703384882171
+            "Charlottetown": 0.046023269642353704,
+            "Edmonton": 0.02427488310264866,
+            "St. Catharines-Niagara": 0.042256846942754604,
+            "Toronto and Oshawa": 0.3328746618240256,
+            "Victoria": 0.5545703384882174
           },
           "spillover": {},
           "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 1.8579910144980483,
+          "pre_error": 1.857991014498049,
           "adjusted_gap": 0.0,
           "lower_at_radius": -0.5015532243912126,
           "upper_at_radius": 1.9545827200753978
@@ -8246,17 +8246,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.046826390100020335,
-            "Edmonton": 0.024508704538890286,
-            "St. Catharines-Niagara": 0.044396766480534984,
-            "Toronto and Oshawa": 0.3310182703990696,
-            "Victoria": 0.5532498684814847
+            "Charlottetown": 0.046826390100020245,
+            "Edmonton": 0.02450870453889024,
+            "St. Catharines-Niagara": 0.0443967664805349,
+            "Toronto and Oshawa": 0.3310182703990698,
+            "Victoria": 0.5532498684814848
           },
           "spillover": {},
-          "gap": 3.552713678800501e-15,
+          "gap": 1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 1.8679910144980483,
-          "adjusted_gap": 3.552713678800501e-15,
+          "pre_error": 1.8679910144980503,
+          "adjusted_gap": 1.7763568394002505e-15,
           "lower_at_radius": -0.5138690249865476,
           "upper_at_radius": 1.9759688427754556
         },
@@ -8268,17 +8268,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.047622779866258756,
-            "Edmonton": 0.02473506950392233,
-            "St. Catharines-Niagara": 0.04655937490161226,
-            "Toronto and Oshawa": 0.3291494083231021,
+            "Charlottetown": 0.04762277986625878,
+            "Edmonton": 0.024735069503922343,
+            "St. Catharines-Niagara": 0.046559374901612285,
+            "Toronto and Oshawa": 0.329149408323102,
             "Victoria": 0.5519333674051047
           },
           "spillover": {},
-          "gap": -1.7763568394002505e-15,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 1.8779910144980492,
-          "adjusted_gap": -1.7763568394002505e-15,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.5261848255818773,
           "upper_at_radius": 1.9973549654755134
         },
@@ -8290,17 +8290,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.04841270505269099,
-            "Edmonton": 0.02495427280455146,
-            "St. Catharines-Niagara": 0.04874377515468338,
-            "Toronto and Oshawa": 0.32726856864875914,
-            "Victoria": 0.550620678339315
+            "Charlottetown": 0.04841270505269087,
+            "Edmonton": 0.0249542728045514,
+            "St. Catharines-Niagara": 0.04874377515468327,
+            "Toronto and Oshawa": 0.3272685686487593,
+            "Victoria": 0.5506206783393152
           },
           "spillover": {},
-          "gap": 1.7763568394002505e-15,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 1.887991014498048,
-          "adjusted_gap": 1.7763568394002505e-15,
+          "pre_error": 1.8879910144980483,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.538500626177207,
           "upper_at_radius": 2.0187410881755747
         },
@@ -8312,17 +8312,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.0491964179250586,
-            "Edmonton": 0.025166593908683848,
-            "St. Catharines-Niagara": 0.05094911686233394,
-            "Toronto and Oshawa": 0.3253762187749794,
+            "Charlottetown": 0.049196417925058536,
+            "Edmonton": 0.025166593908683813,
+            "St. Catharines-Niagara": 0.050949116862333874,
+            "Toronto and Oshawa": 0.3253762187749795,
             "Victoria": 0.5493116525289442
           },
           "spillover": {},
-          "gap": 1.7763568394002505e-15,
+          "gap": -1.7763568394002505e-15,
           "correction": 0.0,
           "pre_error": 1.897991014498049,
-          "adjusted_gap": 1.7763568394002505e-15,
+          "adjusted_gap": -1.7763568394002505e-15,
           "lower_at_radius": -0.5508164267725402,
           "upper_at_radius": 2.0401272108756316
         },
@@ -8334,17 +8334,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.04997415779216793,
-            "Edmonton": 0.02537229793012542,
-            "St. Catharines-Niagara": 0.053174593324444776,
-            "Toronto and Oshawa": 0.32347280209404106,
+            "Charlottetown": 0.04997415779216785,
+            "Edmonton": 0.02537229793012538,
+            "St. Catharines-Niagara": 0.05317459332444469,
+            "Toronto and Oshawa": 0.3234728020940412,
             "Victoria": 0.5480061488592207
           },
           "spillover": {},
-          "gap": 3.552713678800501e-15,
+          "gap": -1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 1.9079910144980472,
-          "adjusted_gap": 3.552713678800501e-15,
+          "pre_error": 1.9079910144980508,
+          "adjusted_gap": -1.7763568394002505e-15,
           "lower_at_radius": -0.5631322273678734,
           "upper_at_radius": 2.061513333575692
         },
@@ -8356,17 +8356,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.050687515911390216,
-            "Edmonton": 0.025902365787919962,
-            "St. Catharines-Niagara": 0.05509975056555165,
-            "Toronto and Oshawa": 0.32176403351969207,
+            "Charlottetown": 0.05068751591139016,
+            "Edmonton": 0.025902365787919938,
+            "St. Catharines-Niagara": 0.055099750565551595,
+            "Toronto and Oshawa": 0.3217640335196921,
             "Victoria": 0.5465463342154462
           },
           "spillover": {},
-          "gap": 1.7763568394002505e-15,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 1.917991014498048,
-          "adjusted_gap": 1.7763568394002505e-15,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.5754480279632048,
           "upper_at_radius": 2.0827905284136583
         },
@@ -8378,16 +8378,16 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.051302785223112594,
-            "Edmonton": 0.0269480650080712,
-            "St. Catharines-Niagara": 0.056539315495709654,
-            "Toronto and Oshawa": 0.32036883677987565,
-            "Victoria": 0.5448409974932309
+            "Charlottetown": 0.051302785223112456,
+            "Edmonton": 0.026948065008071127,
+            "St. Catharines-Niagara": 0.0565393154957095,
+            "Toronto and Oshawa": 0.3203688367798758,
+            "Victoria": 0.5448409974932311
           },
           "spillover": {},
           "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 1.9279910144980499,
+          "pre_error": 1.927991014498047,
           "adjusted_gap": 0.0,
           "lower_at_radius": -0.5877638285585363,
           "upper_at_radius": 2.103899230565337
@@ -8400,17 +8400,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.05191013681695089,
-            "Edmonton": 0.028002049269340447,
-            "St. Catharines-Niagara": 0.057983269931499874,
-            "Toronto and Oshawa": 0.31897250254764775,
-            "Victoria": 0.543132041434561
+            "Charlottetown": 0.05191013681695067,
+            "Edmonton": 0.028002049269340325,
+            "St. Catharines-Niagara": 0.057983269931499624,
+            "Toronto and Oshawa": 0.3189725025476481,
+            "Victoria": 0.5431320414345613
           },
           "spillover": {},
-          "gap": 1.7763568394002505e-15,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 1.9379910144980492,
-          "adjusted_gap": 1.7763568394002505e-15,
+          "pre_error": 1.9379910144980486,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.6000796291538659,
           "upper_at_radius": 2.125007932717015
         },
@@ -8422,16 +8422,16 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.05250985850652752,
-            "Edmonton": 0.029064017405693622,
-            "St. Catharines-Niagara": 0.059431454311855016,
-            "Toronto and Oshawa": 0.31757507217151515,
-            "Victoria": 0.5414195976044086
+            "Charlottetown": 0.05250985850652758,
+            "Edmonton": 0.029064017405693657,
+            "St. Catharines-Niagara": 0.05943145431185509,
+            "Toronto and Oshawa": 0.317575072171515,
+            "Victoria": 0.5414195976044085
           },
           "spillover": {},
           "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 1.947991014498051,
+          "pre_error": 1.9479910144980488,
           "adjusted_gap": 0.0,
           "lower_at_radius": -0.6123954297492009,
           "upper_at_radius": 2.1461166348686946
@@ -8444,17 +8444,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.0531022243228777,
-            "Edmonton": 0.030133682673092976,
-            "St. Catharines-Niagara": 0.06088371671663988,
-            "Toronto and Oshawa": 0.31617658501992035,
+            "Charlottetown": 0.053102224322877686,
+            "Edmonton": 0.03013368267309297,
+            "St. Catharines-Niagara": 0.06088371671663986,
+            "Toronto and Oshawa": 0.3161765850199204,
             "Victoria": 0.539703791267469
           },
           "spillover": {},
-          "gap": 1.7763568394002505e-15,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 1.9579910144980477,
-          "adjusted_gap": 1.7763568394002505e-15,
+          "pre_error": 1.9579910144980495,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.6247112303445306,
           "upper_at_radius": 2.1672253370203722
         },
@@ -8466,17 +8466,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.05368749532970159,
-            "Edmonton": 0.031210771896424575,
-            "St. Catharines-Niagara": 0.062339912414683445,
-            "Toronto and Oshawa": 0.3147770785983645,
+            "Charlottetown": 0.05368749532970158,
+            "Edmonton": 0.031210771896424565,
+            "St. Catharines-Niagara": 0.06233991241468343,
+            "Toronto and Oshawa": 0.31477707859836446,
             "Victoria": 0.5379847417608258
           },
           "spillover": {},
-          "gap": 0.0,
+          "gap": 1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 1.9679910144980497,
-          "adjusted_gap": 0.0,
+          "pre_error": 1.967991014498048,
+          "adjusted_gap": 1.7763568394002505e-15,
           "lower_at_radius": -0.6370270309398638,
           "upper_at_radius": 2.18833403917205
         },
@@ -8488,17 +8488,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.054265920381424165,
-            "Edmonton": 0.0322950246762674,
-            "St. Catharines-Niagara": 0.06379990344351692,
-            "Toronto and Oshawa": 0.3133765886583142,
-            "Victoria": 0.5362625628404775
+            "Charlottetown": 0.054265920381424256,
+            "Edmonton": 0.03229502467626746,
+            "St. Catharines-Niagara": 0.06379990344351703,
+            "Toronto and Oshawa": 0.313376588658314,
+            "Victoria": 0.5362625628404774
           },
           "spillover": {},
-          "gap": 0.0,
+          "gap": 1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 1.9779910144980482,
-          "adjusted_gap": 0.0,
+          "pre_error": 1.9779910144980477,
+          "adjusted_gap": 1.7763568394002505e-15,
           "lower_at_radius": -0.6493428315351935,
           "upper_at_radius": 2.209442741323728
         },
@@ -8510,16 +8510,16 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.05483773682869418,
-            "Edmonton": 0.033386192650668875,
-            "St. Catharines-Niagara": 0.06526355821825543,
-            "Toronto and Oshawa": 0.311975149298553,
-            "Victoria": 0.5345373630038284
+            "Charlottetown": 0.05483773682869398,
+            "Edmonton": 0.03338619265066875,
+            "St. Catharines-Niagara": 0.06526355821825518,
+            "Toronto and Oshawa": 0.3119751492985533,
+            "Victoria": 0.5345373630038286
           },
           "spillover": {},
           "gap": -1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 1.9879910144980497,
+          "pre_error": 1.9879910144980486,
           "adjusted_gap": -1.7763568394002505e-15,
           "lower_at_radius": -0.6616586321305249,
           "upper_at_radius": 2.230551443475408
@@ -8532,17 +8532,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.05540317117551713,
-            "Edmonton": 0.03448403880752075,
-            "St. Catharines-Niagara": 0.06673075116728393,
-            "Toronto and Oshawa": 0.3105727930595939,
+            "Charlottetown": 0.05540317117551708,
+            "Edmonton": 0.03448403880752072,
+            "St. Catharines-Niagara": 0.06673075116728387,
+            "Toronto and Oshawa": 0.31057279305959395,
             "Victoria": 0.5328092457900843
           },
           "spillover": {},
-          "gap": 1.7763568394002505e-15,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 1.9979910144980482,
-          "adjusted_gap": 1.7763568394002505e-15,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.6739744327258581,
           "upper_at_radius": 2.2516601456270866
         },
@@ -8554,9 +8554,9 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.05596243969185763,
-            "Edmonton": 0.035588336843540826,
-            "St. Catharines-Niagara": 0.06820136239264245,
+            "Charlottetown": 0.055962439691857636,
+            "Edmonton": 0.03558833684354083,
+            "St. Catharines-Niagara": 0.06820136239264246,
             "Toronto and Oshawa": 0.30916955101168236,
             "Victoria": 0.5310783100602768
           },
@@ -8576,17 +8576,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.056515748985182815,
-            "Edmonton": 0.03669887056621172,
-            "St. Catharines-Niagara": 0.0696752773531647,
-            "Toronto and Oshawa": 0.3077654528369097,
-            "Victoria": 0.5293446502585311
+            "Charlottetown": 0.05651574898518273,
+            "Edmonton": 0.03669887056621166,
+            "St. Catharines-Niagara": 0.06967527735316459,
+            "Toronto and Oshawa": 0.30776545283690976,
+            "Victoria": 0.5293446502585312
           },
           "spillover": {},
-          "gap": -3.552713678800501e-15,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.01799101449805,
-          "adjusted_gap": -3.552713678800501e-15,
+          "pre_error": 2.017991014498049,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.6986060339165192,
           "upper_at_radius": 2.2938775499304427
         },
@@ -8598,17 +8598,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.05706329653412766,
-            "Edmonton": 0.03781543333535842,
-            "St. Catharines-Niagara": 0.0711523865686202,
-            "Toronto and Oshawa": 0.30636052690588106,
-            "Victoria": 0.5276083566560128
+            "Charlottetown": 0.057063296534127575,
+            "Edmonton": 0.03781543333535836,
+            "St. Catharines-Niagara": 0.07115238656862011,
+            "Toronto and Oshawa": 0.30636052690588117,
+            "Victoria": 0.5276083566560129
           },
           "spillover": {},
-          "gap": 1.7763568394002505e-15,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.027991014498049,
-          "adjusted_gap": 1.7763568394002505e-15,
+          "pre_error": 2.0279910144980478,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.7109218345118524,
           "upper_at_radius": 2.3149862520821216
         },
@@ -8620,17 +8620,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.057586696700375986,
-            "Edmonton": 0.03904230638908651,
-            "St. Catharines-Niagara": 0.07253169273260797,
-            "Toronto and Oshawa": 0.30501960384103854,
-            "Victoria": 0.5258197003368908
+            "Charlottetown": 0.05758669670037591,
+            "Edmonton": 0.039042306389086456,
+            "St. Catharines-Niagara": 0.07253169273260787,
+            "Toronto and Oshawa": 0.30501960384103866,
+            "Victoria": 0.525819700336891
           },
           "spillover": {},
-          "gap": 0.0,
+          "gap": 1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 2.03799101449805,
-          "adjusted_gap": 0.0,
+          "pre_error": 2.0379910144980484,
+          "adjusted_gap": 1.7763568394002505e-15,
           "lower_at_radius": -0.7232376351071856,
           "upper_at_radius": 2.336063465360158
         },
@@ -8642,16 +8642,16 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.05782960320327545,
-            "Edmonton": 0.04182188232350046,
-            "St. Catharines-Niagara": 0.07242014891253673,
-            "Toronto and Oshawa": 0.3046374176788609,
+            "Charlottetown": 0.05782960320327541,
+            "Edmonton": 0.04182188232350043,
+            "St. Catharines-Niagara": 0.07242014891253669,
+            "Toronto and Oshawa": 0.30463741767886093,
             "Victoria": 0.5232909478818264
           },
           "spillover": {},
           "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.047991014498048,
+          "pre_error": 2.04799101449805,
           "adjusted_gap": 0.0,
           "lower_at_radius": -0.7355534357025171,
           "upper_at_radius": 2.3566776939595298
@@ -8664,17 +8664,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.05806361266606126,
-            "Edmonton": 0.044626962353161645,
-            "St. Catharines-Niagara": 0.07229236407546041,
-            "Toronto and Oshawa": 0.30426680172487885,
-            "Victoria": 0.5207502591804379
+            "Charlottetown": 0.05806361266606116,
+            "Edmonton": 0.04462696235316157,
+            "St. Catharines-Niagara": 0.07229236407546029,
+            "Toronto and Oshawa": 0.304266801724879,
+            "Victoria": 0.520750259180438
           },
           "spillover": {},
-          "gap": 1.7763568394002505e-15,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.0579910144980484,
-          "adjusted_gap": 1.7763568394002505e-15,
+          "pre_error": 2.057991014498049,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.7478692362978467,
           "upper_at_radius": 2.3772919225589004
         },
@@ -8686,17 +8686,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.05828900340222089,
-            "Edmonton": 0.04745674866963047,
-            "St. Catharines-Niagara": 0.07214884626607965,
-            "Toronto and Oshawa": 0.30390739404467915,
-            "Victoria": 0.5181980076173898
+            "Charlottetown": 0.058289003402220756,
+            "Edmonton": 0.047456748669630365,
+            "St. Catharines-Niagara": 0.0721488462660795,
+            "Toronto and Oshawa": 0.3039073940446793,
+            "Victoria": 0.5181980076173899
           },
           "spillover": {},
-          "gap": 1.7763568394002505e-15,
+          "gap": -1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 2.067991014498049,
-          "adjusted_gap": 1.7763568394002505e-15,
+          "pre_error": 2.067991014498048,
+          "adjusted_gap": -1.7763568394002505e-15,
           "lower_at_radius": -0.7601850368931782,
           "upper_at_radius": 2.3979061511582715
         },
@@ -8708,11 +8708,11 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.05850604223691801,
-            "Edmonton": 0.050310476396689695,
-            "St. Catharines-Niagara": 0.07199008255784428,
-            "Toronto and Oshawa": 0.3035588476439068,
-            "Victoria": 0.5156345511646413
+            "Charlottetown": 0.05850604223691791,
+            "Edmonton": 0.05031047639668961,
+            "St. Catharines-Niagara": 0.07199008255784417,
+            "Toronto and Oshawa": 0.30355884764390695,
+            "Victoria": 0.5156345511646414
           },
           "spillover": {},
           "gap": 1.7763568394002505e-15,
@@ -8730,16 +8730,16 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.058714985093711036,
-            "Edmonton": 0.053187411908465605,
-            "St. Catharines-Niagara": 0.07181654012397302,
-            "Toronto and Oshawa": 0.3032208297052636,
-            "Victoria": 0.5130602331685867
+            "Charlottetown": 0.05871498509371102,
+            "Edmonton": 0.05318741190846559,
+            "St. Catharines-Niagara": 0.07181654012397301,
+            "Toronto and Oshawa": 0.30322082970526365,
+            "Victoria": 0.5130602331685868
           },
           "spillover": {},
           "gap": -1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 2.0879910144980496,
+          "pre_error": 2.0879910144980482,
           "adjusted_gap": -1.7763568394002505e-15,
           "lower_at_radius": -0.7848166380838428,
           "upper_at_radius": 2.439134608357013
@@ -8752,16 +8752,16 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.05891607754568076,
-            "Edmonton": 0.05608685124958231,
-            "St. Catharines-Niagara": 0.07162866724350311,
-            "Toronto and Oshawa": 0.30289302087179065,
-            "Victoria": 0.5104753830894431
+            "Charlottetown": 0.058916077545680665,
+            "Edmonton": 0.05608685124958222,
+            "St. Catharines-Niagara": 0.07162866724350299,
+            "Toronto and Oshawa": 0.3028930208717908,
+            "Victoria": 0.5104753830894432
           },
           "spillover": {},
           "gap": 1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 2.097991014498048,
+          "pre_error": 2.0979910144980485,
           "adjusted_gap": 1.7763568394002505e-15,
           "lower_at_radius": -0.797132438679176,
           "upper_at_radius": 2.4597488369563854
@@ -8774,10 +8774,10 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.05910955533345364,
-            "Edmonton": 0.059008118650195125,
-            "St. Catharines-Niagara": 0.07142689424691283,
-            "Toronto and Oshawa": 0.30257511457320285,
+            "Charlottetown": 0.05910955533345365,
+            "Edmonton": 0.05900811865019514,
+            "St. Catharines-Niagara": 0.07142689424691284,
+            "Toronto and Oshawa": 0.3025751145732028,
             "Victoria": 0.5078803171962356
           },
           "spillover": {},
@@ -8796,9 +8796,9 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.05929564485242707,
-            "Edmonton": 0.06195056512933016,
-            "St. Catharines-Niagara": 0.07121163440552043,
+            "Charlottetown": 0.05929564485242706,
+            "Edmonton": 0.06195056512933015,
+            "St. Catharines-Niagara": 0.07121163440552042,
             "Toronto and Oshawa": 0.30226681639227226,
             "Victoria": 0.5052753392204501
           },
@@ -8818,17 +8818,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.05947456361130246,
-            "Edmonton": 0.06491356718045271,
-            "St. Catharines-Niagara": 0.0709832847685101,
-            "Toronto and Oshawa": 0.3019678434685279,
-            "Victoria": 0.5026607409712068
+            "Charlottetown": 0.05947456361130248,
+            "Edmonton": 0.06491356718045273,
+            "St. Catharines-Niagara": 0.07098328476851012,
+            "Toronto and Oshawa": 0.30196784346852784,
+            "Victoria": 0.5026607409712067
           },
           "spillover": {},
-          "gap": 1.7763568394002505e-15,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.1279910144980483,
-          "adjusted_gap": 1.7763568394002505e-15,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.8340798404651704,
           "upper_at_radius": 2.5215915227544983
         },
@@ -8840,17 +8840,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.05964652066388607,
-            "Edmonton": 0.06789652553368081,
-            "St. Catharines-Niagara": 0.07074222695115831,
-            "Toronto and Oshawa": 0.30167792393671655,
-            "Victoria": 0.5000368029145582
+            "Charlottetown": 0.05964652066388601,
+            "Edmonton": 0.06789652553368074,
+            "St. Catharines-Niagara": 0.07074222695115823,
+            "Toronto and Oshawa": 0.30167792393671666,
+            "Victoria": 0.5000368029145584
           },
           "spillover": {},
-          "gap": 0.0,
+          "gap": 1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 2.1379910144980503,
-          "adjusted_gap": 0.0,
+          "pre_error": 2.137991014498047,
+          "adjusted_gap": 1.7763568394002505e-15,
           "lower_at_radius": -0.8463956410605018,
           "upper_at_radius": 2.5422057513538676
         },
@@ -8862,10 +8862,10 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.059811717015952365,
-            "Edmonton": 0.0708988639894739,
-            "St. Catharines-Niagara": 0.07048882787753863,
-            "Toronto and Oshawa": 0.30139679639769545,
+            "Charlottetown": 0.05981171701595232,
+            "Edmonton": 0.07089886398947386,
+            "St. Catharines-Niagara": 0.07048882787753859,
+            "Toronto and Oshawa": 0.3013967963976955,
             "Victoria": 0.49740379471933954
           },
           "spillover": {},
@@ -8884,17 +8884,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.05997034600883892,
-            "Edmonton": 0.07392002831903041,
-            "St. Catharines-Niagara": 0.07022344048075138,
-            "Toronto and Oshawa": 0.30112420941958395,
-            "Victoria": 0.4947619757717953
+            "Charlottetown": 0.059970346008838805,
+            "Edmonton": 0.07392002831903026,
+            "St. Catharines-Niagara": 0.07022344048075124,
+            "Toronto and Oshawa": 0.3011242094195841,
+            "Victoria": 0.4947619757717955
           },
           "spillover": {},
-          "gap": 0.0,
+          "gap": -1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 2.1579910144980494,
-          "adjusted_gap": 0.0,
+          "pre_error": 2.157991014498049,
+          "adjusted_gap": -1.7763568394002505e-15,
           "lower_at_radius": -0.8710272422511647,
           "upper_at_radius": 2.583434208552611
         },
@@ -8906,17 +8906,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.06012259368130605,
-            "Edmonton": 0.07695948522698369,
-            "St. Catharines-Niagara": 0.06994640436347703,
-            "Toronto and Oshawa": 0.3008599210671808,
-            "Victoria": 0.49211159566105245
+            "Charlottetown": 0.06012259368130597,
+            "Edmonton": 0.07695948522698359,
+            "St. Catharines-Niagara": 0.06994640436347693,
+            "Toronto and Oshawa": 0.3008599210671809,
+            "Victoria": 0.4921115956610525
           },
           "spillover": {},
-          "gap": 0.0,
+          "gap": -1.7763568394002505e-15,
           "correction": 0.0,
-          "pre_error": 2.1679910144980483,
-          "adjusted_gap": 0.0,
+          "pre_error": 2.1679910144980497,
+          "adjusted_gap": -1.7763568394002505e-15,
           "lower_at_radius": -0.8833430428464979,
           "upper_at_radius": 2.604048437151983
         },
@@ -8928,9 +8928,9 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.060268639111088956,
-            "Edmonton": 0.08001672137231729,
-            "St. Catharines-Niagara": 0.069658046421459,
+            "Charlottetown": 0.060268639111088915,
+            "Edmonton": 0.08001672137231723,
+            "St. Catharines-Niagara": 0.06965804642145895,
             "Toronto and Oshawa": 0.300603698457791,
             "Victoria": 0.48945289463734365
           },
@@ -8950,16 +8950,16 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.06040865473745681,
-            "Edmonton": 0.08309124244372239,
-            "St. Catharines-Niagara": 0.06935868143231623,
-            "Toronto and Oshawa": 0.30035531734175186,
-            "Victoria": 0.48678610404475275
+            "Charlottetown": 0.06040865473745672,
+            "Edmonton": 0.08309124244372226,
+            "St. Catharines-Niagara": 0.06935868143231613,
+            "Toronto and Oshawa": 0.300355317341752,
+            "Victoria": 0.4867861040447529
           },
           "spillover": {},
           "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.1879910144980483,
+          "pre_error": 2.187991014498048,
           "adjusted_gap": 0.0,
           "lower_at_radius": -0.907974644037159,
           "upper_at_radius": 2.6452768943507246
@@ -9725,9 +9725,9 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.0019763365741893367,
-            "Ottawa-Gatineau": 0.000427309793593417,
-            "St. Catharines-Niagara": 0.0004947402991707487,
+            "Charlottetown": 0.00197633657418935,
+            "Ottawa-Gatineau": 0.00042730979359341994,
+            "St. Catharines-Niagara": 0.0004947402991707521,
             "Toronto and Oshawa": 0.30660329508263195,
             "Victoria": 0.6904983182504146
           },
@@ -9747,17 +9747,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.009875246403564974,
-            "Ottawa-Gatineau": 0.002061237138164765,
-            "St. Catharines-Niagara": 0.0025497942985087726,
+            "Charlottetown": 0.00987524640356502,
+            "Ottawa-Gatineau": 0.0020612371381647744,
+            "St. Catharines-Niagara": 0.0025497942985087843,
             "Toronto and Oshawa": 0.3064341684902665,
             "Victoria": 0.6790795536694949
           },
           "spillover": {},
-          "gap": 0.0,
+          "gap": 4.440892098500626e-16,
           "correction": 0.0,
           "pre_error": 2.1337989558116766,
-          "adjusted_gap": 0.0,
+          "adjusted_gap": 4.440892098500626e-16,
           "lower_at_radius": -0.0422187988091145,
           "upper_at_radius": 2.6377902621298994
         },
@@ -9769,17 +9769,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.01757299690375677,
-            "Ottawa-Gatineau": 0.003538157766469975,
-            "St. Catharines-Niagara": 0.004673815720908386,
+            "Charlottetown": 0.01757299690375684,
+            "Ottawa-Gatineau": 0.003538157766469989,
+            "St. Catharines-Niagara": 0.004673815720908405,
             "Toronto and Oshawa": 0.30615246150042963,
-            "Victoria": 0.6680625681084352
+            "Victoria": 0.6680625681084351
           },
           "spillover": {},
-          "gap": 4.440892098500626e-16,
+          "gap": -4.440892098500626e-16,
           "correction": 0.0,
           "pre_error": 2.143798955811677,
-          "adjusted_gap": 4.440892098500626e-16,
+          "adjusted_gap": -4.440892098500626e-16,
           "lower_at_radius": -0.07609894678715223,
           "upper_at_radius": 2.656483226906306
         },
@@ -9791,17 +9791,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.02508097943826869,
-            "Ottawa-Gatineau": 0.004866962743044109,
-            "St. Catharines-Niagara": 0.006862899040390362,
+            "Charlottetown": 0.025080979438268716,
+            "Ottawa-Gatineau": 0.004866962743044114,
+            "St. Catharines-Niagara": 0.006862899040390369,
             "Toronto and Oshawa": 0.3057645493791172,
             "Victoria": 0.6574246093991798
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.1537989558116766,
-          "adjusted_gap": -4.440892098500626e-16,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.10997909476518775,
           "upper_at_radius": 2.675176191682718
         },
@@ -9813,9 +9813,9 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.03240974120322509,
-            "Ottawa-Gatineau": 0.006055884251976691,
-            "St. Catharines-Niagara": 0.009113428153540477,
+            "Charlottetown": 0.03240974120322511,
+            "Ottawa-Gatineau": 0.0060558842519766965,
+            "St. Catharines-Niagara": 0.009113428153540484,
             "Toronto and Oshawa": 0.3052763349474238,
             "Victoria": 0.647144611443834
           },
@@ -9835,17 +9835,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.0395690620022402,
-            "Ottawa-Gatineau": 0.007112555520409653,
-            "St. Catharines-Niagara": 0.011422050057262802,
-            "Toronto and Oshawa": 0.30469329154920477,
-            "Victoria": 0.6372030408708826
+            "Charlottetown": 0.039569062002240175,
+            "Ottawa-Gatineau": 0.007112555520409649,
+            "St. Catharines-Niagara": 0.011422050057262795,
+            "Toronto and Oshawa": 0.3046932915492048,
+            "Victoria": 0.6372030408708828
           },
           "spillover": {},
-          "gap": 0.0,
+          "gap": -4.440892098500626e-16,
           "correction": 0.0,
-          "pre_error": 2.1737989558116766,
-          "adjusted_gap": 0.0,
+          "pre_error": 2.173798955811677,
+          "adjusted_gap": -4.440892098500626e-16,
           "lower_at_radius": -0.17773939072126277,
           "upper_at_radius": 2.712562121235535
         },
@@ -9857,17 +9857,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.046568022792009445,
-            "Ottawa-Gatineau": 0.008044064319001816,
-            "St. Catharines-Niagara": 0.013785651347945552,
+            "Charlottetown": 0.04656802279200942,
+            "Ottawa-Gatineau": 0.008044064319001813,
+            "St. Catharines-Niagara": 0.013785651347945545,
             "Toronto and Oshawa": 0.30402050141314985,
             "Victoria": 0.6275817601278934
           },
           "spillover": {},
-          "gap": 4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.183798955811677,
-          "adjusted_gap": 4.440892098500626e-16,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.21161953869930183,
           "upper_at_radius": 2.7312550860119438
         },
@@ -9879,9 +9879,9 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.05341506700962648,
-            "Ottawa-Gatineau": 0.008857000828470091,
-            "St. Catharines-Niagara": 0.016201337195402822,
+            "Charlottetown": 0.0534150670096265,
+            "Ottawa-Gatineau": 0.008857000828470095,
+            "St. Catharines-Niagara": 0.01620133719540283,
             "Toronto and Oshawa": 0.30326268997510164,
             "Victoria": 0.6182639049913989
           },
@@ -9901,17 +9901,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.06011805555316628,
-            "Ottawa-Gatineau": 0.009557500552440099,
-            "St. Catharines-Niagara": 0.018666412492799465,
-            "Toronto and Oshawa": 0.3024242566483671,
-            "Victoria": 0.609233774753227
+            "Charlottetown": 0.06011805555316639,
+            "Ottawa-Gatineau": 0.009557500552440116,
+            "St. Catharines-Niagara": 0.0186664124927995,
+            "Toronto and Oshawa": 0.30242425664836703,
+            "Victoria": 0.6092337747532269
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.203798955811677,
-          "adjusted_gap": -4.440892098500626e-16,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.2793798346553773,
           "upper_at_radius": 2.7686410155647656
         },
@@ -9924,8 +9924,8 @@
           "status": "zero",
           "weights": {
             "Charlottetown": 0.06668431616881466,
-            "Ottawa-Gatineau": 0.010151282864559854,
-            "St. Catharines-Niagara": 0.021178364924283825,
+            "Ottawa-Gatineau": 0.010151282864559852,
+            "St. Catharines-Niagara": 0.02117836492428382,
             "Toronto and Oshawa": 0.3015093024636149,
             "Victoria": 0.6004767335787268
           },
@@ -9945,9 +9945,9 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.07312068789738183,
-            "Ottawa-Gatineau": 0.010643685699411985,
-            "St. Catharines-Niagara": 0.023734849726515028,
+            "Charlottetown": 0.07312068789738184,
+            "Ottawa-Gatineau": 0.010643685699411987,
+            "St. Catharines-Niagara": 0.02373484972651503,
             "Toronto and Oshawa": 0.3005216549437133,
             "Victoria": 0.591979121732978
           },
@@ -9967,17 +9967,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.07943356114735696,
-            "Ottawa-Gatineau": 0.011039696829906243,
-            "St. Catharines-Niagara": 0.02633367594962387,
+            "Charlottetown": 0.07943356114735699,
+            "Ottawa-Gatineau": 0.011039696829906246,
+            "St. Catharines-Niagara": 0.02633367594962388,
             "Toronto and Oshawa": 0.2994648905309321,
             "Victoria": 0.5837281755421809
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.233798955811677,
-          "adjusted_gap": -4.440892098500626e-16,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.3810202785894883,
           "upper_at_radius": 2.824719909893993
         },
@@ -9989,11 +9989,11 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.08562891388848179,
-            "Ottawa-Gatineau": 0.011343982116695165,
-            "St. Catharines-Niagara": 0.02897279404825871,
-            "Toronto and Oshawa": 0.2983423548429573,
-            "Victoria": 0.575711955103607
+            "Charlottetown": 0.08562891388848172,
+            "Ottawa-Gatineau": 0.011343982116695154,
+            "St. Catharines-Niagara": 0.028972794048258685,
+            "Toronto and Oshawa": 0.29834235484295735,
+            "Victoria": 0.5757119551036071
           },
           "spillover": {},
           "gap": 0.0,
@@ -10011,17 +10011,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.0917123443970383,
-            "Ottawa-Gatineau": 0.011560911066177123,
-            "St. Catharines-Niagara": 0.031650284654868924,
+            "Charlottetown": 0.09171234439703829,
+            "Ottawa-Gatineau": 0.011560911066177121,
+            "St. Catharines-Niagara": 0.03165028465486892,
             "Toronto and Oshawa": 0.2971571809990519,
             "Victoria": 0.5679192788828638
           },
           "spillover": {},
-          "gap": 4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.2537989558116767,
-          "adjusted_gap": 4.440892098500626e-16,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.4487805745455633,
           "upper_at_radius": 2.862105839446815
         },
@@ -10033,18 +10033,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.0974737370592018,
-            "Ottawa-Gatineau": 0.011696690149433489,
-            "St. Catharines-Niagara": 0.0339424455559364,
-            "St. John's": 0.0004152779557142433,
+            "Charlottetown": 0.09747373705920176,
+            "Ottawa-Gatineau": 0.011696690149433484,
+            "St. Catharines-Niagara": 0.03394244555593639,
+            "St. John's": 0.0004152779557142431,
             "Toronto and Oshawa": 0.29614976905333973,
             "Victoria": 0.5603220802263743
           },
           "spillover": {},
-          "gap": 0.0,
+          "gap": -4.440892098500626e-16,
           "correction": 0.0,
-          "pre_error": 2.263798955811677,
-          "adjusted_gap": 0.0,
+          "pre_error": 2.2637989558116764,
+          "adjusted_gap": -4.440892098500626e-16,
           "lower_at_radius": -0.4826607225236006,
           "upper_at_radius": 2.880168939123971
         },
@@ -10056,18 +10056,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.10250169649009597,
-            "Ottawa-Gatineau": 0.01175857298577096,
-            "St. Catharines-Niagara": 0.03503395698679299,
-            "St. John's": 0.00204697501810682,
-            "Toronto and Oshawa": 0.295780506988315,
+            "Charlottetown": 0.10250169649009601,
+            "Ottawa-Gatineau": 0.011758572985770965,
+            "St. Catharines-Niagara": 0.035033956986793006,
+            "St. John's": 0.0020469750181068202,
+            "Toronto and Oshawa": 0.29578050698831493,
             "Victoria": 0.5528782915309183
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 8.881784197001252e-16,
           "correction": 0.0,
           "pre_error": 2.2737989558116767,
-          "adjusted_gap": -4.440892098500626e-16,
+          "adjusted_gap": 8.881784197001252e-16,
           "lower_at_radius": -0.5165408705016383,
           "upper_at_radius": 2.8965473397652994
         },
@@ -10079,18 +10079,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.10734777836965104,
-            "Ottawa-Gatineau": 0.011744346785470396,
-            "St. Catharines-Niagara": 0.035996033998357053,
-            "St. John's": 0.003839334048696175,
+            "Charlottetown": 0.10734777836965102,
+            "Ottawa-Gatineau": 0.011744346785470395,
+            "St. Catharines-Niagara": 0.03599603399835705,
+            "St. John's": 0.003839334048696174,
             "Toronto and Oshawa": 0.29544795535836993,
             "Victoria": 0.5456245514394553
           },
           "spillover": {},
-          "gap": 0.0,
+          "gap": -4.440892098500626e-16,
           "correction": 0.0,
           "pre_error": 2.283798955811677,
-          "adjusted_gap": 0.0,
+          "adjusted_gap": -4.440892098500626e-16,
           "lower_at_radius": -0.550421018479677,
           "upper_at_radius": 2.912925740406629
         },
@@ -10102,18 +10102,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.11201978741776815,
-            "Ottawa-Gatineau": 0.011657277535502492,
-            "St. Catharines-Niagara": 0.03683423087361046,
-            "St. John's": 0.005785460729566667,
-            "Toronto and Oshawa": 0.29515053884724857,
+            "Charlottetown": 0.11201978741776818,
+            "Ottawa-Gatineau": 0.011657277535502495,
+            "St. Catharines-Niagara": 0.03683423087361047,
+            "St. John's": 0.0057854607295666684,
+            "Toronto and Oshawa": 0.2951505388472485,
             "Victoria": 0.5385527045963037
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.2937989558116767,
-          "adjusted_gap": -4.440892098500626e-16,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.5843011664577134,
           "upper_at_radius": 2.929304141047957
         },
@@ -10125,18 +10125,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.1165250880974704,
-            "Ottawa-Gatineau": 0.011500446991597359,
-            "St. Catharines-Niagara": 0.03755378858367771,
-            "St. John's": 0.007878849644765571,
-            "Toronto and Oshawa": 0.29488677100079674,
-            "Victoria": 0.5316550556816922
+            "Charlottetown": 0.11652508809747043,
+            "Ottawa-Gatineau": 0.011500446991597362,
+            "St. Catharines-Niagara": 0.03755378858367772,
+            "St. John's": 0.007878849644765575,
+            "Toronto and Oshawa": 0.2948867710007967,
+            "Victoria": 0.5316550556816921
           },
           "spillover": {},
-          "gap": 0.0,
+          "gap": 4.440892098500626e-16,
           "correction": 0.0,
           "pre_error": 2.3037989558116765,
-          "adjusted_gap": 0.0,
+          "adjusted_gap": 4.440892098500626e-16,
           "lower_at_radius": -0.6181813144357498,
           "upper_at_radius": 2.945682541689285
         },
@@ -10148,10 +10148,10 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.12087063522630521,
-            "Ottawa-Gatineau": 0.011276765487985993,
-            "St. Catharines-Niagara": 0.03815965657264294,
-            "St. John's": 0.0101133572396468,
+            "Charlottetown": 0.12087063522630526,
+            "Ottawa-Gatineau": 0.011276765487985996,
+            "St. Catharines-Niagara": 0.038159656572642954,
+            "St. John's": 0.010113357239646804,
             "Toronto and Oshawa": 0.2946552480483118,
             "Victoria": 0.5249243374251071
           },
@@ -10171,17 +10171,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.12506300206865578,
-            "Ottawa-Gatineau": 0.01098898369299511,
-            "St. Catharines-Niagara": 0.03865651274963832,
-            "St. John's": 0.012483177005459553,
-            "Toronto and Oshawa": 0.29445464323234827,
-            "Victoria": 0.5183536812509031
+            "Charlottetown": 0.1250630020686558,
+            "Ottawa-Gatineau": 0.010988983692995113,
+            "St. Catharines-Niagara": 0.038656512749638335,
+            "St. John's": 0.012483177005459556,
+            "Toronto and Oshawa": 0.2944546432323482,
+            "Victoria": 0.518353681250903
           },
           "spillover": {},
           "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.323798955811677,
+          "pre_error": 2.3237989558116765,
           "adjusted_gap": 0.0,
           "lower_at_radius": -0.6859416103918248,
           "upper_at_radius": 2.978439342971942
@@ -10194,17 +10194,17 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.1291084061475462,
-            "Ottawa-Gatineau": 0.010639703410333457,
-            "St. Catharines-Niagara": 0.03904878185799308,
-            "St. John's": 0.014982816678431297,
+            "Charlottetown": 0.12910840614754618,
+            "Ottawa-Gatineau": 0.010639703410333453,
+            "St. Catharines-Niagara": 0.03904878185799307,
+            "St. John's": 0.014982816678431292,
             "Toronto and Oshawa": 0.29428370159882483,
             "Victoria": 0.5119365903068711
           },
           "spillover": {},
           "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.3337989558116767,
+          "pre_error": 2.3337989558116763,
           "adjusted_gap": 0.0,
           "lower_at_radius": -0.7198217583698621,
           "upper_at_radius": 2.9948177436132704
@@ -10217,18 +10217,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.1330127329890329,
-            "Ottawa-Gatineau": 0.010231387515243056,
-            "St. Catharines-Niagara": 0.03934065237309493,
-            "St. John's": 0.01760707726510088,
+            "Charlottetown": 0.13301273298903296,
+            "Ottawa-Gatineau": 0.010231387515243062,
+            "St. Catharines-Niagara": 0.03934065237309494,
+            "St. John's": 0.017607077265100888,
             "Toronto and Oshawa": 0.2941412352044214,
-            "Victoria": 0.5056669146531068
+            "Victoria": 0.5056669146531066
           },
           "spillover": {},
-          "gap": 4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.3437989558116765,
-          "adjusted_gap": 4.440892098500626e-16,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.7537019063478998,
           "upper_at_radius": 3.011196144254599
         },
@@ -10240,18 +10240,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.1367815579898349,
-            "Ottawa-Gatineau": 0.009766369105294426,
-            "St. Catharines-Niagara": 0.039536092064640205,
-            "St. John's": 0.020351033725496463,
-            "Toronto and Oshawa": 0.2940261187027839,
-            "Victoria": 0.4995388284119501
+            "Charlottetown": 0.13678155798983493,
+            "Ottawa-Gatineau": 0.00976636910529443,
+            "St. Catharines-Niagara": 0.03953609206464021,
+            "St. John's": 0.02035103372549647,
+            "Toronto and Oshawa": 0.29402611870278383,
+            "Victoria": 0.49953882841195
           },
           "spillover": {},
-          "gap": -4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
           "pre_error": 2.3537989558116768,
-          "adjusted_gap": -4.440892098500626e-16,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.7875820543259375,
           "upper_at_radius": 3.027574544895927
         },
@@ -10263,18 +10263,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.14042016657901016,
-            "Ottawa-Gatineau": 0.009246859937303413,
-            "St. Catharines-Niagara": 0.03963886234483069,
-            "St. John's": 0.023210017163269814,
+            "Charlottetown": 0.14042016657901019,
+            "Ottawa-Gatineau": 0.009246859937303417,
+            "St. Catharines-Niagara": 0.039638862344830696,
+            "St. John's": 0.02321001716326982,
             "Toronto and Oshawa": 0.2939372852750614,
-            "Victoria": 0.49354680870052453
+            "Victoria": 0.4935468087005244
           },
           "spillover": {},
-          "gap": 0.0,
+          "gap": -4.440892098500626e-16,
           "correction": 0.0,
-          "pre_error": 2.363798955811676,
-          "adjusted_gap": 0.0,
+          "pre_error": 2.3637989558116765,
+          "adjusted_gap": -4.440892098500626e-16,
           "lower_at_radius": -0.8214622023039735,
           "upper_at_radius": 3.0439529455372556
         },
@@ -10286,18 +10286,18 @@
           "radius": 0,
           "status": "zero",
           "weights": {
-            "Charlottetown": 0.14393357282695599,
-            "Ottawa-Gatineau": 0.00867495821451014,
-            "St. Catharines-Niagara": 0.03965253151159721,
-            "St. John's": 0.026179598387393224,
+            "Charlottetown": 0.143933572826956,
+            "Ottawa-Gatineau": 0.008674958214510144,
+            "St. Catharines-Niagara": 0.03965253151159722,
+            "St. John's": 0.02617959838739323,
             "Toronto and Oshawa": 0.29387372287383834,
             "Victoria": 0.487685616185705
           },
           "spillover": {},
-          "gap": 4.440892098500626e-16,
+          "gap": 0.0,
           "correction": 0.0,
-          "pre_error": 2.3737989558116768,
-          "adjusted_gap": 4.440892098500626e-16,
+          "pre_error": 2.373798955811677,
+          "adjusted_gap": 0.0,
           "lower_at_radius": -0.8553423502820139,
           "upper_at_radius": 3.0603313461785846
         },
@@ -10349,7 +10349,77 @@
         4.3813374703139045,
         4.596842168483203
       ],
-      "train_months": 42
+      "train_months": 42,
+      "train_weights": {
+        "Charlottetown": 0.4577124988393886,
+        "Ottawa-Gatineau": 0.07498119853431535,
+        "Victoria": 0.4673063026262961
+      },
+      "two_month": {
+        "count": 11,
+        "min": 1.2325239589289894,
+        "max": 4.489089819398554,
+        "median_absolute": 3.0944805969433133,
+        "at_least_actual_gap": 10,
+        "absolute_at_least_actual_min_gap": 11,
+        "rows": [
+          {
+            "start": "2015-07",
+            "end": "2015-08",
+            "gap": 1.2325239589289894
+          },
+          {
+            "start": "2015-08",
+            "end": "2015-09",
+            "gap": 1.7802857610691025
+          },
+          {
+            "start": "2015-09",
+            "end": "2015-10",
+            "gap": 2.2402838617345227
+          },
+          {
+            "start": "2015-10",
+            "end": "2015-11",
+            "gap": 2.4714104749342987
+          },
+          {
+            "start": "2015-11",
+            "end": "2015-12",
+            "gap": 2.789911127273222
+          },
+          {
+            "start": "2015-12",
+            "end": "2016-01",
+            "gap": 3.0944805969433133
+          },
+          {
+            "start": "2016-01",
+            "end": "2016-02",
+            "gap": 3.3757225597572478
+          },
+          {
+            "start": "2016-02",
+            "end": "2016-03",
+            "gap": 3.6578243347625286
+          },
+          {
+            "start": "2016-03",
+            "end": "2016-04",
+            "gap": 3.7462655962167672
+          },
+          {
+            "start": "2016-04",
+            "end": "2016-05",
+            "gap": 4.006172240506426
+          },
+          {
+            "start": "2016-05",
+            "end": "2016-06",
+            "gap": 4.489089819398554
+          }
+        ]
+      }
     },
     "victoria_volatility": {
       "count": 52,
@@ -10686,6 +10756,37 @@
       "zero_no_spillover_at_default": 0,
       "zero_no_spillover_by_actual_slack": 13,
       "zero_slack_median": 0.5842831741983101,
+      "finite_zero_slack_count": 28,
+      "fit_slack_calibration": [
+        {
+          "label": "Best fit",
+          "slack": 0.0,
+          "windows_bracketing_zero": 0,
+          "median_residual_budget": 1.2145185047009428,
+          "median_interval_width": 5.551115123125783e-16
+        },
+        {
+          "label": "Default slack",
+          "slack": 0.1,
+          "windows_bracketing_zero": 0,
+          "median_residual_budget": 0.6728340565667237,
+          "median_interval_width": 0.4723983096278895
+        },
+        {
+          "label": "Actual window's zero-spillover crossing",
+          "slack": 0.49166746588029486,
+          "windows_bracketing_zero": 13,
+          "median_residual_budget": 0.10325658587176362,
+          "median_interval_width": 1.6154308333449956
+        },
+        {
+          "label": "Median crossing among finite rolling windows",
+          "slack": 0.5842831741983101,
+          "windows_bracketing_zero": 14,
+          "median_residual_budget": 0.005335862899921551,
+          "median_interval_width": 1.845669355608738
+        }
+      ],
       "finite_downward": 21,
       "finite_downward_above_actual": 14,
       "fit_gap_min": -0.8045774057268542,
@@ -10702,7 +10803,8 @@
           "upper": -0.23460915403270735,
           "radius": null,
           "status": "wrong_direction",
-          "zero_slack": 0.3033396935595421
+          "zero_slack": 0.3033396935595421,
+          "residual_budget_at_default": 0.23460915403270735
         },
         {
           "start": "2014-03",
@@ -10714,7 +10816,8 @@
           "upper": -0.320086249785696,
           "radius": null,
           "status": "wrong_direction",
-          "zero_slack": 0.3781502974602747
+          "zero_slack": 0.3781502974602747,
+          "residual_budget_at_default": 0.320086249785696
         },
         {
           "start": "2014-04",
@@ -10726,7 +10829,8 @@
           "upper": -0.5275435237285971,
           "radius": null,
           "status": "wrong_direction",
-          "zero_slack": 0.5780068151656036
+          "zero_slack": 0.5780068151656036,
+          "residual_budget_at_default": 0.5275435237285971
         },
         {
           "start": "2014-05",
@@ -10738,7 +10842,8 @@
           "upper": -0.6443681799803649,
           "radius": null,
           "status": "wrong_direction",
-          "zero_slack": 0.7032087652056023
+          "zero_slack": 0.7032087652056023,
+          "residual_budget_at_default": 0.6443681799803649
         },
         {
           "start": "2014-06",
@@ -10750,7 +10855,8 @@
           "upper": -0.7012999331530824,
           "radius": null,
           "status": "wrong_direction",
-          "zero_slack": 0.7790444379360104
+          "zero_slack": 0.7790444379360104,
+          "residual_budget_at_default": 0.7012999331530824
         },
         {
           "start": "2014-07",
@@ -10762,7 +10868,8 @@
           "upper": -0.5174365942042484,
           "radius": null,
           "status": "wrong_direction",
-          "zero_slack": 0.5989117519789728
+          "zero_slack": 0.5989117519789728,
+          "residual_budget_at_default": 0.5174365942042484
         },
         {
           "start": "2014-08",
@@ -10774,7 +10881,8 @@
           "upper": -0.0099810769213436,
           "radius": null,
           "status": "wrong_direction",
-          "zero_slack": 0.10867341512507256
+          "zero_slack": 0.10867341512507256,
+          "residual_budget_at_default": 0.0099810769213436
         },
         {
           "start": "2014-09",
@@ -10786,7 +10894,8 @@
           "upper": 0.5950671184483359,
           "radius": 0.4201868279336438,
           "status": "finite",
-          "zero_slack": 0.24541479976095393
+          "zero_slack": 0.24541479976095393,
+          "residual_budget_at_default": 0.24938855889510042
         },
         {
           "start": "2014-10",
@@ -10798,7 +10907,8 @@
           "upper": 0.7303038741015387,
           "radius": 0.5439636002564858,
           "status": "finite",
-          "zero_slack": 0.3590909092840865
+          "zero_slack": 0.3590909092840865,
+          "residual_budget_at_default": 0.4008233987400525
         },
         {
           "start": "2014-11",
@@ -10810,7 +10920,8 @@
           "upper": 0.6051507155942405,
           "radius": 0.324387966336289,
           "status": "finite",
-          "zero_slack": 0.207055129067223
+          "zero_slack": 0.207055129067223,
+          "residual_budget_at_default": 0.21610608199059034
         },
         {
           "start": "2014-12",
@@ -10822,7 +10933,8 @@
           "upper": 0.7066957286807543,
           "radius": 0.3350027894559534,
           "status": "finite",
-          "zero_slack": 0.15715814066112133
+          "zero_slack": 0.15715814066112133,
+          "residual_budget_at_default": 0.1784273427931885
         },
         {
           "start": "2015-01",
@@ -10834,7 +10946,8 @@
           "upper": 0.8688926888993436,
           "radius": 0.4930835134204359,
           "status": "finite",
-          "zero_slack": 0.17454002167375893
+          "zero_slack": 0.17454002167375893,
+          "residual_budget_at_default": 0.2619803064507721
         },
         {
           "start": "2015-02",
@@ -10846,7 +10959,8 @@
           "upper": 0.8795884494521413,
           "radius": 0.4104983900547496,
           "status": "finite",
-          "zero_slack": 0.1523088011608974
+          "zero_slack": 0.1523088011608974,
+          "residual_budget_at_default": 0.20878541979456589
         },
         {
           "start": "2015-03",
@@ -10858,7 +10972,8 @@
           "upper": 1.2584369260712873,
           "radius": 0.5881535989821168,
           "status": "finite",
-          "zero_slack": 0.15049074983089727
+          "zero_slack": 0.15049074983089727,
+          "residual_budget_at_default": 0.29129719798708076
         },
         {
           "start": "2015-04",
@@ -10870,7 +10985,8 @@
           "upper": 1.6799514405975937,
           "radius": 1.02226406477313,
           "status": "finite",
-          "zero_slack": 0.180271229548721
+          "zero_slack": 0.180271229548721,
+          "residual_budget_at_default": 0.5063008339771303
         },
         {
           "start": "2015-05",
@@ -10882,7 +10998,8 @@
           "upper": 1.8172191546110321,
           "radius": 1.4957912236704596,
           "status": "finite",
-          "zero_slack": 0.28814620712631234
+          "zero_slack": 0.28814620712631234,
+          "residual_budget_at_default": 0.7402607094095737
         },
         {
           "start": "2015-06",
@@ -10894,7 +11011,8 @@
           "upper": 1.4674631791405173,
           "radius": 1.7099209053228441,
           "status": "finite",
-          "zero_slack": 0.4503111197592913
+          "zero_slack": 0.4503111197592913,
+          "residual_budget_at_default": 0.7259932326119252
         },
         {
           "start": "2015-07",
@@ -10906,7 +11024,8 @@
           "upper": 1.6577158548770663,
           "radius": 2.1072983695479137,
           "status": "finite",
-          "zero_slack": 0.5905595332310166
+          "zero_slack": 0.5905595332310166,
+          "residual_budget_at_default": 0.9502927633371148
         },
         {
           "start": "2015-08",
@@ -10918,7 +11037,8 @@
           "upper": 1.890009239508357,
           "radius": 2.5507211515406167,
           "status": "finite",
-          "zero_slack": 0.9235964617322643
+          "zero_slack": 0.9235964617322643,
+          "residual_budget_at_default": 1.3978434632666974
         },
         {
           "start": "2015-09",
@@ -10930,7 +11050,8 @@
           "upper": 2.208311479230249,
           "radius": 3.356789450728699,
           "status": "finite",
-          "zero_slack": 1.2761032467876157
+          "zero_slack": 1.2761032467876157,
+          "residual_budget_at_default": 1.8881496920275924
         },
         {
           "start": "2015-10",
@@ -10942,7 +11063,8 @@
           "upper": 2.338784830245009,
           "radius": 3.8462563047334575,
           "status": "finite",
-          "zero_slack": 1.3699305823770775
+          "zero_slack": 1.3699305823770775,
+          "residual_budget_at_default": 2.0453337647215455
         },
         {
           "start": "2015-11",
@@ -10954,7 +11076,8 @@
           "upper": 2.0496029219637726,
           "radius": 2.0968435294118577,
           "status": "finite",
-          "zero_slack": 1.135422130200073
+          "zero_slack": 1.135422130200073,
+          "residual_budget_at_default": 1.689443411130008
         },
         {
           "start": "2015-12",
@@ -10966,7 +11089,8 @@
           "upper": 2.327356717289266,
           "radius": 2.3799912734504005,
           "status": "finite",
-          "zero_slack": 1.2778033530867365
+          "zero_slack": 1.2778033530867365,
+          "residual_budget_at_default": 1.9419198766179249
         },
         {
           "start": "2016-01",
@@ -10978,7 +11102,8 @@
           "upper": 2.544446040027751,
           "radius": 2.6806360667362483,
           "status": "finite",
-          "zero_slack": 1.2192643682300062
+          "zero_slack": 1.2192643682300062,
+          "residual_budget_at_default": 1.8554433632387308
         },
         {
           "start": "2016-02",
@@ -10990,7 +11115,8 @@
           "upper": 2.925650089288207,
           "radius": 3.08780094906888,
           "status": "finite",
-          "zero_slack": 1.227412523317139
+          "zero_slack": 1.227412523317139,
+          "residual_budget_at_default": 1.8709968785269444
         },
         {
           "start": "2016-03",
@@ -11002,7 +11128,8 @@
           "upper": 2.6101767692719866,
           "radius": 2.647387932323399,
           "status": "finite",
-          "zero_slack": 1.1409801907204429
+          "zero_slack": 1.1409801907204429,
+          "residual_budget_at_default": 1.7420494767590111
         },
         {
           "start": "2016-04",
@@ -11014,7 +11141,8 @@
           "upper": 2.893661259148273,
           "radius": 3.5417619433764846,
           "status": "finite",
-          "zero_slack": 1.0845946164432627
+          "zero_slack": 1.0845946164432627,
+          "residual_budget_at_default": 1.9167930694219446
         },
         {
           "start": "2016-05",
@@ -11026,7 +11154,8 @@
           "upper": 3.403089368415608,
           "radius": 4.580943741041459,
           "status": "finite",
-          "zero_slack": 0.923338957861874
+          "zero_slack": 0.923338957861874,
+          "residual_budget_at_default": 2.116747695092055
         }
       ]
     },
@@ -11271,7 +11400,107 @@
         "common_radius": 0.955359684788419,
         "common_status": "finite"
       }
-    ]
+    ],
+    "counterfactual_error": {
+      "tolerance": 2.029956019605506,
+      "zero_spillover_budget": 0.7329608230425384,
+      "rows": [
+        {
+          "label": "Exact post-window fit",
+          "budget": 0.0,
+          "radius": 0.955359684788419,
+          "status": "finite",
+          "lower_no_spillover": 0.7329608230425384,
+          "upper_no_spillover": 2.040120052807851,
+          "counterfactual_residual": 0.0,
+          "observed_gap": 0.7329608230425442,
+          "spillover_correction": -0.7329608230425442,
+          "adjusted_gap": 0.0,
+          "fit_error": 2.0299560196055064,
+          "weights": {
+            "Toronto and Oshawa": 0.23279071253161474,
+            "Victoria": 0.7672092874683853
+          },
+          "spillover": {
+            "Victoria": -0.955359684788419
+          }
+        },
+        {
+          "label": "Half the zero-spillover error needed",
+          "budget": 0.3664804115212692,
+          "radius": 0.4776798423942127,
+          "status": "finite",
+          "lower_no_spillover": 0.3664804115212692,
+          "upper_no_spillover": 2.40660046432912,
+          "counterfactual_residual": 0.3664804115212692,
+          "observed_gap": 0.7329608230425442,
+          "spillover_correction": -0.36648041152127453,
+          "adjusted_gap": 4.440892098500626e-16,
+          "fit_error": 2.0299560196055064,
+          "weights": {
+            "Toronto and Oshawa": 0.23279071253161474,
+            "Victoria": 0.7672092874683853
+          },
+          "spillover": {
+            "Victoria": -0.4776798423942127
+          }
+        },
+        {
+          "label": "Smallest error that suffices with zero spillover",
+          "budget": 0.7329608230425384,
+          "radius": 0,
+          "status": "zero",
+          "lower_no_spillover": 0.0,
+          "upper_no_spillover": 2.7730808758503893,
+          "counterfactual_residual": 0.7329608230425384,
+          "observed_gap": 0.7329608230425384,
+          "spillover_correction": 0.0,
+          "adjusted_gap": 0.0,
+          "fit_error": 2.029956019605506,
+          "weights": {
+            "Toronto and Oshawa": 0.23279071253161468,
+            "Victoria": 0.7672092874683841
+          },
+          "spillover": {}
+        },
+        {
+          "label": "Median absolute rolling two-month forecast gap",
+          "budget": 1.2145185047009441,
+          "radius": 0,
+          "status": "zero",
+          "lower_no_spillover": -0.48155768165840573,
+          "upper_no_spillover": 3.254638557508795,
+          "counterfactual_residual": 0.7329608230425384,
+          "observed_gap": 0.7329608230425384,
+          "spillover_correction": 0.0,
+          "adjusted_gap": 0.0,
+          "fit_error": 2.029956019605506,
+          "weights": {
+            "Toronto and Oshawa": 0.23279071253161468,
+            "Victoria": 0.7672092874683841
+          },
+          "spillover": {}
+        },
+        {
+          "label": "Median absolute fixed-holdout two-month gap",
+          "budget": 3.0944805969433133,
+          "radius": 0,
+          "status": "zero",
+          "lower_no_spillover": -2.361519773900775,
+          "upper_no_spillover": 5.134600649751164,
+          "counterfactual_residual": 0.7329608230425384,
+          "observed_gap": 0.7329608230425384,
+          "spillover_correction": 0.0,
+          "adjusted_gap": 0.0,
+          "fit_error": 2.029956019605506,
+          "weights": {
+            "Toronto and Oshawa": 0.23279071253161468,
+            "Victoria": 0.7672092874683841
+          },
+          "spillover": {}
+        }
+      ]
+    }
   },
   "comparisons": {
     "fixed_weight": {
@@ -11288,6 +11517,84 @@
     "joint": {
       "lower": -4.884981308350689e-15,
       "upper": 2.040120052807851
+    },
+    "common_fit_cap": {
+      "anchor": "2012-01",
+      "cap": 2.029956019605506,
+      "rows": [
+        {
+          "scenario": "victoria_down",
+          "label": "Victoria down",
+          "fit_error": 1.929956019605506,
+          "status": "finite",
+          "radius": 0.955359684788419,
+          "lower": 0.7329608230425384,
+          "upper": 2.040120052807851
+        },
+        {
+          "scenario": "victoria_up",
+          "label": "Victoria up",
+          "fit_error": 1.929956019605506,
+          "status": "wrong_direction",
+          "radius": null,
+          "lower": 0.7329608230425384,
+          "upper": 2.040120052807851
+        },
+        {
+          "scenario": "victoria_both",
+          "label": "Victoria, either direction",
+          "fit_error": 1.929956019605506,
+          "status": "finite",
+          "radius": 0.955359684788419,
+          "lower": 0.7329608230425384,
+          "upper": 2.040120052807851
+        },
+        {
+          "scenario": "victoria_excluded",
+          "label": "Victoria excluded",
+          "fit_error": 2.5003982916258054,
+          "status": "infeasible_fit",
+          "radius": null,
+          "lower": null,
+          "upper": null
+        },
+        {
+          "scenario": "west_down",
+          "label": "Western donors down",
+          "fit_error": 1.929956019605506,
+          "status": "finite",
+          "radius": 0.955359684788419,
+          "lower": 0.7329608230425384,
+          "upper": 2.040120052807851
+        },
+        {
+          "scenario": "mixed",
+          "label": "Victoria down, Alberta donors up",
+          "fit_error": 1.929956019605506,
+          "status": "finite",
+          "radius": 0.955359684788419,
+          "lower": 0.7329608230425384,
+          "upper": 2.040120052807851
+        },
+        {
+          "scenario": "base_2007",
+          "label": "Published 2007 base, Victoria down",
+          "fit_error": 1.587991014498049,
+          "status": "different_anchor",
+          "radius": null,
+          "lower": null,
+          "upper": null
+        },
+        {
+          "scenario": "base_2013",
+          "label": "January 2013 rebase, Victoria down",
+          "fit_error": 1.7837989558116767,
+          "status": "different_anchor",
+          "radius": null,
+          "lower": null,
+          "upper": null
+        }
+      ]
     }
   },
   "simulation": {
@@ -11705,6 +12012,456 @@
         "methods_agree_mcse": 0.0,
         "unadjusted_fit_bias": 0.1346944791857395,
         "unadjusted_fit_bias_mcse": 0.0004782784970634492
+      }
+    ]
+  },
+  "stress_simulation": {
+    "seed": 20261203,
+    "repetitions_per_scenario": 400,
+    "donors": [
+      "Victoria",
+      "Toronto and Oshawa",
+      "Edmonton"
+    ],
+    "training_months": 42,
+    "pseudo_post_windows": 11,
+    "assumed_radius": 0.35,
+    "fit_slack": 0.1,
+    "pre_residual_halfwidth": 0.05,
+    "weight_concentration": [
+      33,
+      15,
+      12
+    ],
+    "rows": [
+      {
+        "scenario": "stable_positive",
+        "method": "weights_only",
+        "true_effect": 0.1,
+        "coverage": 0.9725,
+        "coverage_mcse": 0.00817675822071314,
+        "zero_excluded": 0.3225,
+        "zero_excluded_mcse": 0.023371657515033034,
+        "incorrect_sign": 0.0,
+        "incorrect_sign_mcse": 0.0,
+        "mean_interval_width": 0.7567111243063398,
+        "mean_interval_width_mcse": 0.02442057681382883
+      },
+      {
+        "scenario": "stable_positive",
+        "method": "spillover_only",
+        "true_effect": 0.1,
+        "coverage": 0.96,
+        "coverage_mcse": 0.009797958971132717,
+        "zero_excluded": 0.6975,
+        "zero_excluded_mcse": 0.02296702799667384,
+        "incorrect_sign": 0.0,
+        "incorrect_sign_mcse": 0.0,
+        "mean_interval_width": 0.19389141251176242,
+        "mean_interval_width_mcse": 0.0011813339153143852
+      },
+      {
+        "scenario": "stable_positive",
+        "method": "joint",
+        "true_effect": 0.1,
+        "coverage": 1.0,
+        "coverage_mcse": 0.0,
+        "zero_excluded": 0.0,
+        "zero_excluded_mcse": 0.0,
+        "incorrect_sign": 0.0,
+        "incorrect_sign_mcse": 0.0,
+        "mean_interval_width": 0.9814633783330049,
+        "mean_interval_width_mcse": 0.024560295452012902
+      },
+      {
+        "scenario": "stable_negative",
+        "method": "weights_only",
+        "true_effect": -0.1,
+        "coverage": 0.9725,
+        "coverage_mcse": 0.00817675822071314,
+        "zero_excluded": 0.0,
+        "zero_excluded_mcse": 0.0,
+        "incorrect_sign": 0.0,
+        "incorrect_sign_mcse": 0.0,
+        "mean_interval_width": 0.7567111243063398,
+        "mean_interval_width_mcse": 0.02442057681382883
+      },
+      {
+        "scenario": "stable_negative",
+        "method": "spillover_only",
+        "true_effect": -0.1,
+        "coverage": 0.96,
+        "coverage_mcse": 0.009797958971132717,
+        "zero_excluded": 0.34,
+        "zero_excluded_mcse": 0.02368543856465402,
+        "incorrect_sign": 0.005,
+        "incorrect_sign_mcse": 0.0035266839949164713,
+        "mean_interval_width": 0.19389141251176242,
+        "mean_interval_width_mcse": 0.0011813339153143852
+      },
+      {
+        "scenario": "stable_negative",
+        "method": "joint",
+        "true_effect": -0.1,
+        "coverage": 1.0,
+        "coverage_mcse": 0.0,
+        "zero_excluded": 0.0,
+        "zero_excluded_mcse": 0.0,
+        "incorrect_sign": 0.0,
+        "incorrect_sign_mcse": 0.0,
+        "mean_interval_width": 0.9814633783330051,
+        "mean_interval_width_mcse": 0.024560295452012902
+      },
+      {
+        "scenario": "weight_drift_positive",
+        "method": "weights_only",
+        "true_effect": 0.1,
+        "coverage": 0.2625,
+        "coverage_mcse": 0.02199964488349755,
+        "zero_excluded": 0.66,
+        "zero_excluded_mcse": 0.02368543856465402,
+        "incorrect_sign": 0.66,
+        "incorrect_sign_mcse": 0.02368543856465402,
+        "mean_interval_width": 0.7567111243063398,
+        "mean_interval_width_mcse": 0.02442057681382883
+      },
+      {
+        "scenario": "weight_drift_positive",
+        "method": "spillover_only",
+        "true_effect": 0.1,
+        "coverage": 0.0,
+        "coverage_mcse": 0.0,
+        "zero_excluded": 0.9975,
+        "zero_excluded_mcse": 0.002496873044429746,
+        "incorrect_sign": 0.9975,
+        "incorrect_sign_mcse": 0.002496873044429746,
+        "mean_interval_width": 0.19389141251176242,
+        "mean_interval_width_mcse": 0.0011813339153143852
+      },
+      {
+        "scenario": "weight_drift_positive",
+        "method": "joint",
+        "true_effect": 0.1,
+        "coverage": 0.2625,
+        "coverage_mcse": 0.02199964488349755,
+        "zero_excluded": 0.66,
+        "zero_excluded_mcse": 0.02368543856465402,
+        "incorrect_sign": 0.66,
+        "incorrect_sign_mcse": 0.02368543856465402,
+        "mean_interval_width": 0.9814633783330051,
+        "mean_interval_width_mcse": 0.0245602954520129
+      },
+      {
+        "scenario": "weight_drift_negative",
+        "method": "weights_only",
+        "true_effect": -0.1,
+        "coverage": 0.0,
+        "coverage_mcse": 0.0,
+        "zero_excluded": 1.0,
+        "zero_excluded_mcse": 0.0,
+        "incorrect_sign": 1.0,
+        "incorrect_sign_mcse": 0.0,
+        "mean_interval_width": 0.7567111243063397,
+        "mean_interval_width_mcse": 0.02442057681382883
+      },
+      {
+        "scenario": "weight_drift_negative",
+        "method": "spillover_only",
+        "true_effect": -0.1,
+        "coverage": 0.0,
+        "coverage_mcse": 0.0,
+        "zero_excluded": 1.0,
+        "zero_excluded_mcse": 0.0,
+        "incorrect_sign": 1.0,
+        "incorrect_sign_mcse": 0.0,
+        "mean_interval_width": 0.19389141251176242,
+        "mean_interval_width_mcse": 0.0011813339153143854
+      },
+      {
+        "scenario": "weight_drift_negative",
+        "method": "joint",
+        "true_effect": -0.1,
+        "coverage": 0.0,
+        "coverage_mcse": 0.0,
+        "zero_excluded": 0.9975,
+        "zero_excluded_mcse": 0.002496873044429746,
+        "incorrect_sign": 0.9975,
+        "incorrect_sign_mcse": 0.002496873044429746,
+        "mean_interval_width": 0.9814633783330049,
+        "mean_interval_width_mcse": 0.024560295452012902
+      },
+      {
+        "scenario": "post_residual_negative",
+        "method": "weights_only",
+        "true_effect": -0.1,
+        "coverage": 0.3675,
+        "coverage_mcse": 0.024106210299422844,
+        "zero_excluded": 0.4275,
+        "zero_excluded_mcse": 0.02473579137606072,
+        "incorrect_sign": 0.4275,
+        "incorrect_sign_mcse": 0.02473579137606072,
+        "mean_interval_width": 0.7567111243063397,
+        "mean_interval_width_mcse": 0.02442057681382883
+      },
+      {
+        "scenario": "post_residual_negative",
+        "method": "spillover_only",
+        "true_effect": -0.1,
+        "coverage": 0.03,
+        "coverage_mcse": 0.00852936105461599,
+        "zero_excluded": 0.745,
+        "zero_excluded_mcse": 0.02179306082219751,
+        "incorrect_sign": 0.7425,
+        "incorrect_sign_mcse": 0.021862853770722612,
+        "mean_interval_width": 0.19389141251176242,
+        "mean_interval_width_mcse": 0.0011813339153143852
+      },
+      {
+        "scenario": "post_residual_negative",
+        "method": "joint",
+        "true_effect": -0.1,
+        "coverage": 0.8,
+        "coverage_mcse": 0.02,
+        "zero_excluded": 0.0375,
+        "zero_excluded_mcse": 0.009499177595981664,
+        "incorrect_sign": 0.0375,
+        "incorrect_sign_mcse": 0.009499177595981664,
+        "mean_interval_width": 0.9814633783330049,
+        "mean_interval_width_mcse": 0.024560295452012902
+      },
+      {
+        "scenario": "understated_budget_negative",
+        "method": "weights_only",
+        "true_effect": -0.1,
+        "coverage": 0.3025,
+        "coverage_mcse": 0.02296702799667384,
+        "zero_excluded": 0.4975,
+        "zero_excluded_mcse": 0.02499968749804685,
+        "incorrect_sign": 0.4975,
+        "incorrect_sign_mcse": 0.02499968749804685,
+        "mean_interval_width": 0.6793399705442557,
+        "mean_interval_width_mcse": 0.023559433450418905
+      },
+      {
+        "scenario": "understated_budget_negative",
+        "method": "spillover_only",
+        "true_effect": -0.1,
+        "coverage": 0.005,
+        "coverage_mcse": 0.0035266839949164713,
+        "zero_excluded": 0.7925,
+        "zero_excluded_mcse": 0.02027583228871259,
+        "incorrect_sign": 0.7925,
+        "incorrect_sign_mcse": 0.02027583228871259,
+        "mean_interval_width": 0.19389141251176242,
+        "mean_interval_width_mcse": 0.0011813339153143852
+      },
+      {
+        "scenario": "understated_budget_negative",
+        "method": "joint",
+        "true_effect": -0.1,
+        "coverage": 0.7975,
+        "coverage_mcse": 0.02009314248692822,
+        "zero_excluded": 0.0175,
+        "zero_excluded_mcse": 0.006556247020971678,
+        "incorrect_sign": 0.0175,
+        "incorrect_sign_mcse": 0.006556247020971678,
+        "mean_interval_width": 0.9007368827342241,
+        "mean_interval_width_mcse": 0.023812412380418715
+      },
+      {
+        "scenario": "combined_negative",
+        "method": "weights_only",
+        "true_effect": -0.1,
+        "coverage": 0.0125,
+        "coverage_mcse": 0.0055551215108222435,
+        "zero_excluded": 0.9575,
+        "zero_excluded_mcse": 0.010086345968684594,
+        "incorrect_sign": 0.9575,
+        "incorrect_sign_mcse": 0.010086345968684594,
+        "mean_interval_width": 0.6998046515772001,
+        "mean_interval_width_mcse": 0.023853290322780225
+      },
+      {
+        "scenario": "combined_negative",
+        "method": "spillover_only",
+        "true_effect": -0.1,
+        "coverage": 0.0,
+        "coverage_mcse": 0.0,
+        "zero_excluded": 1.0,
+        "zero_excluded_mcse": 0.0,
+        "incorrect_sign": 1.0,
+        "incorrect_sign_mcse": 0.0,
+        "mean_interval_width": 0.19389141251176242,
+        "mean_interval_width_mcse": 0.0011813339153143852
+      },
+      {
+        "scenario": "combined_negative",
+        "method": "joint",
+        "true_effect": -0.1,
+        "coverage": 0.0925,
+        "coverage_mcse": 0.014486523910172517,
+        "zero_excluded": 0.8825,
+        "zero_excluded_mcse": 0.016100756969782512,
+        "incorrect_sign": 0.8825,
+        "incorrect_sign_mcse": 0.016100756969782512,
+        "mean_interval_width": 0.9225670693227057,
+        "mean_interval_width_mcse": 0.024060034477015557
+      }
+    ],
+    "scenario_summary": [
+      {
+        "scenario": "stable_positive",
+        "true_effect": 0.1,
+        "true_victoria_spillover_range": [
+          -0.32,
+          -0.1
+        ],
+        "drift_target": null,
+        "drift_share": 0,
+        "post_residual_range": [
+          0,
+          0
+        ],
+        "weight_admitted": 1.0,
+        "weight_admitted_mcse": 0.0,
+        "spillover_admitted": 1.0,
+        "spillover_admitted_mcse": 0.0,
+        "residual_zero": 1.0,
+        "residual_zero_mcse": 0.0,
+        "true_configuration_admitted": 1.0,
+        "true_configuration_admitted_mcse": 0.0
+      },
+      {
+        "scenario": "stable_negative",
+        "true_effect": -0.1,
+        "true_victoria_spillover_range": [
+          -0.32,
+          -0.1
+        ],
+        "drift_target": null,
+        "drift_share": 0,
+        "post_residual_range": [
+          0,
+          0
+        ],
+        "weight_admitted": 1.0,
+        "weight_admitted_mcse": 0.0,
+        "spillover_admitted": 1.0,
+        "spillover_admitted_mcse": 0.0,
+        "residual_zero": 1.0,
+        "residual_zero_mcse": 0.0,
+        "true_configuration_admitted": 1.0,
+        "true_configuration_admitted_mcse": 0.0
+      },
+      {
+        "scenario": "weight_drift_positive",
+        "true_effect": 0.1,
+        "true_victoria_spillover_range": [
+          -0.32,
+          -0.1
+        ],
+        "drift_target": "Victoria",
+        "drift_share": 0.12,
+        "post_residual_range": [
+          0,
+          0
+        ],
+        "weight_admitted": 0.0,
+        "weight_admitted_mcse": 0.0,
+        "spillover_admitted": 1.0,
+        "spillover_admitted_mcse": 0.0,
+        "residual_zero": 1.0,
+        "residual_zero_mcse": 0.0,
+        "true_configuration_admitted": 0.0,
+        "true_configuration_admitted_mcse": 0.0
+      },
+      {
+        "scenario": "weight_drift_negative",
+        "true_effect": -0.1,
+        "true_victoria_spillover_range": [
+          -0.32,
+          -0.1
+        ],
+        "drift_target": "Toronto and Oshawa",
+        "drift_share": 0.12,
+        "post_residual_range": [
+          0,
+          0
+        ],
+        "weight_admitted": 0.0,
+        "weight_admitted_mcse": 0.0,
+        "spillover_admitted": 1.0,
+        "spillover_admitted_mcse": 0.0,
+        "residual_zero": 1.0,
+        "residual_zero_mcse": 0.0,
+        "true_configuration_admitted": 0.0,
+        "true_configuration_admitted_mcse": 0.0
+      },
+      {
+        "scenario": "post_residual_negative",
+        "true_effect": -0.1,
+        "true_victoria_spillover_range": [
+          -0.32,
+          -0.1
+        ],
+        "drift_target": null,
+        "drift_share": 0,
+        "post_residual_range": [
+          0.1,
+          0.4
+        ],
+        "weight_admitted": 1.0,
+        "weight_admitted_mcse": 0.0,
+        "spillover_admitted": 1.0,
+        "spillover_admitted_mcse": 0.0,
+        "residual_zero": 0.0,
+        "residual_zero_mcse": 0.0,
+        "true_configuration_admitted": 0.0,
+        "true_configuration_admitted_mcse": 0.0
+      },
+      {
+        "scenario": "understated_budget_negative",
+        "true_effect": -0.1,
+        "true_victoria_spillover_range": [
+          -0.85,
+          -0.45
+        ],
+        "drift_target": null,
+        "drift_share": 0,
+        "post_residual_range": [
+          0,
+          0
+        ],
+        "weight_admitted": 1.0,
+        "weight_admitted_mcse": 0.0,
+        "spillover_admitted": 0.0,
+        "spillover_admitted_mcse": 0.0,
+        "residual_zero": 1.0,
+        "residual_zero_mcse": 0.0,
+        "true_configuration_admitted": 0.0,
+        "true_configuration_admitted_mcse": 0.0
+      },
+      {
+        "scenario": "combined_negative",
+        "true_effect": -0.1,
+        "true_victoria_spillover_range": [
+          -0.7,
+          -0.35
+        ],
+        "drift_target": "Toronto and Oshawa",
+        "drift_share": 0.05,
+        "post_residual_range": [
+          -0.1,
+          0.25
+        ],
+        "weight_admitted": 0.0,
+        "weight_admitted_mcse": 0.0,
+        "spillover_admitted": 0.0,
+        "spillover_admitted_mcse": 0.0,
+        "residual_zero": 0.0,
+        "residual_zero_mcse": 0.0,
+        "true_configuration_admitted": 0.0,
+        "true_configuration_admitted_mcse": 0.0
       }
     ]
   }
