@@ -14,3 +14,4 @@ references:
       - name: Statistics Canada
     doi: 10.25318/1810005201-eng
     year: 2017
+repository-code: "https://github.com/ByronLi0207/scfrontier"
