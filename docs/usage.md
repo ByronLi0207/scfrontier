@@ -145,6 +145,8 @@ Wrote series for one best fit to toll-fit.csv
 
 The CSV gives the observed and synthetic paths for one best fit before any spillover adjustment. Use it to plot the fit. The scenario table varies the weights and spillover within the limits you set.
 
+To join `toll-fit.csv` back to the source, match `period` to `month` and use **Treated unit** from `toll-2026q1.md` as `screenline_id` and **Units** for the outcome.
+
 ## Run the analysis from Python
 
 ```python
