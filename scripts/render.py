@@ -4,9 +4,7 @@ from datetime import date
 import json
 import os
 from pathlib import Path
-import re
 from typing import Any
-from urllib.parse import quote, unquote, urlsplit, urlunsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,7 +12,6 @@ DOCS = ROOT / "docs"
 VALIDATION = ROOT / "validation"
 SOURCE = "validation/results.json · Statistics Canada table 18-10-0052-01"
 CREDIT = None
-MARKDOWN_DESTINATION = re.compile(r"(?<=\]\()([^\s()]+)(?=\))")
 os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".cache" / "matplotlib"))
 
 from figure_style import COLORS, SANS, SERIF, finish, new_figure, style_axes
@@ -370,43 +367,98 @@ def format_radius(radius: float | None) -> str:
     return "infinite" if radius is None else f"≈{radius:.3f} log points"
 
 
-def publish_derivation() -> None:
-    """Publish the derivation and its linked evidence under the standalone site root."""
-    method = ROOT / "paper/method.md"
-    aliases = {
-        ROOT / "tests": ROOT / "tests/test_frontier.py",
-        VALIDATION: VALIDATION / "results.json",
+def fields(record: dict[str, Any], *keys: str) -> dict[str, Any]:
+    return {key: record[key] for key in keys}
+
+
+def browser_data(study: dict[str, Any]) -> dict[str, Any]:
+    """Select the full-precision numbers and labels used by frontier.js."""
+    scenarios = {
+        name: {
+            **fields(scenario, "label", "fit_error", "fit_gap", "zero_slack"),
+            "frontier": [
+                fields(point, "slack", "tolerance", "lower", "upper", "radius", "status",
+                       "weights", "spillover", "gap", "correction", "pre_error")
+                for point in scenario["frontier"]
+            ],
+        }
+        for name, scenario in study["scenarios"].items()
     }
-    published: dict[Path, Path] = {}
 
-    def publish(source: Path) -> Path:
-        if source in published:
-            return published[source]
-        relative = source.relative_to(ROOT)
-        target = DOCS / "method.md" if source == method else DOCS / "evidence" / relative
-        if not source.is_file():
-            raise ValueError(f"Missing derivation evidence: {relative}")
-        published[source] = target
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if source.suffix != ".md":
-            target.write_bytes(source.read_bytes())
-            return target
+    diagnostics = study["diagnostics"]
+    errors = diagnostics["counterfactual_error"]
+    holdout = diagnostics["holdout"]
+    browser_diagnostics = {
+        "counterfactual_error": {
+            **fields(errors, "zero_spillover_budget"),
+            "rows": [fields(row, "budget", "radius") for row in errors["rows"][:3]],
+        },
+        "holdout": fields(holdout, "holdout_max_error"),
+        "placebos": fields(
+            diagnostics["placebos"], "count", "fit_gaps_at_least_actual", "zero_no_spillover_at_default",
+            "finite_downward_above_actual", "finite_downward", "fit_gap_abs_median",
+        ),
+        "victoria_volatility": fields(
+            diagnostics["victoria_volatility"], "count", "median", "at_least_default", "at_most_negative_default",
+        ),
+    }
+    if two_month := holdout.get("two_month"):
+        browser_diagnostics["holdout"]["two_month"] = fields(two_month, "at_least_actual_gap", "count", "min", "max")
+    if block := diagnostics.get("blocked_calibration"):
+        browser_diagnostics["blocked_calibration"] = fields(block, "backtest_covered", "backtest_count", "error_budget")
+    if monthly := diagnostics.get("monthly_policy_window"):
+        browser_diagnostics["monthly_policy_window"] = {
+            "rows": [fields(row, "month", "radius") for row in monthly["rows"]],
+        }
+    if spatial := diagnostics.get("spatial_calibration"):
+        browser_diagnostics["spatial_calibration"] = {
+            **fields(spatial, "leave_city_out_covered", "backtest_count", "market_count",
+                     "dominant_budget_market", "dominant_budget_peer_count", "leave_city_out_excluding_dominant_covered"),
+            "markets": [
+                fields(row, "market", "own_budget") for row in spatial["markets"]
+                if row["market"] == spatial["dominant_budget_market"]
+            ],
+            "fixed_anchor_p90": fields(
+                spatial["fixed_anchor_p90"], "covered", "count", "vancouver_covered", "vancouver_count", "vancouver_budget",
+            ),
+        }
 
-        def local_link(match: re.Match[str]) -> str:
-            original = match.group(0)
-            link = urlsplit(original)
-            if link.scheme or link.netloc or not link.path:
-                return original
-            linked_source = (source.parent / unquote(link.path)).resolve()
-            linked_target = publish(aliases.get(linked_source, linked_source))
-            relative_url = Path(os.path.relpath(linked_target, target.parent)).as_posix()
-            return urlunsplit(("", "", quote(relative_url), link.query, link.fragment))
+    comparisons = study["comparisons"]
+    browser_comparisons = {name: fields(comparisons[name], "lower") for name in ("fixed_weight", "weights_only", "joint")}
+    if common := comparisons.get("common_fit_cap"):
+        browser_comparisons["common_fit_cap"] = {
+            **fields(common, "cap"),
+            "rows": [fields(row, "scenario", "status", "fit_error", "lower", "upper", "radius") for row in common["rows"]],
+        }
 
-        text = MARKDOWN_DESTINATION.sub(local_link, source.read_text(encoding="utf-8"))
-        target.write_text(text, encoding="utf-8")
-        return target
-
-    publish(method)
+    data = {
+        "meta": fields(study["meta"], "default_scenario", "default_slack"),
+        "scenarios": scenarios,
+        "diagnostics": browser_diagnostics,
+        "comparisons": browser_comparisons,
+    }
+    if stress := study.get("stress_simulation"):
+        displayed_fields = {"combined_negative": "incorrect_sign", "stable_positive": "abstain_count"}
+        data["stress_simulation"] = {
+            **fields(stress, "repetitions_per_scenario"),
+            "rows": [
+                {key: row[key] for key in ("scenario", "method", displayed_fields[row["scenario"]]) if key in row}
+                for row in stress["rows"] if row["method"] == "joint" and row["scenario"] in displayed_fields
+            ],
+            "crossed_grid_rows": [
+                fields(row, "true_effect", "drift_share", "assumed_radius", "method", "drift_target",
+                       "correct_sign_count", "incorrect_sign_count")
+                for row in stress.get("crossed_grid_rows", [])
+                if row["true_effect"] == -0.10 and row["drift_share"] == 0.12 and row["assumed_radius"] == 0.35
+                and row["method"] == "joint" and row["drift_target"] in ("Victoria", "Toronto and Oshawa")
+            ],
+            "risk_coverage_rows": [
+                fields(row, "assumed_radius", "target_coverage", "method", "evaluation_coverage", "wrong_given_call")
+                for row in stress.get("risk_coverage_rows", [])
+                if row["assumed_radius"] == 0.35 and row["target_coverage"] == 0.50 and row["method"] == "joint"
+            ],
+        }
+    return data
 
 
 def render_favicon() -> None:
@@ -421,7 +473,7 @@ def render_favicon() -> None:
 
 def main() -> None:
     study = json.loads((VALIDATION / "results.json").read_text(encoding="utf-8"))
-    payload = json.dumps(study, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    payload = json.dumps(browser_data(study), ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     (DOCS / "study-data.js").write_text(f"window.SCFRONTIER_STUDY = {payload};\n", encoding="utf-8")
     frontier_figure(study)
     placebo_figure(study)
@@ -431,9 +483,8 @@ def main() -> None:
     if study.get("stress_simulation", {}).get("risk_coverage_rows"):
         risk_coverage_figure(study["stress_simulation"], VALIDATION / "risk_coverage.png")
     render_favicon()
-    publish_derivation()
     update_readme(study)
-    print("Rendered study data, downloadable method, STUDY.md results, and figures.")
+    print("Rendered the study page data and figures. Open docs/index.html to view the example.")
 
 
 if __name__ == "__main__":

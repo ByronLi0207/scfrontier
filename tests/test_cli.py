@@ -15,13 +15,15 @@ def test_study_numbers_from_the_command_line(capsys: pytest.CaptureFixture[str])
     assert "Best fit, largest pre-period error: 1.930" in out
     assert "Gap at the best fit (treated minus synthetic): +1.766" in out
     assert "the gap ranges from +0.733 to +2.040" in out
-    assert "Smallest spillover that brings the gap to zero: 0.955" in out
+    assert out.splitlines()[0] == "Allowing spillover of up to 0.956 log points per donor makes a zero gap possible."
+    assert "predicts the untreated outcome without error" in out
+    assert "rerun with --export-series series.csv and open series.csv" in out
     assert "Victoria -0.955" in out
 
 
 def test_enough_slack_needs_no_spillover(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(STUDY + ["--slack", "0.6"]) == 0
-    assert "no spillover is needed" in capsys.readouterr().out
+    assert "A gap of zero is possible within the allowed fit error, without spillover." in capsys.readouterr().out
 
 
 def test_wrong_direction_is_reported(capsys: pytest.CaptureFixture[str]) -> None:
@@ -93,8 +95,8 @@ def test_cli_matches_unit_names_with_exact_match_taking_precedence(
     assert main([str(path), "--treated", treated, "--fit-end", "01", "--post", "02",
                  "--decline", donor]) == 0
     out = capsys.readouterr().out
-    assert f"Treated unit: {expected_treated}; 2 donors" in out
-    assert f"shift in those donors' outcomes: {expected_donor} -30.000" in out
+    assert f"Treated unit: {expected_treated}, 2 donors" in out
+    assert f"Donor shifts at the threshold (approximate): {expected_donor} -30.000" in out
 
 
 @pytest.mark.parametrize("first,second,query", [("Unit", "UNIT", "unit"), ("East Line", "East  Line", " east line ")])

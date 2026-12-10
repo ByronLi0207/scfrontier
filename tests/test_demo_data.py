@@ -1,4 +1,4 @@
-"""Check the hosted payload and its certificates against the original panel."""
+"""Check the browser values and zero-gap solutions against the original panel."""
 
 import csv
 import json
@@ -19,11 +19,43 @@ def results() -> dict:
     return json.loads((ROOT / "validation/results.json").read_text(encoding="utf-8"))
 
 
-def test_browser_payload_is_the_python_analysis(results: dict) -> None:
+def contains_display_values(original, displayed) -> bool:
+    """Match selected fields and rows in their original order."""
+    if isinstance(displayed, dict):
+        return isinstance(original, dict) and all(
+            key in original and contains_display_values(original[key], value)
+            for key, value in displayed.items()
+        )
+    if isinstance(displayed, list):
+        if not isinstance(original, list):
+            return False
+        rows = iter(original)
+        return all(any(contains_display_values(row, value) for row in rows) for value in displayed)
+    return original == displayed
+
+
+def test_browser_values_match_the_python_analysis(results: dict) -> None:
     source = (ROOT / "docs/study-data.js").read_text(encoding="utf-8")
     prefix = "window.SCFRONTIER_STUDY = "
     assert source.startswith(prefix) and source.endswith(";\n")
-    assert json.loads(source[len(prefix):-2]) == results
+    browser = json.loads(source[len(prefix):-2])
+    assert browser.keys() == {"meta", "scenarios", "diagnostics", "comparisons", "stress_simulation"}
+    assert browser["meta"] == {key: results["meta"][key] for key in ("default_scenario", "default_slack")}
+    assert browser["scenarios"].keys() == results["scenarios"].keys()
+    for name, scenario in results["scenarios"].items():
+        assert browser["scenarios"][name] == {
+            **{key: scenario[key] for key in ("label", "fit_error", "fit_gap", "zero_slack")},
+            "frontier": [
+                {key: point[key] for key in (
+                    "slack", "tolerance", "lower", "upper", "radius", "status",
+                    "weights", "spillover", "gap", "correction", "pre_error",
+                )}
+                for point in scenario["frontier"]
+            ],
+        }
+    for section in ("diagnostics", "comparisons", "stress_simulation"):
+        for key, displayed in browser[section].items():
+            assert contains_display_values(results[section][key], displayed), (section, key)
 
 
 def test_all_displayed_frontiers_match_the_package_and_original_panel(results: dict) -> None:

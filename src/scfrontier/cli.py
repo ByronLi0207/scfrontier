@@ -7,6 +7,7 @@ import csv
 import math
 import re
 from contextlib import suppress
+from decimal import ROUND_CEILING, Decimal, localcontext
 from fractions import Fraction
 from pathlib import Path
 from statistics import mean
@@ -187,6 +188,15 @@ def _number(value: float, *, signed: bool = False) -> str:
     return format(value, sign + precision)
 
 
+def _spillover_cap(value: float) -> str:
+    precision = ".3g" if value < 0.001 else ".3f"
+    with localcontext() as context:
+        # Start from the decimal that round-trips to the solver's cap. Keep
+        # that cap sufficient when shortening it for display.
+        context.rounding = ROUND_CEILING
+        return format(Decimal(str(value)), precision)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="scfrontier",
@@ -197,10 +207,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="CSV with period labels in the first column and one column per unit")
     parser.add_argument("--treated", required=True, help="name of the treated unit's column")
     parser.add_argument("--fit-end", required=True, help="last period used to fit the weights")
-    parser.add_argument("--post", required=True, nargs="+",
-                        help="one or more post-treatment periods; the outcome is their mean")
+    parser.add_argument("--post", required=True, nargs="+", action="extend",
+                        help="distinct periods after --fit-end, averaged for the outcome")
     parser.add_argument("--log-index", metavar="PERIOD",
-                        help="use 100 x log(value / value in PERIOD) as the outcome")
+                        help="use 100 x log(value / value in PERIOD), where PERIOD is on or before --fit-end")
     parser.add_argument("--slack", type=float, default=0.0,
                         help="extra pre-period error allowed beyond the best fit (default 0)")
     parser.add_argument("--decline", nargs="+", metavar="DONOR",
@@ -214,20 +224,24 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         row_lines: list[int] = []
         periods, units, values = read_panel(args.panel, row_lines=row_lines)
+        fit_count = _index(periods, args.fit_end, "period") + 1
+        post = [_index(periods, label, "period") for label in args.post]
+        post_rows = set(post)
+        if min(post) < fit_count:
+            raise ValueError("post periods must come after --fit-end")
+        if len(post_rows) != len(post):
+            raise ValueError("list each --post period once")
         if args.log_index is not None:
+            baseline = _index(periods, args.log_index, "period")
+            if baseline >= fit_count:
+                raise ValueError("--log-index period must be on or before --fit-end")
             invalid = values <= 0
             if invalid.any():
                 row, column = np.unravel_index(invalid.argmax(), values.shape)
                 raise ValueError(f"line {row_lines[row]}, column {column + 2} ({units[column]!r}): "
                                  "use a positive value or omit --log-index.")
-            values = _log_index(values, values[_index(periods, args.log_index, "period")])
+            values = _log_index(values, values[baseline])
         treated = _index(units, args.treated, "unit")
-        fit_count = _index(periods, args.fit_end, "period") + 1
-        post = [_index(periods, label, "period") for label in args.post]
-        if min(post) < fit_count:
-            raise ValueError("post periods must come after --fit-end")
-        if args.export_series is not None and len(set(post)) != len(post):
-            raise ValueError("list each --post period once when using --export-series")
         if not math.isfinite(args.slack) or args.slack < 0:
             raise ValueError("--slack must be zero or positive")
         columns = [i for i in range(len(units)) if i != treated]
@@ -252,7 +266,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             raise ValueError(f"{message}. Rescale outcome values and --slack together and try again.") from error
         if args.export_series is not None:
             _write_series(args.export_series, periods, values[:, treated], values[:, columns],
-                          weights, fit_count, set(post), row_lines)
+                          weights, fit_count, post_rows, row_lines)
     except (ValueError, OSError) as error:
         parser.error(str(error))
 
@@ -264,9 +278,26 @@ def main(argv: Sequence[str] | None = None) -> int:
         parts = [f"{donors[i]} {_number(vector[i])}" for i in np.argsort(-magnitudes) if visible[i]]
         return ", ".join(parts) or "none"
 
-    print(f"Treated unit: {units[treated]}; {len(donors)} donors")
-    print(f"Fit periods: {periods[0]} to {periods[fit_count - 1]} ({fit_count}); "
-          f"outcome: mean of {', '.join(args.post)}")
+    if result.status == "zero":
+        fit = "within the allowed fit error" if args.slack > 0 else "at the best pre-period fit"
+        print(f"A gap of zero is possible {fit}, without spillover.")
+    elif result.status == "finite":
+        units_label = "log points" if args.log_index is not None else "outcome units"
+        print(f"Allowing spillover of up to {_spillover_cap(result.radius)} {units_label} per donor "
+              "makes a zero gap possible.")
+    else:
+        print("No spillover in the allowed directions brings the gap to zero.")
+    print("This uses the allowed spillover directions and assumes the corrected comparison "
+          "predicts the untreated outcome without error.")
+    if args.export_series is None:
+        print("To check the fit, rerun with --export-series series.csv and open series.csv.")
+    else:
+        print(f"Wrote fitted series to {args.export_series}")
+    print()
+    donor_label = "donor" if len(donors) == 1 else "donors"
+    print(f"Treated unit: {units[treated]}, {len(donors)} {donor_label}")
+    print(f"Fit periods: {periods[0]} to {periods[fit_count - 1]} ({fit_count})")
+    print(f"Post-period outcome: mean of {', '.join(args.post)}")
     if args.log_index is not None:
         print(f"Values are 100 x log(value / value in {args.log_index})")
     print()
@@ -276,19 +307,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.slack > 0:
         print(f"With {args.slack:g} more pre-period error allowed, the gap ranges "
               f"from {_number(low, signed=True)} to {_number(high, signed=True)}")
-    print()
-    if result.status == "zero":
-        fit = "already within that range" if args.slack > 0 else "possible at the best pre-period fit"
-        print(f"A gap of zero is {fit}, so no spillover is needed to explain the gap.")
-    elif result.status == "finite":
-        print(f"Smallest spillover that brings the gap to zero: {_number(result.radius)}")
+    if result.status == "finite":
         used = (result.weights > 0) & (result.spillover != 0)
-        print(f"  at weights: {named(result.weights, used)}")
-        print(f"  shift in those donors' outcomes: {named(np.where(used, result.spillover, 0.0), used)}")
-    else:
-        print("No spillover in the allowed directions brings the gap to zero.")
-    if args.export_series is not None:
-        print(f"Wrote fitted series to {args.export_series}")
+        print(f"Weights at the threshold: {named(result.weights, used)}")
+        print(f"Donor shifts at the threshold (approximate): {named(np.where(used, result.spillover, 0.0), used)}")
     return 0
 
 

@@ -33,7 +33,7 @@ def test_log_index_accepts_ratios_outside_normal_float_range(
     panel = f"period,East,West\npre,{baseline},{baseline}\npost,{treated},{donor}\n"
     assert main(_arguments(tmp_path, panel, "post") + ["--log-index", "pre"]) == 0
     capture = capsys.readouterr()
-    assert f"Smallest spillover that brings the gap to zero: {100 * math.log(10):.3f}" in capture.out
+    assert f"Allowing spillover of up to {100 * math.log(10):.3f} log points per donor" in capture.out
     assert capture.err == ""
 
 
@@ -47,6 +47,19 @@ def test_log_index_error_locates_nonpositive_value(
     message = capsys.readouterr().err
     assert "line 4, column 3 ('West')" in message
     assert "omit --log-index" in message
+
+
+@pytest.mark.parametrize("base_period", ["unused", "post"])
+def test_log_index_rejects_periods_after_fit_end(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], base_period: str,
+) -> None:
+    args = _arguments(tmp_path, "period,East,West\npre,100,100\nunused,110,100\npost,120,100\n", "post")
+    with pytest.raises(SystemExit) as error:
+        main(args + ["--log-index", base_period])
+    assert error.value.code == 2
+    capture = capsys.readouterr()
+    assert "--log-index period must be on or before --fit-end" in capture.err
+    assert capture.out == ""
 
 
 @pytest.mark.parametrize(("rows", "periods", "expected_gap"), [
@@ -84,9 +97,9 @@ def test_report_keeps_small_weight_and_shift_that_explain_the_threshold(
     args = _arguments(tmp_path, "period,East,West,Other\npre,0,10000,0\npost,1,0,0\n", "post")
     assert main(args + ["--slack", "1"]) == 0
     out = capsys.readouterr().out
-    assert "Smallest spillover that brings the gap to zero: 10000.000" in out
-    assert "at weights: Other 1.000, West 0.0001" in out
-    assert "shift in those donors' outcomes: West -10000.000" in out
+    assert "Allowing spillover of up to 10000.000 outcome units per donor" in out
+    assert "Weights at the threshold: Other 1.000, West 0.0001" in out
+    assert "Donor shifts at the threshold (approximate): West -10000.000" in out
 
 
 @pytest.mark.parametrize(("fit_row", "slack"), [

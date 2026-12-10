@@ -92,12 +92,19 @@ def test_export_keeps_an_existing_file(tmp_path: Path, capsys: pytest.CaptureFix
     assert output.read_text(encoding="utf-8") == "previous analysis\n"
 
 
-def test_export_requires_distinct_post_periods(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+@pytest.mark.parametrize("with_export", [False, True])
+@pytest.mark.parametrize("periods", [["2025-04", "2025-04"], ["2025-04", "--post", "2025-04"]])
+def test_requires_distinct_post_periods(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], with_export: bool, periods: list[str],
 ) -> None:
     output = tmp_path / "series.csv"
+    args = TRANSIT[:TRANSIT.index("--post")] + ["--post", *periods]
+    if with_export:
+        args += ["--export-series", str(output)]
     with pytest.raises(SystemExit) as error:
-        main(TRANSIT + ["--post", "2025-04", "2025-04", "--export-series", str(output)])
+        main(args)
     assert error.value.code == 2
-    assert "list each --post period once" in capsys.readouterr().err
+    capture = capsys.readouterr()
+    assert "list each --post period once" in capture.err
+    assert capture.out == ""
     assert not output.exists()

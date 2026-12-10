@@ -40,7 +40,7 @@
         <g id="chart-content" aria-hidden="true"></g>
       </svg>
       <p class="readout" id="readout" role="status" aria-live="polite"></p>
-      <figcaption id="fit-units">Both axes use log points, or 100 times the natural log ratio. The line connects solved thresholds on a shared scale. The stated sufficient cap is rounded up. <a href="study-data.js" download>Download the full-precision values.</a></figcaption>
+      <figcaption id="fit-units">Both axes use log points, or 100 times the natural log ratio. The line connects solved thresholds on a shared scale. The stated sufficient cap is rounded up. Full-precision values are available as a <a href="https://raw.githubusercontent.com/ByronLi0207/scfrontier/main/validation/frontier.csv">threshold CSV</a> and <a href="https://raw.githubusercontent.com/ByronLi0207/scfrontier/main/validation/results.json">complete results JSON</a>.</figcaption>
     </figure>
 
     <div id="witness" hidden>
@@ -73,7 +73,7 @@
     <noscript><p>The interactive controls require JavaScript. The <a href="frontier.png">static figure</a> shows the Victoria-decline scenario.</p></noscript>
 
     <h2 id="method">Method</h2>
-    <p><a href="method.md" download>Download the full derivation and worked examples (Markdown).</a></p>
+    <p><a href="https://github.com/ByronLi0207/scfrontier/blob/main/paper/method.md">Full derivation and worked examples on GitHub</a>.</p>
     <p>For each donor let <em>w</em><sub>j</sub> be a nonnegative weight, with Σ<sub>j</sub> <em>w</em><sub>j</sub> = 1. Let <em>e</em>(<em>w</em>) = max<sub>t</sub> |<em>Y</em><sub>t</sub> − Σ<sub>j</sub> <em>X</em><sub>tj</sub><em>w</em><sub>j</sub>| over pre-tax months. The fit allowance <em>δ</em> keeps the weights in <em>W</em>(<em>δ</em>) = {<em>w</em> on the simplex: <em>e</em>(<em>w</em>) ≤ min<sub>v</sub> <em>e</em>(<em>v</em>) + <em>δ</em>}.</p>
     <p>Write <em>G</em>(<em>w</em>) = <em>y</em> − <em>z</em><sup>⊤</sup><em>w</em> for the difference between Vancouver and the weighted observed donor outcomes. If a donor’s observed outcome is its untreated outcome plus <em>b</em><sub>j</sub>, the adjusted gap is <em>G</em>(<em>w</em>) + <em>b</em><sup>⊤</sup><em>w</em>. Each scenario assigns lower and upper exposures <em>ℓ</em><sub>j</sub>, <em>u</em><sub>j</sub> ≥ 0 with −<em>rℓ</em><sub>j</sub> ≤ <em>b</em><sub>j</sub> ≤ <em>ru</em><sub>j</sub>.</p>
     <p>At cap <em>r</em>, the exact attainable interval is [min<sub><em>w</em>∈<em>W</em>(<em>δ</em>)</sub> {<em>G</em>(<em>w</em>) − <em>rℓ</em><sup>⊤</sup><em>w</em>}, max<sub><em>w</em>∈<em>W</em>(<em>δ</em>)</sub> {<em>G</em>(<em>w</em>) + <em>ru</em><sup>⊤</sup><em>w</em>}]. Each endpoint is a linear program. Nonnegative weights attain it with donor shifts at the corresponding box endpoints. The domain of weights and shifts is connected, so all intermediate gaps are attainable.</p>
@@ -96,7 +96,7 @@
       <thead><tr><th scope="col">Simulation scenario</th><th scope="col">Result</th></tr></thead>
       <tbody id="simulation-rows"></tbody>
     </table>
-    <p><a href="evidence/validation/stress-study.md">Held-out simulation curves and protocol.</a></p>
+    <p><a href="https://github.com/ByronLi0207/scfrontier/blob/main/validation/stress-study.md">Held-out simulation curves and protocol on GitHub</a>.</p>
     <p>The historical changes use the same index and units as the threshold. They measure movements between two observed dates. The spillover threshold instead compares one observed outcome with its unobserved no-tax counterpart. Gordon describes cooling across connected markets, and the British Columbia Real Estate Association reports brief spikes in the capital region’s foreign transaction share. These sources make opposing directions worth checking and leave the August–September new-home price spillover unidentified. <a href="https://doi.org/10.3138/cpp.2019-009">Gordon</a>, <a href="https://web.bcrea.bc.ca/Connections/articles/2017-07_article3.html">BCREA analysis</a>.</p>
     <p>The repository checks both endpoints and the zero threshold against enumerated low-dimensional examples. It also simulates known effects and spillovers to compare weight-only, spillover-only, and joint ranges.</p>
 

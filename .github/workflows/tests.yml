@@ -25,3 +25,8 @@ jobs:
           version: '0.11.26'
           python-version: ${{ matrix.python-version }}
       - run: uv run --locked python -m pytest -q
+      - name: Run the installed CLI on the transit example
+        if: matrix.python-version == '3.13'
+        run: |
+          uv sync --locked --no-dev --no-editable
+          uv run --no-sync scfrontier examples/transit-ridership.csv --treated Harbor --fit-end 2025-02 --post 2025-04 2025-06 --decline "South Line"
