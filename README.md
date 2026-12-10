@@ -16,7 +16,7 @@ python -m pip install .
 
 ## Use
 
-Use a UTF-8 CSV with a header, unique period labels in the first column, and one numeric column per unit. Put rows in time order. Remove metadata columns, resolve missing values, and quote grouped numbers like `"1,200"`.
+Use a UTF-8 CSV with a header, unique period labels in the first column, and one numeric column per unit. Put rows in time order. Resolve missing values and quote grouped numbers like `"1,200"`. Use donor selection to skip metadata columns.
 
 The first example uses [monthly new-home price indexes for 21 Canadian markets](data/panel.csv).
 
@@ -56,11 +56,30 @@ With the chosen fit allowance and zero counterfactual prediction error, allowing
 
 Duplicate `--post` periods and a `--log-index` after `--fit-end` exit with code 2, with or without `--export-series`.
 
-All unit columns other than the treated unit are used as donors. Weights are non-negative and sum to one. Fit is measured by the largest absolute pre-period error.
+By default, all unit columns other than the treated unit are used as donors. Weights are non-negative and sum to one. Fit is measured by the largest absolute pre-period error.
 
 ![Smallest decline in Victoria that brings the Vancouver gap to zero, plotted against the extra pre-period fit error allowed. It falls from above 3 log points at no extra error to zero at about 0.49.](docs/frontier.png)
 
 The figure repeats the calculation over a range of `--slack` values. The dashed and dotted lines add a cap on how wrong the synthetic control's prediction may be.
+
+## Compare donor pools at a fixed fit cap
+
+Use `--donors "Harbor East,Hillcrest,Pine Junction"` to start with a named pool, then `--exclude "Harbor East"` to remove a nearby donor. Both take comma-separated column names. Spillover directions apply only to donors that remain.
+
+Use the same `--fit-cap` in both runs to limit the largest absolute pre-period error. Use it in place of `--slack`. Add `--details` to see the fit error, unadjusted gap range, and weights. `Donors` lists the pool used for the analysis, including donors with zero fitted weight.
+
+Run from the cloned repository root. The example uses synthetic monthly station ridership.
+
+```sh
+scfrontier examples/monthly-ridership.csv --treated Harbor --fit-end 2025-04 \
+  --post 2025-05 2025-06 --exclude "Harbor East" --fit-cap 9
+```
+
+```text
+No nonnegative donor weights summing to one keep the largest absolute pre-period error within the fit cap of 9.0.
+Donors: Hillcrest, Pine Junction
+Increase --fit-cap by 1.0 to 10.0 (outcome units) to make the fit feasible.
+```
 
 ## Export the fitted series
 

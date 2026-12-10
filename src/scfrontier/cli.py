@@ -11,10 +11,11 @@ from decimal import ROUND_CEILING, Decimal, localcontext
 from fractions import Fraction
 from pathlib import Path
 from statistics import mean
-from typing import Iterator, Sequence, TextIO
+from typing import Callable, Iterator, Sequence, TextIO
 
 import numpy as np
 
+from ._exact import InfeasibleFitError, float_ceiling
 from .frontier import SyntheticControl
 
 
@@ -54,6 +55,15 @@ def _panel_value(cell: str, line: int, column: int, unit: str) -> float:
 
 def read_panel(path: Path, *, row_lines: list[int] | None = None) -> tuple[list[str], list[str], np.ndarray]:
     """Return panel data and optionally collect the starting line of each data row."""
+    periods, units, _, values = _read_panel(path, row_lines)
+    return periods, units, values
+
+
+def _read_panel(
+    path: Path, row_lines: list[int] | None,
+    select_units: Callable[[list[str]], list[int]] | None = None,
+) -> tuple[list[str], list[str], list[int], np.ndarray]:
+    """Return the full unit header, plus the source indices of the loaded values."""
     periods: list[str] = []
     seen_periods: set[str] = set()
     values: list[list[float]] = []
@@ -72,9 +82,11 @@ def read_panel(path: Path, *, row_lines: list[int] | None = None) -> tuple[list[
                 raise ValueError(f"line {header_line}, column {column}: duplicate unit name {name!r}")
             seen_units.add(name)
 
+        columns = list(range(len(units))) if select_units is None else select_units(units)
         for line, row in rows:
-            if len(row) < len(header):
-                raise ValueError(f"line {line}, column {len(row) + 1} ({header[len(row)]!r}): missing field. "
+            if len(row) <= columns[-1] + 1:
+                missing = next(i + 1 for i in columns if i + 1 >= len(row))
+                raise ValueError(f"line {line}, column {missing + 1} ({header[missing]!r}): missing field. "
                                  "Add the missing observation.")
             if len(row) > len(header):
                 raise ValueError(f"line {line}, column {len(header) + 1}: unexpected field. "
@@ -86,14 +98,13 @@ def read_panel(path: Path, *, row_lines: list[int] | None = None) -> tuple[list[
                 raise ValueError(f"line {line}, column 1: duplicate period label {period!r}")
             periods.append(period)
             seen_periods.add(period)
-            values.append([_panel_value(cell, line, column, unit)
-                           for column, (unit, cell) in enumerate(zip(units, row[1:]), start=2)])
+            values.append([_panel_value(row[i + 1], line, i + 2, units[i]) for i in columns])
             if row_lines is not None:
                 row_lines.append(line)
 
     if not periods:
         raise ValueError(f"line {header_line + 1}, column 1: expected at least one data row")
-    return periods, units, np.array(values)
+    return periods, units, columns, np.array(values)
 
 
 def _index(labels: list[str], label: str, kind: str) -> int:
@@ -114,6 +125,25 @@ def _index(labels: list[str], label: str, kind: str) -> int:
     raise ValueError(f"{kind} {label!r} is not in the panel")
 
 
+def _listed_donors(units: list[str], treated: int, names: str, option: str) -> set[int]:
+    try:
+        labels = next(csv.reader([names.strip()], strict=True, skipinitialspace=True))
+    except csv.Error as error:
+        raise ValueError(f"{option}: use comma-separated column names and quote any name containing a comma.") from error
+    if not labels or any(not label.strip() for label in labels):
+        raise ValueError(f"{option}: list nonempty column names separated by commas.")
+    columns = set()
+    for label in labels:
+        try:
+            column = _index(units, label.strip(), "donor")
+        except ValueError as error:
+            raise ValueError(f"{option}: {error}. Check the column names in the panel header.") from error
+        if column == treated:
+            raise ValueError(f"{option}: {units[treated]!r} is the treated unit. Remove it from the donor list.")
+        columns.add(column)
+    return columns
+
+
 def _exposure(names: Sequence[str] | None, donors: list[str], everyone: bool) -> np.ndarray:
     if names is None:
         return np.ones(len(donors)) if everyone else np.zeros(len(donors))
@@ -121,6 +151,10 @@ def _exposure(names: Sequence[str] | None, donors: list[str], everyone: bool) ->
     for name in names:
         exposure[_index(donors, name, "donor")] = 1.0
     return exposure
+
+
+def _donor_names(donors: list[str]) -> str:
+    return ", ".join(repr(name) if any(char in name for char in ",\r\n") else name for name in donors)
 
 
 def _log_index(values: np.ndarray, baseline: np.ndarray) -> np.ndarray:
@@ -211,19 +245,50 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="distinct periods after --fit-end, averaged for the outcome")
     parser.add_argument("--log-index", metavar="PERIOD",
                         help="use 100 x log(value / value in PERIOD), where PERIOD is on or before --fit-end")
-    parser.add_argument("--slack", type=float, default=0.0,
-                        help="extra pre-period error allowed beyond the best fit (default 0)")
+    fit_limit = parser.add_mutually_exclusive_group()
+    fit_limit.add_argument("--slack", type=float, default=0.0,
+                           help="extra pre-period error allowed beyond the best fit (default 0)")
+    fit_limit.add_argument("--fit-cap", type=float, metavar="ERROR",
+                           help="absolute limit on the largest pre-period error")
+    parser.add_argument("--donors", metavar="NAMES",
+                        help="use only these comma-separated donor columns")
+    parser.add_argument("--exclude", metavar="NAMES",
+                        help="remove these comma-separated columns from the donor pool")
     parser.add_argument("--decline", nargs="+", metavar="DONOR",
                         help="donors the treatment may have pushed down")
     parser.add_argument("--rise", nargs="+", metavar="DONOR",
                         help="donors the treatment may have pushed up")
     parser.add_argument("--export-series", type=Path, metavar="PATH",
                         help="write the best-fit treated and synthetic series to a new CSV file")
+    parser.add_argument("--details", action="store_true", help="show fit, gap range, and weights")
     args = parser.parse_args(argv)
+
+    filtering = args.donors is not None or args.exclude is not None
+    new_report = filtering or args.fit_cap is not None or args.details
+    units_label = "log points" if args.log_index is not None else "outcome units"
+
+    def select_units(units: list[str]) -> list[int]:
+        treated = _index(units, args.treated, "unit")
+        donors = (set(range(len(units))) - {treated} if args.donors is None else
+                  _listed_donors(units, treated, args.donors, "--donors"))
+        if args.exclude is not None:
+            donors -= _listed_donors(units, treated, args.exclude, "--exclude")
+        if not donors:
+            raise ValueError("No donors remain. Keep at least one donor with --donors or remove it from --exclude.")
+        return sorted(donors | {treated})
 
     try:
         row_lines: list[int] = []
-        periods, units, values = read_panel(args.panel, row_lines=row_lines)
+        if args.fit_cap is not None and (not math.isfinite(args.fit_cap) or args.fit_cap < 0):
+            raise ValueError("--fit-cap must be zero or positive and finite")
+        try:
+            periods, units, panel_columns, values = _read_panel(
+                args.panel, row_lines, select_units if filtering else None,
+            )
+        except ValueError as error:
+            if new_report:
+                raise ValueError(f"{args.panel}: {error}") from error
+            raise
         fit_count = _index(periods, args.fit_end, "period") + 1
         post = [_index(periods, label, "period") for label in args.post]
         post_rows = set(post)
@@ -238,26 +303,44 @@ def main(argv: Sequence[str] | None = None) -> int:
             invalid = values <= 0
             if invalid.any():
                 row, column = np.unravel_index(invalid.argmax(), values.shape)
-                raise ValueError(f"line {row_lines[row]}, column {column + 2} ({units[column]!r}): "
+                source_column = panel_columns[column]
+                location = f"{args.panel}: " if new_report else ""
+                raise ValueError(f"{location}line {row_lines[row]}, column {source_column + 2} ({units[source_column]!r}): "
                                  "use a positive value or omit --log-index.")
             values = _log_index(values, values[baseline])
-        treated = _index(units, args.treated, "unit")
+        source_treated = _index(units, args.treated, "unit")
+        treated = panel_columns.index(source_treated)
         if not math.isfinite(args.slack) or args.slack < 0:
             raise ValueError("--slack must be zero or positive")
-        columns = [i for i in range(len(units)) if i != treated]
-        donors = [units[i] for i in columns]
+        columns = [i for i in range(len(panel_columns)) if i != treated]
+        donors = [units[panel_columns[i]] for i in columns]
+        all_donors = [name for i, name in enumerate(units) if i != source_treated]
+        selected_donors = [all_donors.index(name) for name in donors]
         everyone = args.decline is None and args.rise is None
-        down = _exposure(args.decline, donors, everyone)
-        up = _exposure(args.rise, donors, everyone)
+        down = _exposure(args.decline, all_donors, everyone)[selected_donors]
+        up = _exposure(args.rise, all_donors, everyone)[selected_donors]
 
         outcome = np.array([_post_mean(column) for column in values[post].T])
         model = SyntheticControl(values[:fit_count, treated], values[:fit_count][:, columns],
                                  outcome[treated], outcome[columns])
         try:
             best_error, weights = model.fit()
+            cap = best_error + args.slack if args.fit_cap is None else args.fit_cap
+            try:
+                low, high = model.gap_range(cap)
+            except InfeasibleFitError:
+                if args.fit_cap is None or cap >= best_error:
+                    raise
+                increase = float_ceiling(Fraction(best_error) - Fraction(cap))
+                print("No nonnegative donor weights summing to one keep the largest absolute pre-period error "
+                      f"within the fit cap of {cap}.")
+                print(f"Donors: {_donor_names(donors)}")
+                print(f"Increase --fit-cap by {increase} to {best_error} ({units_label}) to make the fit feasible.")
+                if args.export_series is not None:
+                    print("No fitted series was written.")
+                return 0
             gap = model.gap(weights)
-            low, high = model.gap_range(best_error + args.slack)
-            result = model.breakdown(best_error + args.slack, lower_exposure=down, upper_exposure=up)
+            result = model.breakdown(cap, lower_exposure=down, upper_exposure=up)
         except OverflowError as error:
             raise ValueError("The calculated fit, gap, or spillover exceeds floating-point range. "
                              "Rescale the outcome values and --slack to reduce their magnitude.") from error
@@ -279,23 +362,27 @@ def main(argv: Sequence[str] | None = None) -> int:
         return ", ".join(parts) or "none"
 
     if result.status == "zero":
-        fit = "within the allowed fit error" if args.slack > 0 else "at the best pre-period fit"
+        fit = "within the allowed fit error" if args.slack > 0 or args.fit_cap is not None else "at the best pre-period fit"
         print(f"A gap of zero is possible {fit}, without spillover.")
     elif result.status == "finite":
-        units_label = "log points" if args.log_index is not None else "outcome units"
         print(f"Allowing spillover of up to {_spillover_cap(result.radius)} {units_label} per donor "
               "makes a zero gap possible.")
     else:
         print("No spillover in the allowed directions brings the gap to zero.")
+    if new_report:
+        print(f"Donors: {_donor_names(donors)}")
+        print(f"Pre-period fit cap: {cap}")
     print("This uses the allowed spillover directions and assumes the corrected comparison "
           "predicts the untreated outcome without error.")
-    if args.export_series is None:
-        print("To check the fit, rerun with --export-series series.csv and open series.csv.")
-    else:
+    if args.export_series is not None:
         print(f"Wrote fitted series to {args.export_series}")
+    elif not new_report or args.details:
+        print("To check the fit, rerun with --export-series series.csv and open series.csv.")
+    if new_report and not args.details:
+        return 0
     print()
     donor_label = "donor" if len(donors) == 1 else "donors"
-    print(f"Treated unit: {units[treated]}, {len(donors)} {donor_label}")
+    print(f"Treated unit: {units[source_treated]}, {len(donors)} {donor_label}")
     print(f"Fit periods: {periods[0]} to {periods[fit_count - 1]} ({fit_count})")
     print(f"Post-period outcome: mean of {', '.join(args.post)}")
     if args.log_index is not None:
@@ -304,7 +391,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"Best fit, largest pre-period error: {_number(best_error)}")
     print(f"Gap at the best fit (treated minus synthetic): {_number(gap, signed=True)}")
     print(f"Weights: {named(weights)}")
-    if args.slack > 0:
+    if new_report:
+        print(f"At this pre-period fit cap, the gap ranges from {_number(low, signed=True)} "
+              f"to {_number(high, signed=True)}")
+    elif args.slack > 0:
         print(f"With {args.slack:g} more pre-period error allowed, the gap ranges "
               f"from {_number(low, signed=True)} to {_number(high, signed=True)}")
     if result.status == "finite":

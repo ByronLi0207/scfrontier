@@ -12,6 +12,10 @@ RationalVector = tuple[Fraction, ...]
 Constraint = tuple[RationalVector, Fraction]
 
 
+class InfeasibleFitError(ValueError):
+    """No donor weights satisfy the requested pre-period fit tolerance."""
+
+
 def rational(values: Iterable[float]) -> RationalVector:
     return tuple(Fraction(float(value)) for value in values)
 
@@ -103,7 +107,7 @@ class ExactWeights:
         else:
             vertices = tuple(_vertices(self.n, ((row, limit) for row in self.rows), ((self.ones, Fraction(1)),)))
         if not vertices:
-            raise ValueError("No weights meet the requested fit tolerance")
+            raise InfeasibleFitError("No weights meet the requested fit tolerance")
         return vertices
 
     def fit(self, require_zero: bool = False) -> RationalVector | None:

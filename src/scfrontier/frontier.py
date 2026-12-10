@@ -11,7 +11,8 @@ from numpy.typing import ArrayLike, NDArray
 from scipy.optimize import OptimizeResult, linprog
 
 from ._exact import (
-    ExactWeights, RationalVector, certify_dual, dot as exact_dot, float_ceiling, rational, solve_lp,
+    ExactWeights, InfeasibleFitError, RationalVector, certify_dual, dot as exact_dot, float_ceiling,
+    rational, solve_lp,
 )
 
 FloatArray = NDArray[np.float64]
@@ -409,7 +410,7 @@ class SyntheticControl:
                 break
             active = active[~excluded]
             if not len(active):
-                raise ValueError("No weights meet the requested fit tolerance")
+                raise InfeasibleFitError("No weights meet the requested fit tolerance")
             rows = rows[:, ~excluded]
         rows = rows[rows.max(axis=1) > 0]
         if len(rows):
@@ -435,7 +436,7 @@ class SyntheticControl:
         cost = centered / scale
         result = _solve(cost, rows, np.zeros(len(rows)), np.ones((1, len(active))), self._one)
         if result is None:
-            raise ValueError("No weights meet the requested fit tolerance")
+            raise InfeasibleFitError("No weights meet the requested fit tolerance")
         active_weights = self._solver_weights(result.x)
         weights[active] = active_weights
         try:
@@ -541,7 +542,7 @@ class SyntheticControl:
     ) -> tuple[Fraction, RationalVector]:
         solved = solve_lp(exact.rows, (Fraction(tolerance),) * len(exact.rows), exact.ones, costs)
         if solved is None:
-            raise ValueError("No weights meet the requested fit tolerance")
+            raise InfeasibleFitError("No weights meet the requested fit tolerance")
         return solved
 
     def _lp_range(
