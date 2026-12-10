@@ -18,7 +18,6 @@
   <main id="start">
     <h1>Spillover sensitivity in synthetic control</h1>
     <p class="byline">ByronLi0207 · version 0.1.0 · 2 December 2026</p>
-    <p>Vancouver’s new-home price index exceeded its synthetic comparison in August–September 2016, just after British Columbia’s foreign-buyer tax took effect. Both series measure cumulative log changes from January 2012.</p>
     <p id="study-finding">The curve measures how much Victoria’s price would have to fall below its no-tax level to erase the gap.</p>
 
     <figure aria-labelledby="chart-title">
@@ -42,6 +41,8 @@
       <p class="readout" id="readout" role="status" aria-live="polite"></p>
       <figcaption id="fit-units">Both axes use log points, or 100 times the natural log ratio. The line connects solved thresholds on a shared scale. The stated sufficient cap is rounded up. Full-precision values are available as a <a href="https://raw.githubusercontent.com/ByronLi0207/scfrontier/main/validation/frontier.csv">threshold CSV</a> and <a href="https://raw.githubusercontent.com/ByronLi0207/scfrontier/main/validation/results.json">complete results JSON</a>.</figcaption>
     </figure>
+
+    <p>Vancouver’s new-home price index exceeded its synthetic comparison in August–September 2016, just after British Columbia’s foreign-buyer tax took effect. The default scenario measures cumulative log changes from January 2012. The Victoria decline is relative to its no-tax price.</p>
 
     <div id="witness" hidden>
       <p id="equation" class="witness-equation"></p>
@@ -85,15 +86,8 @@
     <p id="extrapolation" hidden></p>
     <p id="spatial-calibration" hidden></p>
     <p id="calibration"></p>
-    <h3>Simulation checks</h3>
-    <table class="validation-table">
-      <caption>Sign decisions under simulated effects and spillovers using historical donor paths.</caption>
-      <thead><tr><th scope="col">Simulation scenario</th><th scope="col">Result</th></tr></thead>
-      <tbody id="simulation-rows"></tbody>
-    </table>
-    <p><a href="https://github.com/ByronLi0207/scfrontier/blob/main/validation/stress-study.md">Held-out simulation curves and protocol on GitHub</a>.</p>
+    <p>Incorrect assumptions about which donors were exposed can lead to a wrong sign. <a href="https://github.com/ByronLi0207/scfrontier/blob/main/validation/stress-study.md">Stress study</a>.</p>
     <p>The historical changes use the same index and units as the threshold. They measure movements between two observed dates. The spillover threshold instead compares one observed outcome with its unobserved no-tax counterpart. Gordon describes cooling across connected markets, and the British Columbia Real Estate Association reports brief spikes in the capital region’s foreign transaction share. These sources make opposing directions worth checking and leave the August–September new-home price spillover unidentified. <a href="https://doi.org/10.3138/cpp.2019-009">Gordon</a>, <a href="https://web.bcrea.bc.ca/Connections/articles/2017-07_article3.html">BCREA analysis</a>.</p>
-    <p>The repository checks both endpoints and the zero threshold against enumerated low-dimensional examples. It also simulates known effects and spillovers to compare weight-only, spillover-only, and joint ranges.</p>
 
     <h2 id="limitations">Limitations</h2>
     <p>The plotted ranges are conditional on the allowed weights and exposure patterns. A causal reading requires some admissible weights to recover Vancouver’s untreated outcome after removing donor shifts. It also requires a valid pre-tax fit period and adequate restrictions on interference. The holdout and placebo checks assess extrapolation within the available panel. They cannot identify the no-tax counterfactual in the actual post-tax window.</p>

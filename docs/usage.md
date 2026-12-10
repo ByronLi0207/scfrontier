@@ -4,7 +4,7 @@ Run the command-line examples from the repository root after [installing scfront
 
 ## Pick the treated unit and periods
 
-The [Vancouver example](../README.md#check-how-much-spillover-would-erase-the-gap) shows these options together.
+Pass the panel CSV path before the options. The [Vancouver example](../README.md#check-how-much-spillover-would-erase-the-gap) shows a complete command.
 
 | Option | Meaning |
 | --- | --- |
@@ -20,13 +20,13 @@ The [Vancouver example](../README.md#check-how-much-spillover-would-erase-the-ga
 | `--slack` | extra pre-period error allowed beyond the best fit (default 0) |
 | `--decline`, `--rise` | donors the treatment may have pushed down or up. Repeat an option to add donor names. With neither option, every donor may move in either direction |
 
-Duplicate `--post` periods and a `--log-index` after `--fit-end` exit with code 2, with or without `--export-series`.
+Use each single-value option once. Duplicate `--post` periods and a `--log-index` after `--fit-end` also exit with code 2.
 
 ## Compare donor pools at a fixed fit cap
 
-Use `--donors "Harbor East,Hillcrest,Pine Junction"` to start with a named pool, then `--exclude "Harbor East"` to remove a nearby donor. Both take comma-separated column names. Spillover directions apply only to donors that remain.
+Use `--donors "Harbor East,Hillcrest,Pine Junction"` to start with a named pool, then `--exclude "Harbor East"` to remove a nearby donor. Both take comma-separated column names. Repeat either option to add names to its list. Spillover directions apply only to donors that remain.
 
-Use the same `--fit-cap` in both runs to compare pools at the same largest allowed absolute pre-period error. Use `--fit-cap` in place of `--slack`. The report shows the allowed spillover directions and the gap range without spillover for feasible fits. Add `--details` to see the fit error and weights. `Donors` lists the pool used for the analysis, including donors with zero fitted weight.
+Use the same `--fit-cap` in both runs to compare pools at the same largest allowed absolute pre-period error. Use `--fit-cap` in place of `--slack`. Feasible reports include the fit error, weights, allowed spillover directions, and the gap range without spillover. The donor list includes units with zero fitted weight. It appears when you specify a donor pool or fit cap, or when you add `--details`.
 
 The example uses synthetic monthly station ridership. First run with the full donor pool.
 

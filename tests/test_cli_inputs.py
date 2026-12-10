@@ -1,0 +1,93 @@
+from pathlib import Path
+
+import pytest
+
+from scfrontier.cli import main
+
+
+RIDERSHIP = Path(__file__).resolve().parents[1] / "examples" / "monthly-ridership.csv"
+
+
+@pytest.mark.parametrize(("option", "expected_donors"), [
+    ("--exclude", "Pine Junction"),
+    ("--donors", "Harbor East, Hillcrest"),
+])
+def test_repeated_donor_filters_keep_each_list(
+    capsys: pytest.CaptureFixture[str], option: str, expected_donors: str,
+) -> None:
+    args = [str(RIDERSHIP), "--treated", "Harbor", "--fit-end", "2025-04",
+            "--post", "2025-05", "2025-06", "--fit-cap", "15"]
+    assert main(args + [option, "Harbor East", option, "Hillcrest"]) == 0
+    repeated = capsys.readouterr().out
+    assert f"Donors: {expected_donors}" in repeated.splitlines()
+    assert main(args + [option, "Harbor East,Hillcrest"]) == 0
+    assert capsys.readouterr().out == repeated
+
+
+@pytest.mark.parametrize(("original", "option", "first", "last"), [
+    (["--fit-end", "2025-04"], "--treated", "Hillcrest", "Harbor"),
+    (["--treated", "Harbor"], "--fit-end", "2025-03", "2025-04"),
+    (["--treated", "Harbor", "--fit-end", "2025-04"], "--log-index", "2025-02", "2025-01"),
+    (["--treated", "Harbor", "--fit-end", "2025-04"], "--slack", "1", "0"),
+    (["--treated", "Harbor", "--fit-end", "2025-04"], "--fit-cap", "30", "15"),
+    (["--treated", "Harbor", "--fit-end", "2025-04"], "--export-series", "first.csv", "last.csv"),
+])
+def test_single_value_options_reject_repeated_settings(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], original: list[str],
+    option: str, first: str, last: str,
+) -> None:
+    if option == "--export-series":
+        first, last = str(tmp_path / first), str(tmp_path / last)
+    args = [str(RIDERSHIP), *original, "--post", "2025-05", "2025-06"]
+    with pytest.raises(SystemExit) as error:
+        main(args + [option, first, f"{option}={last}"])
+    assert error.value.code == 2
+    assert f"argument {option}: specify this option only once" in capsys.readouterr().err
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("cell", ["0,125", "00,125", "-0,125"])
+def test_leading_zero_comma_group_reports_decimal_point(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], cell: str,
+) -> None:
+    path = tmp_path / "comma.csv"
+    path.write_text(f'month,Harbor,East\n2025-01,0.1,0.1\n2025-02,"{cell}",0.100\n', encoding="utf-8")
+    with pytest.raises(SystemExit) as error:
+        main([str(path), "--treated", "Harbor", "--fit-end", "2025-01",
+              "--post", "2025-02", "--decline", "East"])
+    assert error.value.code == 2
+    capture = capsys.readouterr()
+    assert f"{path}: line 3, column 2 ('Harbor')" in capture.err
+    assert repr(cell) in capture.err and "Use a decimal point" in capture.err
+    assert capture.out == ""
+
+
+@pytest.mark.parametrize("suffix", ["", "-15"], ids=["months", "dates"])
+def test_iso_periods_reject_rows_out_of_order(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], suffix: str,
+) -> None:
+    path = tmp_path / "order.csv"
+    path.write_text(
+        f"period,T,A,B\n2025-01{suffix},100,100,100\n2025-03{suffix},150,150,200\n"
+        f"2025-02{suffix},120,120,120\n2025-04{suffix},140,120,160\n", encoding="utf-8",
+    )
+    with pytest.raises(SystemExit) as error:
+        main([str(path), "--treated", "T", "--fit-end", f"2025-02{suffix}",
+              "--post", f"2025-04{suffix}", "--decline", "A"])
+    assert error.value.code == 2
+    capture = capsys.readouterr()
+    assert f"{path}: line 4, column 1 ('period')" in capture.err
+    assert f"'2025-02{suffix}' comes before '2025-03{suffix}'" in capture.err
+    assert "Sort the rows" in capture.err
+    assert capture.out == ""
+
+
+def test_custom_period_labels_keep_file_order(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    path = tmp_path / "custom.csv"
+    path.write_text("period,T,A\nphase-9,100,100\nphase-2,120,120\nphase-1,140,130\n", encoding="utf-8")
+    assert main([str(path), "--treated", "T", "--fit-end", "phase-2", "--post", "phase-1"]) == 0
+    output = capsys.readouterr().out
+    assert "Fit periods: phase-9 to phase-2 (2)" in output
+    assert "Allowing spillover of up to 10.000 outcome units per donor" in output

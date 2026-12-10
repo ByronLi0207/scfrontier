@@ -226,7 +226,8 @@ def update_readme(study: dict[str, Any]) -> None:
         f"For Vancouver’s August–September 2016 new-home prices, the minimum Victoria decline is about **{drop:.2f} log points** "
         f"at **{point['slack']:.2f} extra log points** of pre-tax fit error if the corrected comparison exactly predicts no-tax Vancouver prices. "
         f"At the same fit allowance, the threshold falls to zero with a symmetric prediction error cap of about {error['zero_spillover_budget']:.3f} log points. "
-        "Open `docs/index.html` and move the fit slider to inspect the exact comparison weights and the gap they offset."
+        "Open `docs/index.html` and move the fit slider to see the rounded comparison weights and the gap they offset. "
+        "[Full-precision weights](validation/results.json) are in the results JSON."
     )
     placebo = diag["placebos"]
     volatility = diag["victoria_volatility"]
@@ -431,34 +432,12 @@ def browser_data(study: dict[str, Any]) -> dict[str, Any]:
             "rows": [fields(row, "scenario", "status", "fit_error", "lower", "upper", "radius") for row in common["rows"]],
         }
 
-    data = {
+    return {
         "meta": fields(study["meta"], "default_scenario", "default_slack"),
         "scenarios": scenarios,
         "diagnostics": browser_diagnostics,
         "comparisons": browser_comparisons,
     }
-    if stress := study.get("stress_simulation"):
-        displayed_fields = {"combined_negative": "incorrect_sign", "stable_positive": "abstain_count"}
-        data["stress_simulation"] = {
-            **fields(stress, "repetitions_per_scenario"),
-            "rows": [
-                {key: row[key] for key in ("scenario", "method", displayed_fields[row["scenario"]]) if key in row}
-                for row in stress["rows"] if row["method"] == "joint" and row["scenario"] in displayed_fields
-            ],
-            "crossed_grid_rows": [
-                fields(row, "true_effect", "drift_share", "assumed_radius", "method", "drift_target",
-                       "correct_sign_count", "incorrect_sign_count")
-                for row in stress.get("crossed_grid_rows", [])
-                if row["true_effect"] == -0.10 and row["drift_share"] == 0.12 and row["assumed_radius"] == 0.35
-                and row["method"] == "joint" and row["drift_target"] in ("Victoria", "Toronto and Oshawa")
-            ],
-            "risk_coverage_rows": [
-                fields(row, "assumed_radius", "target_coverage", "method", "evaluation_coverage", "wrong_given_call")
-                for row in stress.get("risk_coverage_rows", [])
-                if row["assumed_radius"] == 0.35 and row["target_coverage"] == 0.50 and row["method"] == "joint"
-            ],
-        }
-    return data
 
 
 def render_favicon() -> None:

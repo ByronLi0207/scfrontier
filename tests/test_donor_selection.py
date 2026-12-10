@@ -35,7 +35,18 @@ def test_donor_filter_reads_spreadsheet_csv_and_ignores_other_columns(
     assert lines[0].startswith("Allowing spillover")
     assert lines[1] == "Donors: West, NORTH"
     assert any(line.startswith("Pre-period fit cap: 50") for line in lines)
-    assert "Weights:" not in report.out
+
+
+@pytest.mark.parametrize("options", [["--exclude", "Nearby"], ["--fit-cap", "50"]])
+def test_feasible_reports_include_fit_error_and_weights(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], options: list[str],
+) -> None:
+    assert main(_arguments(tmp_path, PANEL) + options) == 0
+    out = capsys.readouterr().out
+    assert "Best fit, largest pre-period error:" in out
+    assert "Gap at one best fit (treated minus synthetic):" in out
+    assert "\nWeights: " in out
+    assert "rerun with --export-series series.csv" in out
 
 
 def test_export_series_uses_selected_column_with_a_comma_in_its_name(

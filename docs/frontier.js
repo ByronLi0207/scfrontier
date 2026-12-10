@@ -225,7 +225,7 @@
     const lead = get("study-finding");
     const finding = document.createElement("strong");
     finding.textContent = `a decline of about ${initial.radius.toFixed(2)} log points in Victoria can erase the gap`;
-    lead.replaceChildren("In the default scenario with a January 2012 baseline, ", finding, ` with +${delta} extra log points of pre-tax fit error, assuming zero counterfactual prediction error for Vancouver. The decline is relative to Victoria’s no-tax price.`);
+    lead.replaceChildren("In the default scenario with a January 2012 baseline, ", finding, ` with +${delta} extra log points of pre-tax fit error.`);
     const errors = diagnostics.counterfactual_error;
     const threshold = sufficientCap(errors.zero_spillover_budget);
     set("budget-summary", `At the default +${delta} fit allowance, allowing up to ${threshold} log points of counterfactual error makes zero possible without spillover.`);
@@ -290,42 +290,6 @@
     }
     for (const row of rows) tableRow(get("validation-rows"), row);
 
-    if (data.stress_simulation) {
-      const simulation = data.stress_simulation;
-      const stress = simulation.rows.find(row => row.scenario === "combined_negative" && row.method === "joint");
-      const simulationRows = [[
-        "Joint wrong-sign rate for a small negative effect under combined stress",
-        `${(100 * stress.incorrect_sign).toFixed(1)}% across ${simulation.repetitions_per_scenario} runs`,
-      ]];
-      const stable = simulation.rows.find(row => row.scenario === "stable_positive" && row.method === "joint");
-      if (stable.abstain_count !== undefined) {
-        simulationRows.push([
-          "Joint range abstentions for a small positive effect under stable conditions",
-          `${stable.abstain_count} of ${simulation.repetitions_per_scenario}`,
-        ]);
-      }
-      const crossed = simulation.crossed_grid_rows?.filter(row => row.true_effect === -0.10 && row.drift_share === 0.12 && row.assumed_radius === 0.35 && row.method === "joint");
-      if (crossed?.length) {
-        const victoria = crossed.find(row => row.drift_target === "Victoria");
-        const toronto = crossed.find(row => row.drift_target === "Toronto and Oshawa");
-        simulationRows.push([
-          "Joint decisions at −0.10 true effect, 12% weight drift and a 0.35-log-point cap",
-          `${victoria.correct_sign_count} correct with drift toward Victoria. ${toronto.incorrect_sign_count} wrong with drift toward Toronto and Oshawa.`,
-        ]);
-      }
-      const heldout = simulation.risk_coverage_rows?.find(row =>
-        row.assumed_radius === 0.35 && row.target_coverage === 0.50 && row.method === "joint"
-      );
-      if (heldout) {
-        const coverage = (100 * heldout.evaluation_coverage).toFixed(1);
-        const risk = heldout.wrong_given_call === null ? "" : ` ${(100 * heldout.wrong_given_call).toFixed(1)}% of calls had the wrong sign.`;
-        simulationRows.push([
-          "Joint sign decisions after setting cutoffs on separate simulations",
-          `At a 50% target and a 0.35-log-point cap, the method called a sign in ${coverage}% of held-out cases.${risk}`,
-        ]);
-      }
-      for (const row of simulationRows) tableRow(get("simulation-rows"), row);
-    }
     const comparison = data.comparisons;
     set("joint-comparison", `At the default fit allowance and boundary cap, the lowest gap is ${signed(comparison.fixed_weight.lower)} log points when only spillover varies and ${signed(comparison.weights_only.lower)} when only weights vary. Varying both brings it to ${signed(comparison.joint.lower)}.`);
     set("calibration", `Across ${volatility.count} overlapping two-month pre-tax changes in Victoria’s index, the median absolute change was ${volatility.median.toFixed(2)} log points. ${volatility.at_least_default} of ${volatility.count} reached the ${drop}-log-point threshold in either direction, and ${volatility.at_most_negative_default} of ${volatility.count} were declines of that size.`);

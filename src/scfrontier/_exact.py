@@ -16,12 +16,19 @@ class InfeasibleFitError(ValueError):
     """No donor weights satisfy the requested pre-period fit tolerance."""
 
 
-def rational(values: Iterable[float]) -> RationalVector:
-    return tuple(Fraction(float(value)) for value in values)
+def rational(values: Iterable[float | Fraction]) -> RationalVector:
+    return tuple(value if isinstance(value, Fraction) else Fraction(float(value)) for value in values)
 
 
 def dot(left: RationalVector, right: RationalVector) -> Fraction:
     return sum((a * b for a, b in zip(left, right, strict=True)), Fraction(0))
+
+
+def fitted_outcome(
+    treated: Fraction, donors: RationalVector, weights: RationalVector,
+) -> tuple[Fraction, Fraction]:
+    synthetic = dot(donors, weights) / sum(weights)
+    return synthetic, treated - synthetic
 
 
 def solve_linear(rows: tuple[Constraint, ...]) -> RationalVector | None:
@@ -59,7 +66,7 @@ class ExactWeights:
 
     def __init__(
         self, treated_pre: NDArray[np.float64], donor_pre: NDArray[np.float64],
-        treated_post: float, donor_post: NDArray[np.float64],
+        treated_post: float | Fraction, donor_post: Iterable[float | Fraction],
     ) -> None:
         residuals = (tuple(value - target for value in rational(row))
                      for target, row in zip(rational(treated_pre), donor_pre, strict=True))
@@ -99,7 +106,7 @@ class ExactWeights:
                     weights[left], weights[right] = one - right_weight, right_weight
                     yield tuple(weights)
 
-    def weights(self, tolerance: float) -> tuple[RationalVector, ...]:
+    def weights(self, tolerance: float | Fraction) -> tuple[RationalVector, ...]:
         limit = Fraction(tolerance)
         if self.fit_rows <= 1:
             row = self.rows[0] if self.rows else (Fraction(0),) * self.n

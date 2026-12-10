@@ -34,12 +34,28 @@ def contains_display_values(original, displayed) -> bool:
     return original == displayed
 
 
+def test_study_summary_describes_rounded_weights_and_links_full_precision(
+    results: dict, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    import render
+
+    study = tmp_path / "STUDY.md"
+    study.write_text((ROOT / "STUDY.md").read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setattr(render, "ROOT", tmp_path)
+    render.update_readme(results)
+
+    summary = study.read_text(encoding="utf-8").split("<!-- study-summary:end -->", 1)[0]
+    assert "rounded comparison weights" in summary
+    assert "[Full-precision weights](validation/results.json)" in summary
+
+
 def test_browser_values_match_the_python_analysis(results: dict) -> None:
     source = (ROOT / "docs/study-data.js").read_text(encoding="utf-8")
     prefix = "window.SCFRONTIER_STUDY = "
     assert source.startswith(prefix) and source.endswith(";\n")
     browser = json.loads(source[len(prefix):-2])
-    assert browser.keys() == {"meta", "scenarios", "diagnostics", "comparisons", "stress_simulation"}
+    assert browser.keys() == {"meta", "scenarios", "diagnostics", "comparisons"}
     assert browser["meta"] == {key: results["meta"][key] for key in ("default_scenario", "default_slack")}
     assert browser["scenarios"].keys() == results["scenarios"].keys()
     for name, scenario in results["scenarios"].items():
@@ -53,7 +69,7 @@ def test_browser_values_match_the_python_analysis(results: dict) -> None:
                 for point in scenario["frontier"]
             ],
         }
-    for section in ("diagnostics", "comparisons", "stress_simulation"):
+    for section in ("diagnostics", "comparisons"):
         for key, displayed in browser[section].items():
             assert contains_display_values(results[section][key], displayed), (section, key)
 

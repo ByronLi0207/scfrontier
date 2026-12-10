@@ -50,9 +50,9 @@ With the chosen fit allowance and zero counterfactual prediction error, allowing
 
 ## More commands
 
-The table shows the options to use. Run the examples from the repository root.
+After installing, run the guide examples from the repository root. Add options to a `scfrontier` command with a CSV path, `--treated`, `--fit-end`, and `--post`.
 
-| Task | Command | Guide |
+| Task | Options or action | Guide |
 | --- | --- | --- |
 | Pick the treated unit and periods | `--treated`, `--fit-end`, `--post` | [Pick periods](docs/usage.md#pick-the-treated-unit-and-periods) |
 | Put the data on a log scale | `--log-index 2012-01` | [Use a log scale](docs/usage.md#choose-a-scale-fit-allowance-and-spillover-directions) |
@@ -60,7 +60,7 @@ The table shows the options to use. Run the examples from the repository root.
 | Set which donors may go down or up | `--decline Victoria` or `--rise Victoria` | [Set directions](docs/usage.md#choose-a-scale-fit-allowance-and-spillover-directions) |
 | Choose or drop comparison units | `--donors "Harbor East,Hillcrest,Pine Junction"` or `--exclude "Harbor East"` | [Choose donors](docs/usage.md#compare-donor-pools-at-a-fixed-fit-cap) |
 | Compare pools under the same fit cap | `--fit-cap 9` | [Compare pools](docs/usage.md#compare-donor-pools-at-a-fixed-fit-cap) |
-| Show fit error and weights | `--details` | [Show details](docs/usage.md#compare-donor-pools-at-a-fixed-fit-cap) |
+| List all donors, including those with zero weight | `--details` | [Read the fit report](docs/usage.md#compare-donor-pools-at-a-fixed-fit-cap) |
 | Save and read the fitted series | `--export-series series.csv`, then `cat series.csv` | [Export a CSV](docs/usage.md#export-the-fitted-series) |
 | Run the analysis from Python | `python` | [Use Python](docs/usage.md#run-the-analysis-from-python) |
 | Explore the Vancouver example with a slider | Open `docs/index.html` | [Explore the study](docs/usage.md#explore-the-vancouver-study) |
@@ -68,8 +68,8 @@ The table shows the options to use. Run the examples from the repository root.
 ## Input
 
 - Use a UTF-8 CSV with a header, unique period labels in the first column, and one numeric column per unit.
-- Put rows in time order.
-- Resolve missing values and quote grouped numbers like `"1,200"`.
+- Put rows in time order. The CLI checks this when all labels use ISO months (`YYYY-MM`) or all use ISO dates (`YYYY-MM-DD`).
+- Resolve missing values. Use a dot for decimals, and quote thousands groups like `"1,200"`.
 - Use donor selection to skip metadata columns.
 
 ## Limits

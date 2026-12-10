@@ -7,6 +7,7 @@ import csv
 import math
 import re
 from contextlib import suppress
+from datetime import date
 from decimal import ROUND_CEILING, Decimal, localcontext
 from fractions import Fraction
 from pathlib import Path
@@ -15,11 +16,34 @@ from typing import Callable, Iterator, Sequence, TextIO
 
 import numpy as np
 
-from ._exact import InfeasibleFitError, float_ceiling
-from .frontier import SyntheticControl
+from ._exact import InfeasibleFitError, RationalVector, fitted_outcome, float_ceiling, rational
+from .frontier import ROUNDING, SyntheticControl
 
 
-_GROUPED_NUMBER = re.compile(r"[+-]?[0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
+_GROUPED_NUMBER = re.compile(r"[+-]?[1-9][0-9]{0,2}(?:,[0-9]{3})+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
+_ISO_PERIOD = re.compile(r"[0-9]{4}-[0-9]{2}(?:-[0-9]{2})?")
+
+
+class _StoreOnce(argparse.Action):
+    def __call__(
+        self, parser: argparse.ArgumentParser, namespace: argparse.Namespace,
+        values: object, option_string: str | None = None,
+    ) -> None:
+        if getattr(namespace, self.dest) is not None:
+            raise argparse.ArgumentError(self, "specify this option only once")
+        setattr(namespace, self.dest, values)
+
+
+def _uses_iso_periods(periods: list[str]) -> bool:
+    width = len(periods[0])
+    if not all(len(period) == width and _ISO_PERIOD.fullmatch(period) for period in periods):
+        return False
+    try:
+        for period in periods:
+            date.fromisoformat(f"{period}-01" if width == 7 else period)
+    except ValueError:
+        return False
+    return True
 
 
 def _panel_rows(handle: TextIO) -> Iterator[tuple[int, list[str]]]:
@@ -41,7 +65,8 @@ def _panel_value(cell: str, line: int, column: int, unit: str) -> float:
     if "," in cell:
         if not _GROUPED_NUMBER.fullmatch(cell):
             raise ValueError(f"{location}: invalid thousands grouping in {cell!r}. "
-                             "Remove commas or use groups of three digits.")
+                             "Remove commas or use groups of three digits with no leading zeros. "
+                             "Use a decimal point for fractions.")
         cell = cell.replace(",", "")
     try:
         value = float(cell)
@@ -50,6 +75,9 @@ def _panel_value(cell: str, line: int, column: int, unit: str) -> float:
                          "Enter a number for each unit. Remove metadata columns.") from error
     if not math.isfinite(value):
         raise ValueError(f"{location}: expected a finite number, got {cell!r}")
+    if value == 0 and Decimal(cell.lower().partition("e")[0]):
+        raise ValueError(f"{location}: {cell!r} is too small to represent as a nonzero value. "
+                         "Rescale the outcome values so their magnitudes are larger.")
     return value
 
 
@@ -67,6 +95,7 @@ def _read_panel(
     periods: list[str] = []
     seen_periods: set[str] = set()
     values: list[list[float]] = []
+    reversal: tuple[int, str, str] | None = None
     with path.open(newline="", encoding="utf-8-sig") as handle:
         rows = _panel_rows(handle)
         header_line, header = next(rows, (1, []))
@@ -96,6 +125,8 @@ def _read_panel(
                 raise ValueError(f"line {line}, column 1: missing period label")
             if period in seen_periods:
                 raise ValueError(f"line {line}, column 1: duplicate period label {period!r}")
+            if reversal is None and periods and period < periods[-1]:
+                reversal = line, periods[-1], period
             periods.append(period)
             seen_periods.add(period)
             values.append([_panel_value(row[i + 1], line, i + 2, units[i]) for i in columns])
@@ -104,6 +135,10 @@ def _read_panel(
 
     if not periods:
         raise ValueError(f"line {header_line + 1}, column 1: expected at least one data row")
+    if reversal is not None and _uses_iso_periods(periods):
+        line, previous, current = reversal
+        raise ValueError(f"line {line}, column 1 ({header[0]!r}): {current!r} comes before {previous!r}. "
+                         "Sort the rows by period from earliest to latest.")
     return periods, units, columns, np.array(values)
 
 
@@ -170,34 +205,28 @@ def _log_index(values: np.ndarray, baseline: np.ndarray) -> np.ndarray:
     return 100 * ratios
 
 
-def _post_mean(values: np.ndarray) -> float:
-    try:
-        return math.fsum(values) / len(values)
-    except OverflowError:
-        # The sum can exceed the float range even when the mean is finite.
-        return mean(map(float, values))
-
-
 def _write_series(
     path: Path, periods: list[str], observed: np.ndarray, donor_values: np.ndarray,
     weights: np.ndarray, fit_count: int, post: set[int], row_lines: list[int],
+    exact_weights: RationalVector | None,
 ) -> None:
     shares = weights / math.fsum(weights)
     with np.errstate(over="ignore", invalid="ignore"):
         synthetic = np.einsum("ij,j->i", donor_values, shares)
         # Center before weighting to retain small gaps on large outcome levels.
-        gaps = np.einsum("ij,j->i", observed[:, None] - donor_values, shares)
-    unrepresentable = np.flatnonzero(~np.isfinite(synthetic) | ~np.isfinite(gaps))
-    if unrepresentable.size:
-        exact_weights = [Fraction(float(weight)) for weight in weights]
-        weight_sum = sum(exact_weights)
-        for i in unrepresentable:
-            # Individual differences may overflow even when their weighted sum fits.
-            level = sum(Fraction(float(value)) * weight
-                        for value, weight in zip(donor_values[i], exact_weights, strict=True)) / weight_sum
+        differences = observed[:, None] - donor_values
+        gaps = np.einsum("ij,j->i", differences, shares)
+        level_scale = np.einsum("ij,j->i", np.abs(donor_values), shares)
+        gap_scale = np.einsum("ij,j->i", np.abs(differences), shares)
+    uncertain = (~np.isfinite(synthetic) | ~np.isfinite(gaps)
+                 | ((level_scale > 0) & (np.abs(synthetic) <= ROUNDING * level_scale))
+                 | ((gap_scale > 0) & (np.abs(gaps) <= ROUNDING * gap_scale)))
+    if uncertain.any():
+        exact_weights = rational(weights) if exact_weights is None else exact_weights
+        for i in np.flatnonzero(uncertain):
+            level, gap = fitted_outcome(Fraction(float(observed[i])), rational(donor_values[i]), exact_weights)
             try:
-                synthetic[i] = float(level)
-                gaps[i] = float(Fraction(float(observed[i])) - level)
+                synthetic[i], gaps[i] = float(level), float(gap)
             except OverflowError as error:
                 raise ValueError(f"line {row_lines[i]} (period {periods[i]!r}): the fitted gap exceeds "
                                  "floating-point range. Rescale the outcome values to reduce their magnitude.") from error
@@ -239,29 +268,31 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("panel", type=Path,
                         help="CSV with period labels in the first column and one column per unit")
-    parser.add_argument("--treated", required=True, help="name of the treated unit's column")
-    parser.add_argument("--fit-end", required=True, help="last period used to fit the weights")
+    parser.add_argument("--treated", action=_StoreOnce, required=True, help="name of the treated unit's column")
+    parser.add_argument("--fit-end", action=_StoreOnce, required=True, help="last period used to fit the weights")
     parser.add_argument("--post", required=True, nargs="+", action="extend",
                         help="distinct periods after --fit-end, averaged for the outcome")
-    parser.add_argument("--log-index", metavar="PERIOD",
+    parser.add_argument("--log-index", action=_StoreOnce, metavar="PERIOD",
                         help="use 100 x log(value / value in PERIOD), where PERIOD is on or before --fit-end")
     fit_limit = parser.add_mutually_exclusive_group()
-    fit_limit.add_argument("--slack", type=float, default=0.0,
+    fit_limit.add_argument("--slack", action=_StoreOnce, type=float,
                            help="extra pre-period error allowed beyond the best fit (default 0)")
-    fit_limit.add_argument("--fit-cap", type=float, metavar="ERROR",
+    fit_limit.add_argument("--fit-cap", action=_StoreOnce, type=float, metavar="ERROR",
                            help="absolute limit on the largest pre-period error")
-    parser.add_argument("--donors", metavar="NAMES",
+    parser.add_argument("--donors", action="append", metavar="NAMES",
                         help="use only these comma-separated donor columns")
-    parser.add_argument("--exclude", metavar="NAMES",
+    parser.add_argument("--exclude", action="append", metavar="NAMES",
                         help="remove these comma-separated columns from the donor pool")
     parser.add_argument("--decline", nargs="+", action="extend", metavar="DONOR",
                         help="donors the treatment may have pushed down")
     parser.add_argument("--rise", nargs="+", action="extend", metavar="DONOR",
                         help="donors the treatment may have pushed up")
-    parser.add_argument("--export-series", type=Path, metavar="PATH",
+    parser.add_argument("--export-series", action=_StoreOnce, type=Path, metavar="PATH",
                         help="write treated and synthetic series for one best fit to a new CSV file")
-    parser.add_argument("--details", action="store_true", help="show fit error and weights")
+    parser.add_argument("--details", action="store_true", help="list all donors, including those with zero weight")
     args = parser.parse_args(argv)
+    if args.slack is None:
+        args.slack = 0.0
 
     filtering = args.donors is not None or args.exclude is not None
     new_report = filtering or args.fit_cap is not None or args.details
@@ -269,10 +300,14 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     def select_units(units: list[str]) -> list[int]:
         treated = _index(units, args.treated, "unit")
-        donors = (set(range(len(units))) - {treated} if args.donors is None else
-                  _listed_donors(units, treated, args.donors, "--donors"))
-        if args.exclude is not None:
-            donors -= _listed_donors(units, treated, args.exclude, "--exclude")
+        if args.donors is None:
+            donors = set(range(len(units))) - {treated}
+        else:
+            donors = set()
+            for names in args.donors:
+                donors.update(_listed_donors(units, treated, names, "--donors"))
+        for names in args.exclude or []:
+            donors -= _listed_donors(units, treated, names, "--exclude")
         if not donors:
             raise ValueError("No donors remain. Keep at least one donor with --donors or remove it from --exclude.")
         return sorted(donors | {treated})
@@ -286,9 +321,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.panel, row_lines, select_units if filtering else None,
             )
         except ValueError as error:
-            if new_report:
-                raise ValueError(f"{args.panel}: {error}") from error
-            raise
+            raise ValueError(f"{args.panel}: {error}") from error
         fit_count = _index(periods, args.fit_end, "period") + 1
         post = [_index(periods, label, "period") for label in args.post]
         post_rows = set(post)
@@ -320,14 +353,21 @@ def main(argv: Sequence[str] | None = None) -> int:
         down = _exposure(args.decline, all_donors, everyone)[selected_donors]
         up = _exposure(args.rise, all_donors, everyone)[selected_donors]
 
-        outcome = np.array([_post_mean(column) for column in values[post].T])
-        model = SyntheticControl(values[:fit_count, treated], values[:fit_count][:, columns],
-                                 outcome[treated], outcome[columns])
         try:
+            # Form the gap from exact means so rounding two large levels cannot erase it.
+            outcome = [mean(rational(column)) for column in values[post].T]
+            donor_outcome = tuple(outcome[column] for column in columns)
+            model = SyntheticControl(values[:fit_count, treated], values[:fit_count][:, columns],
+                                     outcome[treated], donor_outcome)
             best_error, weights = model.fit()
             cap = best_error + args.slack if args.fit_cap is None else args.fit_cap
+            solver_cap = cap
+            if args.fit_cap is None and args.slack == 0 and best_error:
+                exact_cap, _ = model._exact_minimax
+                if exact_cap != cap:
+                    solver_cap = exact_cap
             try:
-                low, high = model.gap_range(cap)
+                low, high = model.gap_range(solver_cap)
             except InfeasibleFitError:
                 if args.fit_cap is None or cap >= best_error:
                     raise
@@ -339,8 +379,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 if args.export_series is not None:
                     print("No fitted series was written.")
                 return 0
-            gap = model.gap(weights)
-            result = model.breakdown(cap, lower_exposure=down, upper_exposure=up)
+            exact_weights = model._exact_minimax[1] if model._exact is not None else None
+            gap = (float(fitted_outcome(outcome[treated], donor_outcome, exact_weights)[1])
+                   if exact_weights is not None else model.gap(weights))
+            result = model.breakdown(solver_cap, lower_exposure=down, upper_exposure=up)
         except OverflowError as error:
             raise ValueError("The calculated fit, gap, or spillover exceeds floating-point range. "
                              "Rescale the outcome values and --slack to reduce their magnitude.") from error
@@ -349,7 +391,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             raise ValueError(f"{message}. Rescale outcome values and --slack together and try again.") from error
         if args.export_series is not None:
             _write_series(args.export_series, periods, values[:, treated], values[:, columns],
-                          weights, fit_count, post_rows, row_lines)
+                          weights, fit_count, post_rows, row_lines, exact_weights)
     except (ValueError, OSError) as error:
         parser.error(str(error))
 
@@ -382,7 +424,7 @@ def main(argv: Sequence[str] | None = None) -> int:
           "predicts the untreated outcome without error.")
     if args.export_series is not None:
         print(f"Wrote series for one best fit to {args.export_series}")
-    elif not new_report or args.details:
+    else:
         print("To check the fit, rerun with --export-series series.csv and open series.csv.")
     print()
     donor_label = "donor" if len(donors) == 1 else "donors"
@@ -394,8 +436,6 @@ def main(argv: Sequence[str] | None = None) -> int:
     else:
         print("Values are in outcome units.")
     print(f"Without spillover, the gap ranges from {_number(low, signed=True)} to {_number(high, signed=True)}")
-    if new_report and not args.details:
-        return 0
     print()
     print(f"Best fit, largest pre-period error: {_number(best_error)}")
     print(f"Gap at one best fit (treated minus synthetic): {_number(gap, signed=True)}")
