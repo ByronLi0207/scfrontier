@@ -75,6 +75,34 @@ period,phase,treated,synthetic,gap
 2025-06,post,1850.0,1800.0,50.0
 ```
 
+## Export a spillover scenario table
+
+This example uses simulated monthly truck counts. NorthBridge starts charging a toll in January 2025. Use a fit cap of 50 trucks per weekday and allow only EastFree and WestFree to gain traffic from the toll. [Example panel](../examples/bridge-scenarios.csv)
+
+```sh
+scfrontier examples/bridge-scenarios.csv --treated NorthBridge --fit-end 2024-12 \
+  --post 2025-01 2025-02 2025-03 --fit-cap 50 --rise EastFree WestFree \
+  --units "trucks per weekday" --spillover-caps 0 150 250 --export-scenarios scenarios.csv
+```
+
+```text
+Zero is possible at 1 of 3 spillover caps.
+Wrote scenarios to scenarios.csv
+```
+
+```csv
+Treated unit,Fit start,Fit end,Post periods,Units,Fit error cap,Fit slack,Scale,Index base period,Donors,Donors allowed to rise,Donors allowed to decline,Spillover cap per donor,Lowest gap,Highest gap,Includes zero
+NorthBridge,2024-09,2024-12,"2025-01, 2025-02, 2025-03",trucks per weekday,50.0,,original,,"EastFree, WestFree, RidgeBridge","EastFree, WestFree",,0.0,-175.0,-160.0,No
+NorthBridge,2024-09,2024-12,"2025-01, 2025-02, 2025-03",trucks per weekday,50.0,,original,,"EastFree, WestFree, RidgeBridge","EastFree, WestFree",,150.0,-175.0,-47.5,No
+NorthBridge,2024-09,2024-12,"2025-01, 2025-02, 2025-03",trucks per weekday,50.0,,original,,"EastFree, WestFree, RidgeBridge","EastFree, WestFree",,250.0,-175.0,27.5,Yes
+```
+
+Each row gives the range for the mean post-period gap, measured as treated minus synthetic. The cap applies to each eligible donor in the allowed direction. The calculation assumes the corrected comparison predicts the untreated outcome without error.
+
+Give the outcome units with `--units` or use `--log-index` for log points. Use a new output path ending in `.csv` for Excel or `.md` for a Markdown report. Run `--export-series` separately to save the fitted series.
+
+Sort rows from earliest to latest. The scenario command checks this when every period uses an ISO month or date (`YYYY-MM` or `YYYY-MM-DD`) or a slash date (`YYYY/MM/DD` or U.S. `MM/DD/YYYY`). Use the period labels from the panel when you set `--fit-end` and `--post`.
+
 ## Run the analysis from Python
 
 ```python

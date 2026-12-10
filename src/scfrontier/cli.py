@@ -10,6 +10,7 @@ from contextlib import suppress
 from datetime import date
 from decimal import ROUND_CEILING, Decimal, localcontext
 from fractions import Fraction
+from html import escape
 from pathlib import Path
 from statistics import mean
 from typing import Callable, Iterator, Sequence, TextIO
@@ -22,6 +23,8 @@ from .frontier import ROUNDING, SyntheticControl
 
 _GROUPED_NUMBER = re.compile(r"[+-]?[1-9][0-9]{0,2}(?:,[0-9]{3})+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
 _ISO_PERIOD = re.compile(r"[0-9]{4}-[0-9]{2}(?:-[0-9]{2})?")
+_SLASH_YEAR_FIRST = re.compile(r"([0-9]{4})/([0-9]{1,2})/([0-9]{1,2})")
+_SLASH_MONTH_FIRST = re.compile(r"([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})")
 
 
 class _StoreOnce(argparse.Action):
@@ -44,6 +47,39 @@ def _uses_iso_periods(periods: list[str]) -> bool:
     except ValueError:
         return False
     return True
+
+
+def _scenario_date_parts(label: str) -> tuple[str, str, str] | None:
+    if _ISO_PERIOD.fullmatch(label):
+        year, month, day = (label + ("-01" if len(label) == 7 else "")).split("-")
+        return year, month, day
+    if match := _SLASH_YEAR_FIRST.fullmatch(label):
+        return match[1], match[2], match[3]
+    if match := _SLASH_MONTH_FIRST.fullmatch(label):
+        return match[3], match[1], match[2]
+    return None
+
+
+def _check_scenario_dates(periods: list[str], lines: list[int], header: str) -> None:
+    parsed = [_scenario_date_parts(label) for label in periods]
+    if None in parsed:
+        return
+    previous: tuple[date, str] | None = None
+    for label, parts, line in zip(periods, parsed, lines, strict=True):
+        assert parts is not None
+        location = f"line {line}, column 1 ({header!r})"
+        try:
+            current = date(*map(int, parts))
+        except ValueError as error:
+            raise ValueError(f"{location}: invalid date {label!r}. Use a valid calendar date.") from error
+        if previous is not None:
+            if current < previous[0]:
+                raise ValueError(f"{location}: {label!r} comes before {previous[1]!r}. "
+                                 "Sort the rows by period from earliest to latest.")
+            if current == previous[0]:
+                raise ValueError(f"{location}: {label!r} is the same date as {previous[1]!r}. "
+                                 "Keep one row per period.")
+        previous = current, label
 
 
 def _panel_rows(handle: TextIO) -> Iterator[tuple[int, list[str]]]:
@@ -91,6 +127,7 @@ def read_panel(path: Path, *, row_lines: list[int] | None = None) -> tuple[list[
 def _read_panel(
     path: Path, row_lines: list[int] | None,
     select_units: Callable[[list[str]], list[int]] | None = None,
+    *, scenario_dates: bool = False,
 ) -> tuple[list[str], list[str], list[int], np.ndarray]:
     """Return the full unit header, plus the source indices of the loaded values."""
     periods: list[str] = []
@@ -136,7 +173,9 @@ def _read_panel(
 
     if not periods:
         raise ValueError(f"line {header_line + 1}, column 1: expected at least one data row")
-    if reversal is not None and _uses_iso_periods(periods):
+    if scenario_dates and row_lines is not None:
+        _check_scenario_dates(periods, row_lines, header[0])
+    elif reversal is not None and _uses_iso_periods(periods):
         line, previous, current = reversal
         raise ValueError(f"line {line}, column 1 ({header[0]!r}): {current!r} comes before {previous!r}. "
                          "Sort the rows by period from earliest to latest.")
@@ -246,6 +285,40 @@ def _write_series(
         raise
 
 
+def _write_scenarios(
+    path: Path, settings: dict[str, str | float | None],
+    scenarios: list[tuple[float, float, float, bool]],
+) -> None:
+    headers = ("Spillover cap per donor", "Lowest gap", "Highest gap", "Includes zero")
+    markdown = path.suffix.lower() == ".md"
+    try:
+        handle = path.open("x", newline="", encoding="utf-8" if markdown else "utf-8-sig")
+    except FileExistsError as error:
+        raise ValueError(f"{path}: file already exists. Choose a new output path.") from error
+    try:
+        with handle:
+            if markdown:
+                for name, value in settings.items():
+                    if value is not None:
+                        label = escape(" ".join(str(value).splitlines()) or "None", quote=False)
+                        label = re.sub(r"([\\|`*_\[\]~])", r"\\\1", label)
+                        handle.write(f"- **{name}** {label}\n")
+                handle.write("\n| " + " | ".join(headers) + " |\n")
+                handle.write("| ---: | ---: | ---: | --- |\n")
+                for radius, low, high, includes_zero in scenarios:
+                    answer = "Yes" if includes_zero else "No"
+                    handle.write(f"| {radius} | {low} | {high} | {answer} |\n")
+            else:
+                writer = csv.writer(handle)
+                writer.writerow((*settings, *headers))
+                for radius, low, high, includes_zero in scenarios:
+                    writer.writerow((*settings.values(), radius, low, high, "Yes" if includes_zero else "No"))
+    except OSError:
+        with suppress(OSError):
+            path.unlink()
+        raise
+
+
 def _number(value: float, *, signed: bool = False) -> str:
     sign = "+" if signed else ""
     precision = ".3g" if 0 < abs(value) < 0.0005 else ".3f"
@@ -291,10 +364,25 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="donors the treatment may have pushed down")
     parser.add_argument("--rise", nargs="+", action="extend", metavar="DONOR",
                         help="donors the treatment may have pushed up")
-    parser.add_argument("--export-series", action=_StoreOnce, type=Path, metavar="PATH",
+    parser.add_argument("--spillover-caps", action=_StoreOnce, type=float, nargs="+", metavar="CAP",
+                        help="per-donor limits to compare in a scenario table")
+    export = parser.add_mutually_exclusive_group()
+    export.add_argument("--export-series", action=_StoreOnce, type=Path, metavar="PATH",
                         help="write treated and synthetic series for one best fit to a new CSV file")
+    export.add_argument("--export-scenarios", action=_StoreOnce, type=Path, metavar="PATH",
+                        help="write a new CSV or Markdown table for --spillover-caps")
     parser.add_argument("--details", action="store_true", help="list all donors, including those with zero weight")
     args = parser.parse_args(argv)
+    scenario_path = args.export_scenarios
+    if (args.spillover_caps is None) != (scenario_path is None):
+        parser.error("use --spillover-caps and --export-scenarios together")
+    if scenario_path is not None:
+        if scenario_path.suffix.lower() not in (".csv", ".md"):
+            parser.error("--export-scenarios: use a .csv or .md path")
+        if any(not math.isfinite(cap) or cap < 0 for cap in args.spillover_caps):
+            parser.error("--spillover-caps must be zero or positive and finite")
+        if args.log_index is None and not (args.units and args.units.strip()):
+            parser.error("set --units for a scenario table on the original scale")
     if args.slack is None:
         args.slack = 0.0
 
@@ -323,6 +411,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             periods, units, panel_columns, values = _read_panel(
                 args.panel, row_lines, select_units if filtering else None,
+                scenario_dates=scenario_path is not None,
             )
         except ValueError as error:
             raise ValueError(f"{args.panel}: {error}") from error
@@ -341,7 +430,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             if invalid.any():
                 row, column = np.unravel_index(invalid.argmax(), values.shape)
                 source_column = panel_columns[column]
-                location = f"{args.panel}: " if new_report else ""
+                location = f"{args.panel}: " if new_report or scenario_path is not None else ""
                 raise ValueError(f"{location}line {row_lines[row]}, column {source_column + 2} ({units[source_column]!r}): "
                                  "use a positive value or omit --log-index.")
             values = _log_index(values, values[baseline])
@@ -382,6 +471,34 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(f"Increase --fit-cap by {increase} to {best_error} ({units_label}) to make the fit feasible.")
                 if args.export_series is not None:
                     print("No fitted series was written.")
+                if scenario_path is not None:
+                    print("No scenario table was written.")
+                return 0
+            if scenario_path is not None:
+                scenarios = []
+                for radius in args.spillover_caps:
+                    lower, upper = low, high
+                    if radius:
+                        lower, upper = model.gap_range(solver_cap, radius, lower_exposure=down, upper_exposure=up)
+                    scenarios.append((radius, lower, upper, lower <= 0 <= upper))
+                settings = {
+                    "Treated unit": units[source_treated],
+                    "Fit start": periods[0],
+                    "Fit end": periods[fit_count - 1],
+                    "Post periods": _donor_names([periods[i] for i in post]),
+                    "Units": units_label.strip(),
+                    "Fit error cap": cap,
+                    "Fit slack": args.slack if args.fit_cap is None else None,
+                    "Scale": "log index" if args.log_index is not None else "original",
+                    "Index base period": args.log_index,
+                    "Donors": _donor_names(donors),
+                    "Donors allowed to rise": _donor_names([name for name, allowed in zip(donors, up) if allowed]),
+                    "Donors allowed to decline": _donor_names([name for name, allowed in zip(donors, down) if allowed]),
+                }
+                _write_scenarios(scenario_path, settings, scenarios)
+                count = sum(includes_zero for _, _, _, includes_zero in scenarios)
+                print(f"Zero is possible at {count} of {len(scenarios)} spillover caps.")
+                print(f"Wrote scenarios to {scenario_path}")
                 return 0
             exact_weights = model._exact_minimax[1] if model._exact is not None else None
             gap = (float(fitted_outcome(outcome[treated], donor_outcome, exact_weights)[1])

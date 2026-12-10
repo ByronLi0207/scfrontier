@@ -62,6 +62,7 @@ After installing, run the guide examples from the repository root. Add options t
 | Compare pools under the same fit cap | `--fit-cap 9` | [Compare pools](docs/usage.md#compare-donor-pools-at-a-fixed-fit-cap) |
 | List all donors, including those with zero weight | `--details` | [Read the fit report](docs/usage.md#compare-donor-pools-at-a-fixed-fit-cap) |
 | Save and read the fitted series | `--export-series series.csv`, then `cat series.csv` | [Export a CSV](docs/usage.md#export-the-fitted-series) |
+| Save gap ranges for several spillover caps | `--spillover-caps 0 150 250 --export-scenarios scenarios.csv` | [Export a scenario table](docs/usage.md#export-a-spillover-scenario-table) |
 | Check spillover in public cigarette sales data | `--rise Arizona Nevada Oregon`, `--units "packs per person"` | [California tobacco case](docs/case-california-tobacco.md) |
 | Run the analysis from Python | `python` | [Use Python](docs/usage.md#run-the-analysis-from-python) |
 | Explore the Vancouver example with a slider | Open `docs/index.html` | [Explore the study](docs/usage.md#explore-the-vancouver-study) |
