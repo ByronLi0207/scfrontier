@@ -53,6 +53,27 @@ Weights are non-negative and sum to one. Fit is measured by the largest absolute
 
 The figure repeats the calculation over a range of `--slack` values. The dashed and dotted lines add a cap on how wrong the synthetic control's prediction may be.
 
+## Export the fitted series
+
+`--export-series PATH` writes one row per period using the best-fit weights and the same outcome scale as the report. The phase marks fit periods, selected post periods, and unused periods.
+Copy [the example monthly transit counts](examples/transit-ridership.csv) into your working directory.
+
+```sh
+scfrontier transit-ridership.csv --treated Harbor --fit-end 2025-02 \
+  --post 2025-04 2025-06 --decline "South Line" --export-series series.csv >/dev/null
+cat series.csv
+```
+
+```csv
+period,phase,treated,synthetic,gap
+2025-01,fit,1310.0,1300.0,10.0
+2025-02,fit,1390.0,1400.0,-10.0
+2025-03,unused,1510.0,1500.0,10.0
+2025-04,post,1640.0,1600.0,40.0
+2025-05,unused,1650.0,1700.0,-50.0
+2025-06,post,1850.0,1800.0,50.0
+```
+
 ## From Python
 
 ```python
