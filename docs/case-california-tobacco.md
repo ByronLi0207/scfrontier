@@ -20,6 +20,22 @@ names(panel) <- sub("^data_value[.]", "", names(panel))
 write.csv(panel, "california-tobacco.csv", row.names=FALSE, quote=FALSE)'
 ```
 
+## Run a quick check
+
+From the repository root, use the included panel to check 1990 with the best fit error as the cap. By default, all donors can move in either direction.
+
+```sh
+scfrontier examples/california-tobacco.csv --treated California --fit-end 1988 --post 1990
+```
+
+The first line gives the spillover threshold.
+
+```text
+Allowing spillover of up to 8.341 outcome units per donor makes a zero gap possible.
+```
+
+The [full check](#run-the-check) averages 1990 and 1991 and allows only gains in the three neighboring states.
+
 ## Run the check
 
 From the repository root, use the included `examples/california-tobacco.csv`. If you built the panel in a fresh directory, use `california-tobacco.csv` as the input path. Fit through 1988 and allow one extra pack per person of fit error. Use the mean of fiscal years 1990 and 1991. Fiscal year 1989 straddles the tax start. Keep the other states as comparisons and allow sales to rise only in Arizona, Nevada, and Oregon, where buyers could cross the state line. [Fiscal-year table](https://www.ncdor.gov/documents/reports/table9-7/open) · [Spillover study](https://arxiv.org/abs/1902.07343)
