@@ -102,14 +102,53 @@ def test_markdown_explains_the_gap_and_fit_cap(panel: Path, tmp_path: Path) -> N
     assert "**Scale**" not in report
 
 
+@pytest.mark.parametrize("suffix", ["md", "csv"])
+def test_exports_series_and_scenarios_for_the_same_panel(
+    panel: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str], suffix: str,
+) -> None:
+    scenarios = tmp_path / f"scenarios.{suffix}"
+    series = tmp_path / "fitted.csv"
+    assert main(bridge_args(panel) + ["--spillover-caps", "0", "150",
+                                    "--export-scenarios", str(scenarios),
+                                    "--export-series", str(series)]) == 0
+    summary, scenario_location, series_location = capsys.readouterr().out.splitlines()
+    assert summary == "Zero is possible at 1 of 2 spillover caps."
+    assert Path(scenario_location.removeprefix("Wrote scenarios to ")) == scenarios
+    assert Path(series_location.removeprefix("Wrote series for one best fit to ")) == series
+
+    with series.open(newline="", encoding="utf-8-sig") as handle:
+        reader = csv.DictReader(handle)
+        assert reader.fieldnames == ["period", "phase", "treated", "synthetic", "gap"]
+        rows = list(reader)
+    assert [(row["period"], row["phase"]) for row in rows] == [
+        ("12/1/2024", "fit"), ("1/1/2025", "post"), ("2025/02/01", "post"),
+    ]
+    # The best fit assigns half to each donor, exactly matching 1,250 before
+    # the toll. The two post-period donor averages are 1,375 and 1,425.
+    assert [float(row["gap"]) for row in rows] == pytest.approx([0, -50, -100])
+    # With 25 fit error allowed, East's weight can be 3/4. A 150 rise
+    # gives the highest gap: -25 - 100*(3/4) + 150*(3/4) = 12.5.
+    if suffix == "md":
+        report = scenarios.read_text(encoding="utf-8")
+        assert "**Fitted series file** fitted.csv" in report
+        assert "**scfrontier version** " in report
+        assert "| 150.0 | -100.0 | 12.5 | Yes |" in report
+    else:
+        with scenarios.open(newline="", encoding="utf-8-sig") as handle:
+            reader = csv.DictReader(handle)
+            assert reader.fieldnames == HEADER
+            zero, shifted = list(reader)
+        assert zero["Includes zero"] == "No"
+        assert shifted["Includes zero"] == "Yes"
+        assert float(shifted["Highest gap"]) == pytest.approx(12.5)
+
+
 @pytest.mark.parametrize(("options", "message"), [
     (["--spillover-caps", "0"], "use --spillover-caps and --export-scenarios together"),
     (["--export-scenarios", "scenarios.csv"], "use --spillover-caps and --export-scenarios together"),
     (["--spillover-caps", "-1", "--export-scenarios", "scenarios.csv"], "zero or positive and finite"),
     (["--spillover-caps", "nan", "--export-scenarios", "scenarios.csv"], "zero or positive and finite"),
     (["--spillover-caps", "0", "--export-scenarios", "scenarios.xlsx"], "use a .csv or .md path"),
-    (["--spillover-caps", "0", "--export-scenarios", "scenarios.csv",
-      "--export-series", "fit.csv"], "not allowed with argument"),
 ])
 def test_invalid_scenario_options_write_no_file(
     panel: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str],
@@ -168,15 +207,50 @@ def test_existing_report_is_preserved(
     assert output.read_text(encoding="utf-8") == "previous report"
 
 
-def test_infeasible_fit_reports_the_fix_without_writing_a_table(
+@pytest.mark.parametrize("existing", ["series.csv", "scenarios.md"])
+def test_paired_export_handles_existing_files(
+    panel: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str], existing: str,
+) -> None:
+    saved = tmp_path / existing
+    saved.write_text("previous report", encoding="utf-8")
+    with pytest.raises(SystemExit) as error:
+        main(bridge_args(panel) + ["--spillover-caps", "0",
+                                  "--export-scenarios", str(tmp_path / "scenarios.md"),
+                                  "--export-series", str(tmp_path / "series.csv")])
+    assert error.value.code == 2
+    capture = capsys.readouterr()
+    assert capture.out == ""
+    assert "file exists" in capture.err.lower() or "file already exists" in capture.err.lower()
+    assert saved.read_text(encoding="utf-8") == "previous report"
+    assert set(tmp_path.iterdir()) == {panel, saved}
+
+
+def test_paired_export_requires_two_output_paths(
     panel: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str],
 ) -> None:
+    output = tmp_path / "shared.csv"
+    with pytest.raises(SystemExit) as error:
+        main(bridge_args(panel) + ["--spillover-caps", "0", "--export-scenarios", str(output),
+                                  "--export-series", str(output)])
+    assert error.value.code == 2
+    assert "choose different paths" in capsys.readouterr().err
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("paired", [False, True])
+def test_infeasible_fit_reports_the_fix_without_writing_a_table(
+    panel: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str], paired: bool,
+) -> None:
     output = tmp_path / "scenarios.csv"
+    series = tmp_path / "series.csv"
     args = bridge_args(panel)
     args[args.index("25")] = "1"
-    assert main(args + ["--donors", "WestFree", "--spillover-caps", "0", "150",
-                        "--export-scenarios", str(output)]) == 0
+    args += ["--donors", "WestFree", "--spillover-caps", "0", "150", "--export-scenarios", str(output)]
+    if paired:
+        args += ["--export-series", str(series)]
+    assert main(args) == 0
     lines = capsys.readouterr().out.splitlines()
     assert "Increase --fit-cap by 49.0 to 50.0 (trucks per weekday)" in lines[2]
     assert lines[-1] == "No scenario table was written."
-    assert not output.exists()
+    assert ("No fitted series was written." in lines) == paired
+    assert not output.exists() and not series.exists()

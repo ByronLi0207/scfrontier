@@ -111,9 +111,39 @@ The gap averages the observed minus the spillover-adjusted synthetic outcome ove
 | 150.0 | -175.0 | -47.5 | No |
 | 250.0 | -175.0 | 27.5 | Yes |
 
-Give the outcome units with `--units` or use `--log-index` for log points. To get a full-precision CSV, run the same command with `--export-scenarios scenarios.csv`. The CSV omits columns with no values. Run `--export-series` separately to save the fitted series.
+Give the outcome units with `--units` or use `--log-index` for log points. To get a full-precision CSV, run the same command with `--export-scenarios scenarios.csv`. The CSV omits columns with no values.
 
 Sort rows from earliest to latest. The scenario command checks this when every period uses an ISO month or date (`YYYY-MM` or `YYYY-MM-DD`) or a slash date (`YYYY/MM/DD` or U.S. `MM/DD/YYYY`). Use the period labels from the panel when you set `--fit-end` and `--post`.
+
+## Prepare a monthly toll report
+
+The [example panel](../examples/toll-monthly.csv) contains simulated truck counts for 10 fictional screenlines over 39 months. If your source has one row per station and month, pivot `avg_weekday_hgv` with `month` as rows and `screenline_id` as columns. Keep the original station IDs and confirm the values use the same unit.
+
+In this example, NB01 starts charging a toll in January 2026. Fit through December 2025 and allow traffic gains at EB02 and WB03. Add `--export-series` to save the fitted series and scenario table in the same run. Choose a new path for each file.
+
+```sh
+scfrontier examples/toll-monthly.csv --treated NB01 --fit-end 2025-12 \
+  --post 2026-01 2026-02 2026-03 --fit-cap 60 --rise EB02 WB03 \
+  --units "trucks per weekday" --spillover-caps 0 100 200 400 \
+  --export-scenarios toll-2026q1.md --export-series toll-fit.csv
+```
+
+```text
+Zero is possible at 2 of 4 spillover caps.
+Wrote scenarios to toll-2026q1.md
+Wrote series for one best fit to toll-fit.csv
+```
+
+`toll-2026q1.md` records the input file, station IDs, months, units, fit errors, and prediction assumption. It includes this table.
+
+| Spillover cap per donor | Lowest gap | Highest gap | Includes zero |
+| ---: | ---: | ---: | --- |
+| 0.0 | -218.7 | -18.8 | No |
+| 100.0 | -218.7 | -18.8 | No |
+| 200.0 | -218.7 | 16.0 | Yes |
+| 400.0 | -218.7 | 216.0 | Yes |
+
+The CSV gives the observed and synthetic paths for one best fit before any spillover adjustment. Use it to plot the fit. The scenario table varies the weights and spillover within the limits you set.
 
 ## Run the analysis from Python
 

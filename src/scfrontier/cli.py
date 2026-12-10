@@ -11,6 +11,7 @@ from datetime import date
 from decimal import ROUND_CEILING, Decimal, localcontext
 from fractions import Fraction
 from html import escape
+from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from statistics import mean
 from typing import Callable, Iterator, Sequence, TextIO
@@ -294,7 +295,7 @@ def _scenario_bound(value: float) -> str:
 def _write_scenarios(
     path: Path, settings: dict[str, str | float | None],
     scenarios: list[tuple[float, float, float, bool]],
-    *, panel_name: str, best_error: float,
+    *, panel_name: str, best_error: float, series_path: Path | None,
 ) -> None:
     headers = ("Spillover cap per donor", "Lowest gap", "Highest gap", "Includes zero")
     markdown = path.suffix.lower() == ".md"
@@ -306,6 +307,10 @@ def _write_scenarios(
         with handle:
             if markdown:
                 notes = {"Input file": panel_name, **settings}
+                if series_path is not None:
+                    notes["Fitted series file"] = series_path.name
+                    with suppress(PackageNotFoundError):
+                        notes["scfrontier version"] = version("scfrontier")
                 del notes["Scale"]
                 cap = notes.pop("Fit error cap")
                 notes["Largest absolute pre-period error"] = f"{best_error} at the best fit, {cap} allowed"
@@ -381,17 +386,19 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="donors the treatment may have pushed up")
     parser.add_argument("--spillover-caps", action=_StoreOnce, type=float, nargs="+", metavar="CAP",
                         help="per-donor limits to compare in a scenario table")
-    export = parser.add_mutually_exclusive_group()
-    export.add_argument("--export-series", action=_StoreOnce, type=Path, metavar="PATH",
+    parser.add_argument("--export-series", action=_StoreOnce, type=Path, metavar="PATH",
                         help="write treated and synthetic series for one best fit to a new CSV file")
-    export.add_argument("--export-scenarios", action=_StoreOnce, type=Path, metavar="PATH",
+    parser.add_argument("--export-scenarios", action=_StoreOnce, type=Path, metavar="PATH",
                         help="write a new CSV or Markdown table for --spillover-caps")
     parser.add_argument("--details", action="store_true", help="list all donors, including those with zero weight")
     args = parser.parse_args(argv)
     scenario_path = args.export_scenarios
+    series_path = args.export_series
     if (args.spillover_caps is None) != (scenario_path is None):
         parser.error("use --spillover-caps and --export-scenarios together")
     if scenario_path is not None:
+        if series_path == scenario_path:
+            parser.error("choose different paths for --export-series and --export-scenarios")
         if scenario_path.suffix.lower() not in (".csv", ".md"):
             parser.error("--export-scenarios: use a .csv or .md path")
         if any(not math.isfinite(cap) or cap < 0 for cap in args.spillover_caps):
@@ -484,11 +491,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                       f"within the fit cap of {cap}.")
                 print(f"Donors: {_donor_names(donors)}")
                 print(f"Increase --fit-cap by {increase} to {best_error} ({units_label}) to make the fit feasible.")
-                if args.export_series is not None:
+                if series_path is not None:
                     print("No fitted series was written.")
                 if scenario_path is not None:
                     print("No scenario table was written.")
                 return 0
+            exact_weights = None
+            if model._exact is not None and (scenario_path is None or series_path is not None):
+                exact_weights = model._exact_minimax[1]
             if scenario_path is not None:
                 scenarios = []
                 for radius in args.spillover_caps:
@@ -510,24 +520,35 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "Donors allowed to rise": _donor_names([name for name, allowed in zip(donors, up) if allowed]),
                     "Donors allowed to decline": _donor_names([name for name, allowed in zip(donors, down) if allowed]),
                 }
-                _write_scenarios(scenario_path, settings, scenarios, panel_name=args.panel.name, best_error=best_error)
-                count = sum(includes_zero for _, _, _, includes_zero in scenarios)
-                print(f"Zero is possible at {count} of {len(scenarios)} spillover caps.")
-                print(f"Wrote scenarios to {scenario_path}")
-                return 0
-            exact_weights = model._exact_minimax[1] if model._exact is not None else None
-            gap = (float(fitted_outcome(outcome[treated], donor_outcome, exact_weights)[1])
-                   if exact_weights is not None else model.gap(weights))
-            result = model.breakdown(solver_cap, lower_exposure=down, upper_exposure=up)
+            else:
+                gap = (float(fitted_outcome(outcome[treated], donor_outcome, exact_weights)[1])
+                       if exact_weights is not None else model.gap(weights))
+                result = model.breakdown(solver_cap, lower_exposure=down, upper_exposure=up)
         except OverflowError as error:
             raise ValueError("The calculated fit, gap, or spillover exceeds floating-point range. "
                              "Rescale the outcome values and --slack to reduce their magnitude.") from error
         except RuntimeError as error:
             message = str(error).rstrip(".")
             raise ValueError(f"{message}. Rescale outcome values and --slack together and try again.") from error
-        if args.export_series is not None:
-            _write_series(args.export_series, periods, values[:, treated], values[:, columns],
-                          weights, fit_count, post_rows, row_lines, exact_weights)
+        if scenario_path is not None:
+            _write_scenarios(scenario_path, settings, scenarios, panel_name=args.panel.name,
+                             best_error=best_error, series_path=series_path)
+        if series_path is not None:
+            try:
+                _write_series(series_path, periods, values[:, treated], values[:, columns],
+                              weights, fit_count, post_rows, row_lines, exact_weights)
+            except (ValueError, OSError):
+                if scenario_path is not None:
+                    with suppress(OSError):
+                        scenario_path.unlink()
+                raise
+        if scenario_path is not None:
+            count = sum(includes_zero for _, _, _, includes_zero in scenarios)
+            print(f"Zero is possible at {count} of {len(scenarios)} spillover caps.")
+            print(f"Wrote scenarios to {scenario_path}")
+            if series_path is not None:
+                print(f"Wrote series for one best fit to {series_path}")
+            return 0
     except (ValueError, OSError) as error:
         parser.error(str(error))
 
@@ -558,8 +579,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"Donors allowed to {direction}: {allowed or 'none'}")
     print("This uses the allowed spillover directions and assumes the corrected comparison "
           "predicts the untreated outcome without error.")
-    if args.export_series is not None:
-        print(f"Wrote series for one best fit to {args.export_series}")
+    if series_path is not None:
+        print(f"Wrote series for one best fit to {series_path}")
     else:
         print("To check the fit, rerun with --export-series series.csv and open series.csv.")
     print()
