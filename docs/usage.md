@@ -35,6 +35,8 @@ scfrontier examples/monthly-ridership.csv --treated Harbor --fit-end 2025-04 \
   --post 2025-05 2025-06 --fit-cap 9
 ```
 
+The first line of the output:
+
 ```text
 Allowing spillover of up to 5.650 outcome units per donor makes a zero gap possible.
 ```
