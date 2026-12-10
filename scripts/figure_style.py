@@ -1,21 +1,4 @@
-"""Editorial figure layout for README lead figures and portfolio covers.
-
-The layout follows the chart conventions used by survey and data-journalism
-publishers: a white page, a headline that states the finding, a one-line
-description of what is measured, the chart itself with direct labels, and a
-source line. There is no decoration: no gradients, cards, shadows or badges.
-
-Usage
------
-    from figure_style import new_figure, finish, style_axes, COLORS
-
-    fig, ax = new_figure(
-        title="Checking 20 times raised false positives from 4.3% to 19.4%",
-        subtitle="% of 4,000 replays with no true effect that were declared significant",
-    )
-    ...draw on ax with matplotlib...
-    finish(fig, note="Nominal level 5%.", source="deliverables/sample-results.json",
-           credit="ByronLi0207/experiment-workbench", path="cover.png")
+"""Shared matplotlib settings for the figures: white page, plain axes, one data colour.
 
 Python 3.9 compatible. Requires matplotlib only.
 """
@@ -129,8 +112,10 @@ def finish(fig, note, source, credit, path, *, footer_size=8.6):
     if note:
         fig.text(L["left"], y, "Note: " + note, fontsize=size, color=footer_color, family=SANS, va="top")
         y -= step
-    fig.text(L["left"], y, "Source: " + source, fontsize=size, color=footer_color, family=SANS, va="top")
-    fig.text(L["left"], credit_y, credit, fontsize=credit_size, fontweight="bold", color=COLORS["ink"], family=SANS, va="top")
+    if source:
+        fig.text(L["left"], y, "Source: " + source, fontsize=size, color=footer_color, family=SANS, va="top")
+    if credit:
+        fig.text(L["left"], credit_y, credit, fontsize=credit_size, fontweight="bold", color=COLORS["ink"], family=SANS, va="top")
     fig.savefig(path, dpi=fig.dpi, facecolor="white")
     plt.close(fig)
 

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 VALIDATION = ROOT / "validation"
 SOURCE = "validation/results.json · Statistics Canada table 18-10-0052-01"
-CREDIT = "ByronLi0207/scfrontier"
+CREDIT = None
 MARKDOWN_DESTINATION = re.compile(r"(?<=\]\()([^\s()]+)(?=\))")
 os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".cache" / "matplotlib"))
 
@@ -39,12 +39,9 @@ def frontier_figure(study: dict[str, Any]) -> None:
     slices = errors["slices"]
     reference = [next(point for point in row["frontier"] if point["slack"] == delta) for row in slices]
     radius = reference[0]["radius"]
-    title = f"A {radius:.2f}-log-point decline in Victoria can erase Vancouver’s price gap."
     figure, axis = new_figure(
-        title,
-        "Smallest Victoria decline that admits a zero gap, by extra pre-tax fit error. "
-        "Vancouver new-home prices, August–September 2016.",
-        height_px=960,
+        "", "",
+        height_px=820,
         title_chars=57,
         subtitle_chars=82,
     )
@@ -92,57 +89,8 @@ def frontier_figure(study: dict[str, Any]) -> None:
     axis.set_xlabel("Extra pre-tax fit error (log points)", fontsize=10.5, fontfamily=SANS, color=COLORS["dek"])
     axis.set_ylabel("Victoria decline (log points)", fontsize=10.5, fontfamily=SANS, color=COLORS["dek"])
     position = axis.get_position()
-    axis.set_position([position.x0, 0.25, position.width, position.y1 - 0.25])
-    note = "The caps bound Vancouver prediction error. The decline is relative to Victoria’s no-tax index."
-    finish(figure, note, SOURCE, CREDIT,
-           DOCS / "frontier.png", footer_size=9.8)
-
-
-def cover_figure(study: dict[str, Any]) -> None:
-    """Show the separate and joint changes in the smallest attainable gap."""
-    comparison = study["comparisons"]
-    meta = study["meta"]
-    frontier = study["scenarios"][meta["default_scenario"]]["frontier"]
-    point = next(row for row in frontier if row["slack"] == meta["default_slack"])
-    keys = ("fixed_weight", "weights_only", "joint")
-    labels = ("Spillover with fixed weights", "Flexible weights with zero spillover", "Flexible weights with spillover")
-    lower = [comparison[key]["lower"] for key in keys]
-    # The comparison at the exact threshold certifies this endpoint as zero.
-    if abs(lower[-1]) < 1e-9:
-        lower[-1] = 0.0
-    figure = plt.figure(figsize=(8, 5), dpi=200, facecolor="white")
-    figure.text(0.07, 0.94,
-                f"Vancouver’s price gap falls from {lower[0]:.2f} to zero when\n"
-                "donor weights and a Victoria decline move together.",
-                fontfamily=SANS, fontsize=18.5, fontweight="bold", va="top", color=COLORS["ink"])
-    figure.text(0.07, 0.785,
-                "Smallest attainable gap in log points, August–September 2016, with "
-                f"+{point['slack']:.2f} extra\npre-tax fit error and a Victoria decline of up to "
-                f"{point['radius']:.3f} log points.",
-                fontfamily=SERIF, fontstyle="italic", fontsize=12.5, va="top", color=COLORS["dek"],
-                linespacing=1.3)
-
-    axis = figure.add_axes([0.07, 0.23, 0.85, 0.42])
-    style_axes(axis, grid_axis=None)
-    positions = range(len(labels))
-    axis.barh(positions, lower, height=0.37, color=[COLORS["neutral"], COLORS["neutral"], COLORS["main"]])
-    axis.scatter([lower[-1]], [len(labels) - 1], s=75, color=COLORS["main"], zorder=3, clip_on=False)
-    axis.set_ylim(len(labels) - 0.56, -0.62)
-    axis.set_yticks([])
-    axis.set_xticks([])
-    axis.set_xlim(-0.005, max(lower) + 0.18)
-    for index, (label, value) in enumerate(zip(labels, lower, strict=True)):
-        axis.text(0, index - 0.27, label, va="bottom", fontfamily=SANS, fontsize=12.5, color=COLORS["ink"])
-        axis.text(value + 0.033, index, f"{value:.3f}" if value else "0", va="center", fontfamily=SANS,
-                  fontsize=15, fontweight="bold", color=COLORS["main"] if not value else COLORS["ink"])
-
-    figure.text(0.07, 0.165, "Note: The comparison assumes zero counterfactual prediction error.",
-                fontfamily=SANS, fontsize=11, color=COLORS["dek"])
-    figure.text(0.07, 0.115, "Source: validation/results.json · Statistics Canada table 18-10-0052-01",
-                fontfamily=SANS, fontsize=11, color=COLORS["dek"])
-    figure.text(0.07, 0.055, CREDIT, fontfamily=SANS, fontsize=11, fontweight="bold", color=COLORS["ink"])
-    figure.savefig(DOCS / "cover.png", facecolor="white")
-    plt.close(figure)
+    axis.set_position([position.x0, 0.15, position.width, position.y1 - 0.15])
+    finish(figure, None, None, None, DOCS / "frontier.png")
 
 
 def placebo_figure(study: dict[str, Any]) -> None:
@@ -407,7 +355,7 @@ At +{point['slack']:.2f} fit allowance and the exact boundary cap (about {drop:.
 
 The solver is checked against an exact analytic example and independent low-dimensional enumeration. The simulation uses {simulation['repetitions_per_scenario']:,} repetitions per scenario and seed `{simulation['seed']}`. At the stipulated budgets, the joint range included the true null in {sparse['coverage']:.1%} of sparse-shift runs (MCSE {sparse['coverage_mcse'] * 100:.2f} percentage points) and {missing['coverage']:.1%} of runs with a misspecified exposure set (MCSE {missing['coverage_mcse'] * 100:.2f} percentage points). Only the joint range admitted zero in {sparse_summary['joint_only_erasure']:.1%} of sparse-shift runs. The three methods agreed on whether zero was attainable in {clean_summary['methods_agree']:.1%} of runs with a positive effect and no spillover.{stress_detail}"""
 
-    path = ROOT / "README.md"
+    path = ROOT / "STUDY.md"
     readme = path.read_text(encoding="utf-8")
     for identifier, content in [("study-summary", summary), ("validation-summary", validation)]:
         start = f"<!-- {identifier}:start -->"
@@ -476,7 +424,6 @@ def main() -> None:
     payload = json.dumps(study, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
     (DOCS / "study-data.js").write_text(f"window.SCFRONTIER_STUDY = {payload};\n", encoding="utf-8")
     frontier_figure(study)
-    cover_figure(study)
     placebo_figure(study)
     simulation_figure(study)
     if study.get("stress_simulation", {}).get("grid_rows"):
@@ -486,7 +433,7 @@ def main() -> None:
     render_favicon()
     publish_derivation()
     update_readme(study)
-    print("Rendered study data, downloadable method, README results, and figures.")
+    print("Rendered study data, downloadable method, STUDY.md results, and figures.")
 
 
 if __name__ == "__main__":
