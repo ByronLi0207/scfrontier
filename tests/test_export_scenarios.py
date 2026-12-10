@@ -9,9 +9,8 @@ from scfrontier.cli import main
 
 HEADER = [
     "Treated unit", "Fit start", "Fit end", "Post periods", "Units", "Fit error cap",
-    "Fit slack", "Scale", "Index base period", "Donors", "Donors allowed to rise",
-    "Donors allowed to decline", "Spillover cap per donor", "Lowest gap", "Highest gap",
-    "Includes zero",
+    "Scale", "Donors", "Donors allowed to rise", "Spillover cap per donor", "Lowest gap",
+    "Highest gap", "Includes zero",
 ]
 
 
@@ -42,20 +41,19 @@ def test_csv_exports_sharp_ranges_and_original_keys(
     output = tmp_path / "scenarios.csv"
     args = bridge_args(panel)
     assert main(args + ["--spillover-caps", "0", "100", "150", "--export-scenarios", str(output)]) == 0
-    assert capsys.readouterr().out.splitlines() == [
-        "Zero is possible at 1 of 3 spillover caps.",
-        f"Wrote scenarios to {output}",
-    ]
+    summary, location = capsys.readouterr().out.splitlines()
+    assert summary == "Zero is possible at 1 of 3 spillover caps."
+    assert location.startswith("Wrote scenarios to ")
+    assert Path(location.removeprefix("Wrote scenarios to ")) == output
     assert output.read_bytes().startswith(BOM_UTF8)
     with output.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
         assert reader.fieldnames == HEADER
         rows = list(reader)
     for row in rows:
-        assert [row[key] for key in HEADER[:12]] == [
+        assert [row[key] for key in HEADER[:9]] == [
             "North Bridge", "12/1/2024", "12/1/2024", "1/1/2025, 2025/02/01",
-            "trucks per weekday", "25.0", "", "original", "",
-            "Éast  Free, WestFree", "Éast  Free", "",
+            "trucks per weekday", "25.0", "original", "Éast  Free, WestFree", "Éast  Free",
         ]
     assert [float(row["Spillover cap per donor"]) for row in rows] == [0, 100, 150]
     # East's weight w is between 1/4 and 3/4: |1250-(1300-100*w)| <= 25.
@@ -76,18 +74,32 @@ def test_markdown_uses_log_units_and_includes_zero_at_an_endpoint(
     assert main([
         str(panel), "--treated", "North|Bridge", "--fit-end", "2025-01-01",
         "--post", "2025-02-01", "--log-index", "2025-01-01", "--slack", "0.1",
-        "--spillover-caps", "0", "1", "--export-scenarios", str(output),
+        "--spillover-caps", "0", "0.001", "1", "--export-scenarios", str(output),
     ]) == 0
-    assert capsys.readouterr().out.splitlines()[0] == "Zero is possible at 2 of 2 spillover caps."
+    assert capsys.readouterr().out.splitlines()[0] == "Zero is possible at 3 of 3 spillover caps."
     report = output.read_text(encoding="utf-8")
     assert r"North\|Bridge" in report and r"Free\_One" in report
-    assert "**Units** log points" in report and "**Scale** log index" in report
+    assert "**Units** log points" in report and "**Scale**" not in report
     assert "**Index base period** 2025-01-01" in report and "**Fit slack** 0.1" in report
     assert "**Donors allowed to rise** Free\\_One" in report
     assert "**Donors allowed to decline** Free\\_One" in report
     assert "| Spillover cap per donor | Lowest gap | Highest gap | Includes zero |" in report
     assert "| 0.0 | 0.0 | 0.0 | Yes |" in report
+    assert "| 0.001 | -0.001 | 0.001 | Yes |" in report
     assert "| 1.0 | -1.0 | 1.0 | Yes |" in report
+
+
+def test_markdown_explains_the_gap_and_fit_cap(panel: Path, tmp_path: Path) -> None:
+    output = tmp_path / "scenarios.md"
+    args = bridge_args(panel)
+    args[args.index("25")] = "60"
+    assert main(args + ["--donors", "WestFree", "--spillover-caps", "0", "--export-scenarios", str(output)]) == 0
+    report = output.read_text(encoding="utf-8")
+    assert "**Input file** bridge-panel.csv" in report
+    assert "**Largest absolute pre-period error** 50.0 at the best fit, 60.0 allowed" in report
+    assert "observed minus the spillover-adjusted synthetic outcome" in report
+    assert "predicts the untreated outcome without error" in report
+    assert "**Scale**" not in report
 
 
 @pytest.mark.parametrize(("options", "message"), [

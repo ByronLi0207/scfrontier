@@ -50,22 +50,22 @@ With the chosen fit allowance and zero counterfactual prediction error, allowing
 
 ## More commands
 
-After installing, run the guide examples from the repository root. Add options to a `scfrontier` command with a CSV path, `--treated`, `--fit-end`, and `--post`.
+Run these commands from the repository root after installing. Use new paths for the export files.
 
-| Task | Options or action | Guide |
+| Task | Command | Guide |
 | --- | --- | --- |
-| Pick the treated unit and periods | `--treated`, `--fit-end`, `--post` | [Pick periods](docs/usage.md#pick-the-treated-unit-and-periods) |
-| Put the data on a log scale | `--log-index 2012-01` | [Use a log scale](docs/usage.md#choose-a-scale-fit-allowance-and-spillover-directions) |
-| Allow more pre-period error | `--slack 0.1` | [Allow more error](docs/usage.md#choose-a-scale-fit-allowance-and-spillover-directions) |
-| Set which donors may go down or up | `--decline Victoria` or `--rise Victoria` | [Set directions](docs/usage.md#choose-a-scale-fit-allowance-and-spillover-directions) |
-| Choose or drop comparison units | `--donors "Harbor East,Hillcrest,Pine Junction"` or `--exclude "Harbor East"` | [Choose donors](docs/usage.md#compare-donor-pools-at-a-fixed-fit-cap) |
-| Compare pools under the same fit cap | `--fit-cap 9` | [Compare pools](docs/usage.md#compare-donor-pools-at-a-fixed-fit-cap) |
-| List all donors, including those with zero weight | `--details` | [Read the fit report](docs/usage.md#compare-donor-pools-at-a-fixed-fit-cap) |
-| Save and read the fitted series | `--export-series series.csv`, then `cat series.csv` | [Export a CSV](docs/usage.md#export-the-fitted-series) |
-| Save gap ranges for several spillover caps | `--spillover-caps 0 150 250 --export-scenarios scenarios.csv` | [Export a scenario table](docs/usage.md#export-a-spillover-scenario-table) |
-| Check spillover in public cigarette sales data | `--rise Arizona Nevada Oregon`, `--units "packs per person"` | [California tobacco case](docs/case-california-tobacco.md) |
-| Run the analysis from Python | `python` | [Use Python](docs/usage.md#run-the-analysis-from-python) |
-| Explore the Vancouver example with a slider | Open `docs/index.html` | [Explore the study](docs/usage.md#explore-the-vancouver-study) |
+| Pick the treated unit and periods | `scfrontier examples/transit-ridership.csv --treated Harbor --fit-end 2025-02 --post 2025-04 2025-06` | [Pick periods](docs/usage.md#pick-the-treated-unit-and-periods) |
+| Use a log scale | `scfrontier data/panel.csv --treated Vancouver --fit-end 2016-06 --post 2016-08 2016-09 --log-index 2012-01` | [Set the scale](docs/usage.md#choose-a-scale-fit-allowance-and-spillover-directions) |
+| Allow more pre-period error | `scfrontier data/panel.csv --treated Vancouver --fit-end 2016-06 --post 2016-08 2016-09 --log-index 2012-01 --slack 0.1` | [Allow more error](docs/usage.md#choose-a-scale-fit-allowance-and-spillover-directions) |
+| Set spillover directions | `scfrontier data/panel.csv --treated Vancouver --fit-end 2016-06 --post 2016-08 2016-09 --log-index 2012-01 --decline Victoria` | [Set directions](docs/usage.md#choose-a-scale-fit-allowance-and-spillover-directions) |
+| Choose or drop donors | `scfrontier examples/monthly-ridership.csv --treated Harbor --fit-end 2025-04 --post 2025-05 2025-06 --donors "Harbor East,Hillcrest,Pine Junction" --exclude "Harbor East"` | [Choose donors](docs/usage.md#compare-donor-pools-at-a-fixed-fit-cap) |
+| Set a common fit cap | `scfrontier examples/monthly-ridership.csv --treated Harbor --fit-end 2025-04 --post 2025-05 2025-06 --fit-cap 9` | [Compare pools](docs/usage.md#compare-donor-pools-at-a-fixed-fit-cap) |
+| List every donor | `scfrontier examples/monthly-ridership.csv --treated Harbor --fit-end 2025-04 --post 2025-05 2025-06 --details` | [Read the fit report](docs/usage.md#compare-donor-pools-at-a-fixed-fit-cap) |
+| Save and read the fitted series | `scfrontier examples/transit-ridership.csv --treated Harbor --fit-end 2025-02 --post 2025-04 2025-06 --decline "South Line" --export-series series.csv && cat series.csv` | [Export a CSV](docs/usage.md#export-the-fitted-series) |
+| Compare spillover caps | `scfrontier examples/bridge-scenarios.csv --treated NorthBridge --fit-end 2024-12 --post 2025-01 2025-02 2025-03 --fit-cap 50 --rise EastFree WestFree --units "trucks per weekday" --spillover-caps 0 150 250 --export-scenarios scenarios.md` | [Export a scenario table](docs/usage.md#export-a-spillover-scenario-table) |
+| Check California cigarette sales | `scfrontier examples/california-tobacco.csv --treated California --fit-end 1988 --post 1990 1991 --slack 1 --rise Arizona Nevada Oregon --units "packs per person" --export-series california-fit.csv` | [California tobacco case](docs/case-california-tobacco.md) |
+| Fit from Python | `python -c 'from scfrontier import SyntheticControl; model = SyntheticControl([0.5], [[1, 0]], 0.7, [0, 1]); print(model.fit())'` | [Use Python](docs/usage.md#run-the-analysis-from-python) |
+| Explore the Vancouver example | `python -c 'import webbrowser; from pathlib import Path; page = Path("docs/index.html"); url = page.resolve().as_uri(); webbrowser.open(url)'` | [Explore the study](docs/usage.md#explore-the-vancouver-study) |
 
 ## Input
 

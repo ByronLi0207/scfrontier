@@ -22,10 +22,10 @@ write.csv(panel, "california-tobacco.csv", row.names=FALSE, quote=FALSE)'
 
 ## Run the check
 
-Fit through 1988 and allow one extra pack per person of fit error. Use the mean of fiscal years 1990 and 1991. Fiscal year 1989 straddles the tax start. Keep the other states as comparisons and allow sales to rise only in Arizona, Nevada, and Oregon, where buyers could cross the state line. [Fiscal-year table](https://www.ncdor.gov/documents/reports/table9-7/open) · [Spillover study](https://arxiv.org/abs/1902.07343)
+From the repository root, use the included `examples/california-tobacco.csv`. If you built the panel in a fresh directory, use `california-tobacco.csv` as the input path. Fit through 1988 and allow one extra pack per person of fit error. Use the mean of fiscal years 1990 and 1991. Fiscal year 1989 straddles the tax start. Keep the other states as comparisons and allow sales to rise only in Arizona, Nevada, and Oregon, where buyers could cross the state line. [Fiscal-year table](https://www.ncdor.gov/documents/reports/table9-7/open) · [Spillover study](https://arxiv.org/abs/1902.07343)
 
 ```sh
-scfrontier california-tobacco.csv --treated California --fit-end 1988 \
+scfrontier examples/california-tobacco.csv --treated California --fit-end 1988 \
   --post 1990 1991 --slack 1 --rise Arizona Nevada Oregon \
   --units "packs per person" --export-series california-fit.csv
 ```

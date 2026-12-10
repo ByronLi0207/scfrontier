@@ -285,9 +285,16 @@ def _write_series(
         raise
 
 
+def _scenario_bound(value: float) -> str:
+    magnitude = abs(value)
+    precision = ".3g" if 0 < magnitude < 0.05 or magnitude >= 1e9 else ".1f"
+    return format(value, precision)
+
+
 def _write_scenarios(
     path: Path, settings: dict[str, str | float | None],
     scenarios: list[tuple[float, float, float, bool]],
+    *, panel_name: str, best_error: float,
 ) -> None:
     headers = ("Spillover cap per donor", "Lowest gap", "Highest gap", "Includes zero")
     markdown = path.suffix.lower() == ".md"
@@ -298,21 +305,29 @@ def _write_scenarios(
     try:
         with handle:
             if markdown:
-                for name, value in settings.items():
+                notes = {"Input file": panel_name, **settings}
+                del notes["Scale"]
+                cap = notes.pop("Fit error cap")
+                notes["Largest absolute pre-period error"] = f"{best_error} at the best fit, {cap} allowed"
+                for name, value in notes.items():
                     if value is not None:
                         label = escape(" ".join(str(value).splitlines()) or "None", quote=False)
                         label = re.sub(r"([\\|`*_\[\]~])", r"\\\1", label)
                         handle.write(f"- **{name}** {label}\n")
+                handle.write("\nThe gap averages the observed minus the spillover-adjusted synthetic outcome "
+                             "over the post periods. The calculation assumes the corrected comparison "
+                             "predicts the untreated outcome without error. Bounds are rounded for display.\n")
                 handle.write("\n| " + " | ".join(headers) + " |\n")
                 handle.write("| ---: | ---: | ---: | --- |\n")
                 for radius, low, high, includes_zero in scenarios:
                     answer = "Yes" if includes_zero else "No"
-                    handle.write(f"| {radius} | {low} | {high} | {answer} |\n")
+                    handle.write(f"| {radius} | {_scenario_bound(low)} | {_scenario_bound(high)} | {answer} |\n")
             else:
+                fields = {name: value for name, value in settings.items() if value is not None and value != ""}
                 writer = csv.writer(handle)
-                writer.writerow((*settings, *headers))
+                writer.writerow((*fields, *headers))
                 for radius, low, high, includes_zero in scenarios:
-                    writer.writerow((*settings.values(), radius, low, high, "Yes" if includes_zero else "No"))
+                    writer.writerow((*fields.values(), radius, low, high, "Yes" if includes_zero else "No"))
     except OSError:
         with suppress(OSError):
             path.unlink()
@@ -495,7 +510,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "Donors allowed to rise": _donor_names([name for name, allowed in zip(donors, up) if allowed]),
                     "Donors allowed to decline": _donor_names([name for name, allowed in zip(donors, down) if allowed]),
                 }
-                _write_scenarios(scenario_path, settings, scenarios)
+                _write_scenarios(scenario_path, settings, scenarios, panel_name=args.panel.name, best_error=best_error)
                 count = sum(includes_zero for _, _, _, includes_zero in scenarios)
                 print(f"Zero is possible at {count} of {len(scenarios)} spillover caps.")
                 print(f"Wrote scenarios to {scenario_path}")
