@@ -72,7 +72,8 @@ def _panel_value(cell: str, line: int, column: int, unit: str) -> float:
         value = float(cell)
     except ValueError as error:
         raise ValueError(f"{location}: expected a number, got {cell!r}. "
-                         "Enter a number for each unit. Remove metadata columns.") from error
+                         "Use one row per period and one numeric column per unit. "
+                         "Remove metadata columns or reshape a long table first.") from error
     if not math.isfinite(value):
         raise ValueError(f"{location}: expected a finite number, got {cell!r}")
     if value == 0 and Decimal(cell.lower().partition("e")[0]):
@@ -272,8 +273,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--fit-end", action=_StoreOnce, required=True, help="last period used to fit the weights")
     parser.add_argument("--post", required=True, nargs="+", action="extend",
                         help="distinct periods after --fit-end, averaged for the outcome")
-    parser.add_argument("--log-index", action=_StoreOnce, metavar="PERIOD",
-                        help="use 100 x log(value / value in PERIOD), where PERIOD is on or before --fit-end")
+    scale = parser.add_mutually_exclusive_group()
+    scale.add_argument("--log-index", action=_StoreOnce, metavar="PERIOD",
+                       help="use 100 x log(value / value in PERIOD), where PERIOD is on or before --fit-end")
+    scale.add_argument("--units", action=_StoreOnce, metavar="LABEL",
+                       help="label untransformed values in the report, for example 'packs per person'")
     fit_limit = parser.add_mutually_exclusive_group()
     fit_limit.add_argument("--slack", action=_StoreOnce, type=float,
                            help="extra pre-period error allowed beyond the best fit (default 0)")
@@ -296,7 +300,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     filtering = args.donors is not None or args.exclude is not None
     new_report = filtering or args.fit_cap is not None or args.details
-    units_label = "log points" if args.log_index is not None else "outcome units"
+    units_label = "log points" if args.log_index is not None else args.units or "outcome units"
 
     def select_units(units: list[str]) -> list[int]:
         treated = _index(units, args.treated, "unit")
@@ -434,7 +438,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.log_index is not None:
         print(f"Values are 100 x log(value / value in {args.log_index})")
     else:
-        print("Values are in outcome units.")
+        print(f"Values are in {units_label}.")
     print(f"Without spillover, the gap ranges from {_number(low, signed=True)} to {_number(high, signed=True)}")
     print()
     print(f"Best fit, largest pre-period error: {_number(best_error)}")

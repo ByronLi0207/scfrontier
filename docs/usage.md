@@ -17,6 +17,7 @@ Pass the panel CSV path before the options. The [Vancouver example](../README.md
 | Option | Meaning |
 | --- | --- |
 | `--log-index PERIOD` | use 100 × log(value / value in PERIOD). The base period must be at or before `--fit-end`, and all values must be positive |
+| `--units LABEL` | name the units in a report on the original scale, for example `--units "packs per person"` |
 | `--slack` | extra pre-period error allowed beyond the best fit (default 0) |
 | `--decline`, `--rise` | donors the treatment may have pushed down or up. Repeat an option to add donor names. With neither option, every donor may move in either direction |
 

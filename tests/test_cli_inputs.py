@@ -8,6 +8,33 @@ from scfrontier.cli import main
 RIDERSHIP = Path(__file__).resolve().parents[1] / "examples" / "monthly-ridership.csv"
 
 
+def test_custom_outcome_units_label_report(capsys: pytest.CaptureFixture[str]) -> None:
+    assert main([str(RIDERSHIP), "--treated", "Harbor", "--fit-end", "2025-04",
+                 "--post", "2025-05", "2025-06", "--fit-cap", "9", "--units", "rides"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0] == "Allowing spillover of up to 5.650 rides per donor makes a zero gap possible."
+    assert "Values are in rides." in lines
+
+
+def test_long_source_error_explains_panel_layout(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    source = tmp_path / "tobacco-source.csv"
+    source.write_text(
+        '"year","locationabbr","locationdesc","data_value","data_value_unit"\n'
+        '"1970","AK","Alaska","121.3",\n'
+        '"1970","AL","Alabama","89.8",\n',
+        encoding="utf-8",
+    )
+    with pytest.raises(SystemExit) as error:
+        main([str(source), "--treated", "California", "--fit-end", "1988", "--post", "1990", "1991"])
+    assert error.value.code == 2
+    message = capsys.readouterr().err
+    assert "line 2, column 2 ('locationabbr')" in message
+    assert "one row per period and one numeric column per unit" in message
+    assert "reshape a long table" in message
+
+
 @pytest.mark.parametrize(("option", "expected_donors"), [
     ("--exclude", "Pine Junction"),
     ("--donors", "Harbor East, Hillcrest"),
