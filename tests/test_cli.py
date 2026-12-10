@@ -48,24 +48,30 @@ def test_panel_reader_accepts_spreadsheet_csv(tmp_path: Path) -> None:
         b'\xef\xbb\xbfPERIOD,North,South\r\n'
         b'01,"1,250.5","-1,200"\r\n\r\n02,1300,1400\r\n'
     )
-    periods, units, values = read_panel(path)
+    row_lines: list[int] = []
+    periods, units, values = read_panel(path, row_lines=row_lines)
     assert periods == ["01", "02"]
     assert units == ["North", "South"]
     assert values.tolist() == [[1250.5, -1200.0], [1300.0, 1400.0]]
+    assert row_lines == [2, 4]
 
 
 @pytest.mark.parametrize(
-    ("row", "column", "unit"),
-    [("02,30", 3, "South"), ("02,30,", 3, "South"), ("02,30,no data", 3, "South"),
-     ('02,"12,34",30', 2, "North"), ("02,1,200,30", 4, None)],
+    ("row", "column", "unit", "advice"),
+    [("02,30", 3, "South", "Add the missing observation"),
+     ("02,30,", 3, "South", "Fill in the missing observation"),
+     ("02,30,no data", 3, "South", "Remove metadata columns"),
+     ('02,"12,34",30', 2, "North", "Remove commas or use groups of three digits"),
+     ("02,1,200,30", 4, None, "Remove extra fields or quote numbers that contain commas")],
 )
 def test_panel_reader_locates_invalid_cells(
-    tmp_path: Path, row: str, column: int, unit: str | None,
+    tmp_path: Path, row: str, column: int, unit: str | None, advice: str,
 ) -> None:
     path = tmp_path / "panel.csv"
     path.write_text(f"period,North,South\n01,10,20\n\n{row}\n", encoding="utf-8")
     with pytest.raises(ValueError, match=rf"line 4, column {column}\b") as error:
         read_panel(path)
+    assert advice in str(error.value)
     if unit is not None:
         assert unit in str(error.value)
 
@@ -73,9 +79,12 @@ def test_panel_reader_locates_invalid_cells(
 @pytest.mark.parametrize(
     ("header", "treated", "donor", "expected_treated", "expected_donor"),
     [("Target,Main Donor,West", "tARGET", "main donor", "Target", "Main Donor"),
+     (" Target ,Park\u00a0and Ride,West", " TARGET ", "park and ride", "Target", "Park\u00a0and Ride"),
+     ("Target,Main  Donor,Main Donor", "Target", "Main  Donor", "Target", "Main  Donor"),
+     ("Target,Main  Donor,Main Donor", "Target", "main  donor", "Target", "Main  Donor"),
      ("Unit,UNIT,West", "Unit", "UNIT", "Unit", "UNIT")],
 )
-def test_cli_matches_unit_names_with_exact_case_taking_precedence(
+def test_cli_matches_unit_names_with_exact_match_taking_precedence(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], header: str, treated: str,
     donor: str, expected_treated: str, expected_donor: str,
 ) -> None:
@@ -88,12 +97,15 @@ def test_cli_matches_unit_names_with_exact_case_taking_precedence(
     assert f"shift in those donors' outcomes: {expected_donor} -30.000" in out
 
 
-def test_cli_rejects_ambiguous_case_insensitive_unit(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+@pytest.mark.parametrize("first,second,query", [("Unit", "UNIT", "unit"), ("East Line", "East  Line", " east line ")])
+def test_cli_rejects_ambiguous_unit(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], first: str, second: str, query: str,
+) -> None:
     path = tmp_path / "panel.csv"
-    path.write_text("period,Unit,UNIT,West\n01,100,100,120\n02,150,120,130\n", encoding="utf-8")
+    path.write_text(f"period,{first},{second},West\n01,100,100,120\n02,150,120,130\n", encoding="utf-8")
     with pytest.raises(SystemExit) as error:
-        main([str(path), "--treated", "unit", "--fit-end", "01", "--post", "02"])
+        main([str(path), "--treated", query, "--fit-end", "01", "--post", "02"])
     assert error.value.code == 2
     diagnostic = capsys.readouterr().err
     assert "ambiguous" in diagnostic
-    assert "Unit" in diagnostic and "UNIT" in diagnostic
+    assert repr(first) in diagnostic and repr(second) in diagnostic

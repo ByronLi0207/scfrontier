@@ -7,7 +7,9 @@ import csv
 import math
 import re
 from contextlib import suppress
+from fractions import Fraction
 from pathlib import Path
+from statistics import mean
 from typing import Iterator, Sequence, TextIO
 
 import numpy as np
@@ -32,21 +34,25 @@ def _panel_rows(handle: TextIO) -> Iterator[tuple[int, list[str]]]:
 
 def _panel_value(cell: str, line: int, column: int, unit: str) -> float:
     location = f"line {line}, column {column} ({unit!r})"
+    if not cell:
+        raise ValueError(f"{location}: empty cell. Fill in the missing observation.")
     if "," in cell:
         if not _GROUPED_NUMBER.fullmatch(cell):
-            raise ValueError(f"{location}: invalid thousands grouping in {cell!r}")
+            raise ValueError(f"{location}: invalid thousands grouping in {cell!r}. "
+                             "Remove commas or use groups of three digits.")
         cell = cell.replace(",", "")
     try:
         value = float(cell)
     except ValueError as error:
-        raise ValueError(f"{location}: expected a number, got {cell!r}") from error
+        raise ValueError(f"{location}: expected a number, got {cell!r}. "
+                         "Enter a number for each unit. Remove metadata columns.") from error
     if not math.isfinite(value):
         raise ValueError(f"{location}: expected a finite number, got {cell!r}")
     return value
 
 
-def read_panel(path: Path) -> tuple[list[str], list[str], np.ndarray]:
-    """Return period labels, unit names and a period-by-unit array."""
+def read_panel(path: Path, *, row_lines: list[int] | None = None) -> tuple[list[str], list[str], np.ndarray]:
+    """Return panel data and optionally collect the starting line of each data row."""
     periods: list[str] = []
     seen_periods: set[str] = set()
     values: list[list[float]] = []
@@ -67,10 +73,11 @@ def read_panel(path: Path) -> tuple[list[str], list[str], np.ndarray]:
 
         for line, row in rows:
             if len(row) < len(header):
-                raise ValueError(f"line {line}, column {len(row) + 1} ({header[len(row)]!r}): missing field")
+                raise ValueError(f"line {line}, column {len(row) + 1} ({header[len(row)]!r}): missing field. "
+                                 "Add the missing observation.")
             if len(row) > len(header):
                 raise ValueError(f"line {line}, column {len(header) + 1}: unexpected field. "
-                                 "Quote numbers that contain commas.")
+                                 "Remove extra fields or quote numbers that contain commas.")
             period = row[0]
             if not period:
                 raise ValueError(f"line {line}, column 1: missing period label")
@@ -80,6 +87,8 @@ def read_panel(path: Path) -> tuple[list[str], list[str], np.ndarray]:
             seen_periods.add(period)
             values.append([_panel_value(cell, line, column, unit)
                            for column, (unit, cell) in enumerate(zip(units, row[1:]), start=2)])
+            if row_lines is not None:
+                row_lines.append(line)
 
     if not periods:
         raise ValueError(f"line {header_line + 1}, column 1: expected at least one data row")
@@ -92,6 +101,9 @@ def _index(labels: list[str], label: str, kind: str) -> int:
     if kind in ("unit", "donor"):
         folded = label.casefold()
         matches = [i for i, name in enumerate(labels) if name.casefold() == folded]
+        if not matches:
+            normalized = " ".join(folded.split())
+            matches = [i for i, name in enumerate(labels) if " ".join(name.casefold().split()) == normalized]
         if len(matches) == 1:
             return matches[0]
         if matches:
@@ -110,18 +122,50 @@ def _exposure(names: Sequence[str] | None, donors: list[str], everyone: bool) ->
     return exposure
 
 
+def _log_index(values: np.ndarray, baseline: np.ndarray) -> np.ndarray:
+    with np.errstate(over="ignore", under="ignore"):
+        ratios = values / baseline
+    # Keep ordinary ratios accurate near one. Subnormal ratios lose precision,
+    # and ratios outside the float range can still have finite logarithms.
+    wide = ~np.isfinite(ratios) | (ratios < np.finfo(float).tiny)
+    np.log(ratios, out=ratios, where=~wide)
+    if wide.any():
+        baseline_logs = np.broadcast_to(np.log(baseline), values.shape)
+        ratios[wide] = np.log(values[wide]) - baseline_logs[wide]
+    return 100 * ratios
+
+
+def _post_mean(values: np.ndarray) -> float:
+    try:
+        return math.fsum(values) / len(values)
+    except OverflowError:
+        # The sum can exceed the float range even when the mean is finite.
+        return mean(map(float, values))
+
+
 def _write_series(
     path: Path, periods: list[str], observed: np.ndarray, donor_values: np.ndarray,
-    weights: np.ndarray, fit_count: int, post: set[int],
+    weights: np.ndarray, fit_count: int, post: set[int], row_lines: list[int],
 ) -> None:
     shares = weights / math.fsum(weights)
     with np.errstate(over="ignore", invalid="ignore"):
         synthetic = np.einsum("ij,j->i", donor_values, shares)
         # Center before weighting to retain small gaps on large outcome levels.
         gaps = np.einsum("ij,j->i", observed[:, None] - donor_values, shares)
-    for i, (level, gap) in enumerate(zip(synthetic, gaps)):
-        if not math.isfinite(level) or not math.isfinite(gap):
-            raise ValueError(f"period {periods[i]!r}: fitted series exceeds floating-point range")
+    unrepresentable = np.flatnonzero(~np.isfinite(synthetic) | ~np.isfinite(gaps))
+    if unrepresentable.size:
+        exact_weights = [Fraction(float(weight)) for weight in weights]
+        weight_sum = sum(exact_weights)
+        for i in unrepresentable:
+            # Individual differences may overflow even when their weighted sum fits.
+            level = sum(Fraction(float(value)) * weight
+                        for value, weight in zip(donor_values[i], exact_weights, strict=True)) / weight_sum
+            try:
+                synthetic[i] = float(level)
+                gaps[i] = float(Fraction(float(observed[i])) - level)
+            except OverflowError as error:
+                raise ValueError(f"line {row_lines[i]} (period {periods[i]!r}): the fitted gap exceeds "
+                                 "floating-point range. Rescale the outcome values to reduce their magnitude.") from error
 
     handle = path.open("x", newline="", encoding="utf-8")
     try:
@@ -135,6 +179,12 @@ def _write_series(
         with suppress(OSError):
             path.unlink()
         raise
+
+
+def _number(value: float, *, signed: bool = False) -> str:
+    sign = "+" if signed else ""
+    precision = ".3g" if 0 < abs(value) < 0.0005 else ".3f"
+    return format(value, sign + precision)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -162,11 +212,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        periods, units, values = read_panel(args.panel)
+        row_lines: list[int] = []
+        periods, units, values = read_panel(args.panel, row_lines=row_lines)
         if args.log_index is not None:
-            if (values <= 0).any():
-                raise ValueError("--log-index needs strictly positive values")
-            values = 100 * np.log(values / values[_index(periods, args.log_index, "period")])
+            invalid = values <= 0
+            if invalid.any():
+                row, column = np.unravel_index(invalid.argmax(), values.shape)
+                raise ValueError(f"line {row_lines[row]}, column {column + 2} ({units[column]!r}): "
+                                 "use a positive value or omit --log-index.")
+            values = _log_index(values, values[_index(periods, args.log_index, "period")])
         treated = _index(units, args.treated, "unit")
         fit_count = _index(periods, args.fit_end, "period") + 1
         post = [_index(periods, label, "period") for label in args.post]
@@ -182,21 +236,33 @@ def main(argv: Sequence[str] | None = None) -> int:
         down = _exposure(args.decline, donors, everyone)
         up = _exposure(args.rise, donors, everyone)
 
-        outcome = values[post].mean(axis=0)
+        outcome = np.array([_post_mean(column) for column in values[post].T])
         model = SyntheticControl(values[:fit_count, treated], values[:fit_count][:, columns],
                                  outcome[treated], outcome[columns])
-        best_error, weights = model.fit()
-        low, high = model.gap_range(best_error + args.slack)
-        result = model.breakdown(best_error + args.slack, lower_exposure=down, upper_exposure=up)
+        try:
+            best_error, weights = model.fit()
+            gap = model.gap(weights)
+            low, high = model.gap_range(best_error + args.slack)
+            result = model.breakdown(best_error + args.slack, lower_exposure=down, upper_exposure=up)
+        except OverflowError as error:
+            raise ValueError("The calculated fit, gap, or spillover exceeds floating-point range. "
+                             "Rescale the outcome values and --slack to reduce their magnitude.") from error
+        except RuntimeError as error:
+            message = str(error).rstrip(".")
+            raise ValueError(f"{message}. Rescale outcome values and --slack together and try again.") from error
         if args.export_series is not None:
             _write_series(args.export_series, periods, values[:, treated], values[:, columns],
-                          weights, fit_count, set(post))
+                          weights, fit_count, set(post), row_lines)
     except (ValueError, OSError) as error:
         parser.error(str(error))
 
-    def named(vector: np.ndarray, digits: int = 3) -> str:
-        parts = [(donors[i], vector[i]) for i in np.argsort(-np.abs(vector)) if abs(vector[i]) >= 0.0005]
-        return ", ".join(f"{name} {value:.{digits}f}" for name, value in parts) or "none"
+    def named(vector: np.ndarray, include_small: np.ndarray | None = None) -> str:
+        magnitudes = np.abs(vector)
+        visible = magnitudes >= 0.0005
+        if include_small is not None:
+            visible |= include_small & (magnitudes > 0)
+        parts = [f"{donors[i]} {_number(vector[i])}" for i in np.argsort(-magnitudes) if visible[i]]
+        return ", ".join(parts) or "none"
 
     print(f"Treated unit: {units[treated]}; {len(donors)} donors")
     print(f"Fit periods: {periods[0]} to {periods[fit_count - 1]} ({fit_count}); "
@@ -204,19 +270,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.log_index is not None:
         print(f"Values are 100 x log(value / value in {args.log_index})")
     print()
-    print(f"Best fit, largest pre-period error: {best_error:.3f}")
-    print(f"Gap at the best fit (treated minus synthetic): {model.gap(weights):+.3f}")
+    print(f"Best fit, largest pre-period error: {_number(best_error)}")
+    print(f"Gap at the best fit (treated minus synthetic): {_number(gap, signed=True)}")
     print(f"Weights: {named(weights)}")
     if args.slack > 0:
-        print(f"With {args.slack:g} more pre-period error allowed, the gap ranges from {low:+.3f} to {high:+.3f}")
+        print(f"With {args.slack:g} more pre-period error allowed, the gap ranges "
+              f"from {_number(low, signed=True)} to {_number(high, signed=True)}")
     print()
     if result.status == "zero":
-        print("A gap of zero is already within that range, so no spillover is needed to explain the gap.")
+        fit = "already within that range" if args.slack > 0 else "possible at the best pre-period fit"
+        print(f"A gap of zero is {fit}, so no spillover is needed to explain the gap.")
     elif result.status == "finite":
-        print(f"Smallest spillover that brings the gap to zero: {result.radius:.3f}")
-        used = np.where(result.weights >= 0.0005, result.spillover, 0.0)
-        print(f"  at weights: {named(result.weights)}")
-        print(f"  shift in those donors' outcomes: {named(used)}")
+        print(f"Smallest spillover that brings the gap to zero: {_number(result.radius)}")
+        used = (result.weights > 0) & (result.spillover != 0)
+        print(f"  at weights: {named(result.weights, used)}")
+        print(f"  shift in those donors' outcomes: {named(np.where(used, result.spillover, 0.0), used)}")
     else:
         print("No spillover in the allowed directions brings the gap to zero.")
     if args.export_series is not None:

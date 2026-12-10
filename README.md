@@ -1,20 +1,29 @@
 # scfrontier
 
-A sensitivity check for synthetic-control estimates. It answers one question: how much would the treatment have had to spill over onto the donor units for the estimated effect to be zero?
-
-A synthetic control assumes the donors were not affected by the treatment. When a donor is a close neighbour of the treated unit, that is often doubtful. This package computes the smallest spillover on chosen donors that brings the estimated gap to zero, while also letting the donor weights vary among all weights that fit the pre-treatment data nearly as well as the best ones.
+A sensitivity check for synthetic-control estimates. It answers one question: how much would the treatment have had to spill over onto the donor units for the estimated effect to be zero? Donor weights can vary within a chosen allowance for pre-treatment fit error.
 
 ## Install
 
+Use Git and Python 3.11 to 3.13. For example, on macOS or Linux with Python 3.13:
+
 ```sh
+python3.13 -m venv .venv
+. .venv/bin/activate
 pip install git+https://github.com/ByronLi0207/scfrontier
 ```
 
-Python 3.11 to 3.13, with NumPy and SciPy.
-
 ## Use
 
-The input is a CSV with period labels in the first column and one column per unit. The repository's [data/panel.csv](data/panel.csv) is a monthly new-home price index for 21 Canadian markets.
+Get the example files and run the examples from the repository root:
+
+```sh
+git clone https://github.com/ByronLi0207/scfrontier
+cd scfrontier
+```
+
+Use a UTF-8 CSV with a header, unique period labels in the first column, and one numeric column per unit. Put rows in time order. Remove metadata columns, resolve missing values, and quote grouped numbers like `"1,200"`.
+
+The first example uses [monthly new-home price indexes for 21 Canadian markets](data/panel.csv).
 
 ```sh
 scfrontier data/panel.csv --treated Vancouver --fit-end 2016-06 \
@@ -43,7 +52,7 @@ Read the last block as: if the tax in Vancouver also lowered Victoria's index by
 | `--treated` | column of the treated unit |
 | `--fit-end` | last period used to fit the weights |
 | `--post` | post-treatment periods; the outcome is their mean |
-| `--log-index PERIOD` | use 100 × log(value / value in PERIOD) instead of the raw values |
+| `--log-index PERIOD` | use 100 × log(value / value in PERIOD); all values must be positive |
 | `--slack` | extra pre-period error allowed beyond the best fit (default 0) |
 | `--decline`, `--rise` | donors the treatment may have pushed down or up; with neither, every donor may move in either direction |
 
@@ -55,11 +64,10 @@ The figure repeats the calculation over a range of `--slack` values. The dashed 
 
 ## Export the fitted series
 
-`--export-series PATH` writes one row per period using the best-fit weights and the same outcome scale as the report. The phase marks fit periods, selected post periods, and unused periods.
-Copy [the example monthly transit counts](examples/transit-ridership.csv) into your working directory.
+`--export-series PATH` writes the best-fit series to a new CSV. Choose a path that does not exist and list each post period once. The phase marks fit, post, and unused periods.
 
 ```sh
-scfrontier transit-ridership.csv --treated Harbor --fit-end 2025-02 \
+scfrontier examples/transit-ridership.csv --treated Harbor --fit-end 2025-02 \
   --post 2025-04 2025-06 --decline "South Line" --export-series series.csv >/dev/null
 cat series.csv
 ```
@@ -114,6 +122,6 @@ print(round(result.radius, 6), result.weights)   # 0.25 [0.4 0.6]
 uv run --locked python -m pytest -q
 ```
 
-MIT license for the code. The price index is from Statistics Canada; see [data/README.md](data/README.md).
+MIT license for the code. See [the data notes](data/README.md) for the Statistics Canada source.
 
 Developed with AI coding assistants under the author's direction.

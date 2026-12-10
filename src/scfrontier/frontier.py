@@ -2,7 +2,8 @@
 
 from dataclasses import dataclass
 from fractions import Fraction
-from math import fsum, inf
+from functools import cached_property
+from math import fsum, inf, lcm
 from typing import Literal
 
 import numpy as np
@@ -249,12 +250,25 @@ class SyntheticControl:
         cells = (len(exact.rows) + 1) * (exact.n + len(exact.rows) + 3)
         return exact if cells <= EXACT_LP_CELLS else None
 
+    @cached_property
+    def _integer_fit_rows(self) -> tuple[tuple[tuple[int, ...], ...], int]:
+        exact = self._rational_inputs()
+        rows = exact.rows[:exact.fit_rows]
+        # Differences between binary floats have power-of-two denominators.
+        scale = max((value.denominator for row in rows for value in row), default=1)
+        return tuple(tuple(value.numerator * (scale // value.denominator) for value in row)
+                     for row in rows), scale
+
     def _exact_error(self, weights: RationalVector) -> Fraction:
         """Worst pre-period error of unnormalized rational weights, on their support."""
-        support = [j for j, value in enumerate(weights) if value]
-        rows = self._rational_inputs().rows
-        return max((sum((row[j] * weights[j] for j in support), Fraction(0)) for row in rows),
-                   default=Fraction(0))
+        rows, row_scale = self._integer_fit_rows
+        weight_scale = lcm(*(weight.denominator for weight in weights))
+        support = [(j, weight.numerator * (weight_scale // weight.denominator))
+                   for j, weight in enumerate(weights) if weight]
+        # Both signs of each row are constrained. Use integers to compare the
+        # absolute errors, and reduce the fraction once for the largest one.
+        largest = max((abs(sum(row[j] * weight for j, weight in support)) for row in rows), default=0)
+        return Fraction(largest, row_scale * weight_scale)
 
     def _anchor(self) -> tuple[FloatArray | None, Fraction | None]:
         """Best-fit weights and their exact worst pre-period error, if available."""
@@ -424,7 +438,27 @@ class SyntheticControl:
             raise ValueError("No weights meet the requested fit tolerance")
         active_weights = self._solver_weights(result.x)
         weights[active] = active_weights
-        self._check_fit(weights, tolerance)
+        try:
+            self._check_fit(weights, tolerance)
+        except RuntimeError:
+            # Near the cap, an LP endpoint can miss by more than summation
+            # roundoff. Use a feasible neighbour only if it preserves the
+            # objective and still passes the dual check below.
+            neighbour = self._feasible_neighbour(weights, tolerance)
+            if neighbour is None:
+                raise
+            shares = rational(neighbour)
+            if self._exact_error(shares) > Fraction(tolerance) * sum(shares):
+                # Rounding the mixture can leave it just outside the cap.
+                neighbour, _ = self._anchor()
+            if neighbour is None:
+                raise
+            reduced = neighbour[active]
+            if (np.count_nonzero(reduced) != np.count_nonzero(neighbour)
+                    or not self._agree(fsum(cost * active_weights), fsum(cost * reduced))):
+                raise
+            self._check_fit(neighbour, tolerance)
+            weights, active_weights = neighbour, reduced
         # For every feasible w, m<=0 and A w<=0 imply m·A w>=0.
         # Thus min_j(c_j-(A^T m)_j) is a lower bound over the simplex.
         dual = np.minimum(result.ineqlin.marginals, 0)
