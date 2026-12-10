@@ -108,6 +108,13 @@ def test_excluding_the_only_exposed_donor_keeps_others_unexposed(
     lines = capsys.readouterr().out.splitlines()
     assert lines[0].startswith("No spillover in the allowed directions")
     assert lines[1] == "Donors: West, North"
+    assert "Donors allowed to decline: none" in lines
+    assert "Donors allowed to rise: none" in lines
+    assert "Treated unit: East, 2 donors" in lines
+    assert "Fit periods: 01 to 02 (4)" in lines
+    assert "Post-period outcome: mean of 03" in lines
+    assert "Values are in outcome units." in lines
+    assert "Without spillover, the gap ranges from +116.667 to +116.667" in lines
 
 
 def test_fixed_cap_gap_bounds_and_required_relaxation_match_hand_calculation(

@@ -18,7 +18,7 @@ The [Vancouver example](../README.md#check-how-much-spillover-would-erase-the-ga
 | --- | --- |
 | `--log-index PERIOD` | use 100 × log(value / value in PERIOD). The base period must be at or before `--fit-end`, and all values must be positive |
 | `--slack` | extra pre-period error allowed beyond the best fit (default 0) |
-| `--decline`, `--rise` | donors the treatment may have pushed down or up; with neither, every donor may move in either direction |
+| `--decline`, `--rise` | donors the treatment may have pushed down or up. Repeat an option to add donor names. With neither option, every donor may move in either direction |
 
 Duplicate `--post` periods and a `--log-index` after `--fit-end` exit with code 2, with or without `--export-series`.
 
@@ -26,9 +26,20 @@ Duplicate `--post` periods and a `--log-index` after `--fit-end` exit with code 
 
 Use `--donors "Harbor East,Hillcrest,Pine Junction"` to start with a named pool, then `--exclude "Harbor East"` to remove a nearby donor. Both take comma-separated column names. Spillover directions apply only to donors that remain.
 
-Use the same `--fit-cap` in both runs to limit the largest absolute pre-period error. Use it in place of `--slack`. Add `--details` to see the fit error, unadjusted gap range, and weights. `Donors` lists the pool used for the analysis, including donors with zero fitted weight.
+Use the same `--fit-cap` in both runs to compare pools at the same largest allowed absolute pre-period error. Use `--fit-cap` in place of `--slack`. The report shows the allowed spillover directions and the gap range without spillover for feasible fits. Add `--details` to see the fit error and weights. `Donors` lists the pool used for the analysis, including donors with zero fitted weight.
 
-Run from the cloned repository root. The example uses synthetic monthly station ridership.
+The example uses synthetic monthly station ridership. First run with the full donor pool.
+
+```sh
+scfrontier examples/monthly-ridership.csv --treated Harbor --fit-end 2025-04 \
+  --post 2025-05 2025-06 --fit-cap 9
+```
+
+```text
+Allowing spillover of up to 5.650 outcome units per donor makes a zero gap possible.
+```
+
+Remove Harbor East and keep the fit cap at 9.
 
 ```sh
 scfrontier examples/monthly-ridership.csv --treated Harbor --fit-end 2025-04 \
@@ -43,7 +54,7 @@ Increase --fit-cap by 1.0 to 10.0 (outcome units) to make the fit feasible.
 
 ## Export the fitted series
 
-`--export-series PATH` writes the best-fit series to a new CSV. Choose a path that does not exist. The phase marks fit, post, and unused periods.
+`--export-series PATH` writes a new CSV using one set of weights that achieves the best pre-period fit. Equally good fits can give different gaps. Choose a path that does not exist. The phase marks fit, post, and unused periods.
 
 ```sh
 scfrontier examples/transit-ridership.csv --treated Harbor --fit-end 2025-02 \
@@ -79,8 +90,8 @@ print(round(result.radius, 6), result.weights)   # 0.25 [0.4 0.6]
 | --- | --- |
 | `fit()` | the smallest attainable pre-period error and one set of weights that attains it |
 | `gap_range(tolerance, radius=0, ...)` | the lowest and highest gap over all weights within `tolerance`, with donor shifts up to `radius` |
-| `breakdown(tolerance, ...)` | the smallest `radius` at which a gap of zero becomes attainable, with the weights and shifts that attain it |
-| `tolerance_to_zero()` | the smallest pre-period error at which zero is attainable with no spillover |
+| `breakdown(tolerance, ...)` | a result with the smallest `radius` that admits a zero gap, plus the weights and shifts that attain it. If no radius works, `radius`, `weights`, and `spillover` are `None`. The `status` is `wrong_direction` if only the opposite direction has weighted exposure, or `no_exposure` if neither direction has weighted exposure |
+| `tolerance_to_zero()` | the smallest pre-period error at which zero is attainable with no spillover, or `None` if no such fit exists |
 
 ## Explore the Vancouver study
 

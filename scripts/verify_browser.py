@@ -26,6 +26,19 @@ def check_article(page: Page) -> None:
     expect(page.locator("#unattainable")).to_be_visible()
 
 
+def check_default_scenario_labels(page: Page) -> None:
+    page.locator("#scenario").select_option("base_2007")
+    expect(page.locator("#slack-value")).to_have_text("+0.10")
+    expect(page.locator("#readout")).to_contain_text("0.282 log points")
+
+    finding = page.locator("#study-finding")
+    expect(finding).to_contain_text("0.96 log points")
+    expect(finding).to_contain_text(re.compile(r"default scenario.*January 2012", re.I))
+
+    page.locator(".budget-detail summary").click()
+    expect(page.locator("#budget-caption")).to_contain_text("January 2012")
+
+
 def readme_preview() -> str:
     markdown = MarkdownIt("commonmark", {"html": True}).enable("table")
     body = markdown.render((ROOT / "README.md").read_text(encoding="utf-8"))
@@ -65,6 +78,7 @@ def main() -> None:
             page.screenshot(path=args.screenshots / "demo.png")
 
         check_article(page)
+        check_default_scenario_labels(page)
         page.set_viewport_size({"width": 390, "height": 1250})
         page.reload(wait_until="load")
         expect(page.locator("#selected-point")).to_be_visible()

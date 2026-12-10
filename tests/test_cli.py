@@ -13,7 +13,7 @@ def test_study_numbers_from_the_command_line(capsys: pytest.CaptureFixture[str])
     assert main(STUDY + ["--slack", "0.1", "--decline", "Victoria"]) == 0
     out = capsys.readouterr().out
     assert "Best fit, largest pre-period error: 1.930" in out
-    assert "Gap at the best fit (treated minus synthetic): +1.766" in out
+    assert "Gap at one best fit (treated minus synthetic): +1.766" in out
     assert "the gap ranges from +0.733 to +2.040" in out
     assert out.splitlines()[0] == "Allowing spillover of up to 0.956 log points per donor makes a zero gap possible."
     assert "predicts the untreated outcome without error" in out
@@ -29,6 +29,23 @@ def test_enough_slack_needs_no_spillover(capsys: pytest.CaptureFixture[str]) -> 
 def test_wrong_direction_is_reported(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(STUDY + ["--rise", "Victoria"]) == 0
     assert "No spillover in the allowed directions" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(("option", "treated_post"), [("--decline", 150), ("--rise", 90)])
+def test_repeated_direction_options_keep_all_donors(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], option: str, treated_post: int,
+) -> None:
+    path = tmp_path / "panel.csv"
+    path.write_text(
+        f"period,Harbor,South,North\n01,100,100,120\n02,{treated_post},120,120\n",
+        encoding="utf-8",
+    )
+    args = [str(path), "--treated", "Harbor", "--fit-end", "01", "--post", "02"]
+    assert main(args + [option, "South", "North"]) == 0
+    grouped = capsys.readouterr().out
+    assert grouped.startswith("Allowing spillover of up to 30.000 outcome units per donor")
+    assert main(args + [option, "South", option, "North"]) == 0
+    assert capsys.readouterr().out == grouped
 
 
 def test_unknown_unit_is_a_usage_error(capsys: pytest.CaptureFixture[str]) -> None:

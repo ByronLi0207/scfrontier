@@ -254,13 +254,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="use only these comma-separated donor columns")
     parser.add_argument("--exclude", metavar="NAMES",
                         help="remove these comma-separated columns from the donor pool")
-    parser.add_argument("--decline", nargs="+", metavar="DONOR",
+    parser.add_argument("--decline", nargs="+", action="extend", metavar="DONOR",
                         help="donors the treatment may have pushed down")
-    parser.add_argument("--rise", nargs="+", metavar="DONOR",
+    parser.add_argument("--rise", nargs="+", action="extend", metavar="DONOR",
                         help="donors the treatment may have pushed up")
     parser.add_argument("--export-series", type=Path, metavar="PATH",
-                        help="write the best-fit treated and synthetic series to a new CSV file")
-    parser.add_argument("--details", action="store_true", help="show fit, gap range, and weights")
+                        help="write treated and synthetic series for one best fit to a new CSV file")
+    parser.add_argument("--details", action="store_true", help="show fit error and weights")
     args = parser.parse_args(argv)
 
     filtering = args.donors is not None or args.exclude is not None
@@ -371,15 +371,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("No spillover in the allowed directions brings the gap to zero.")
     if new_report:
         print(f"Donors: {_donor_names(donors)}")
-        print(f"Pre-period fit cap: {cap}")
+    print(f"Pre-period fit cap: {cap}")
+    if everyone:
+        print("All donors may decline or rise.")
+    else:
+        for direction, exposure in (("decline", down), ("rise", up)):
+            allowed = _donor_names([name for name, movable in zip(donors, exposure) if movable])
+            print(f"Donors allowed to {direction}: {allowed or 'none'}")
     print("This uses the allowed spillover directions and assumes the corrected comparison "
           "predicts the untreated outcome without error.")
     if args.export_series is not None:
-        print(f"Wrote fitted series to {args.export_series}")
+        print(f"Wrote series for one best fit to {args.export_series}")
     elif not new_report or args.details:
         print("To check the fit, rerun with --export-series series.csv and open series.csv.")
-    if new_report and not args.details:
-        return 0
     print()
     donor_label = "donor" if len(donors) == 1 else "donors"
     print(f"Treated unit: {units[source_treated]}, {len(donors)} {donor_label}")
@@ -387,16 +391,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(f"Post-period outcome: mean of {', '.join(args.post)}")
     if args.log_index is not None:
         print(f"Values are 100 x log(value / value in {args.log_index})")
+    else:
+        print("Values are in outcome units.")
+    print(f"Without spillover, the gap ranges from {_number(low, signed=True)} to {_number(high, signed=True)}")
+    if new_report and not args.details:
+        return 0
     print()
     print(f"Best fit, largest pre-period error: {_number(best_error)}")
-    print(f"Gap at the best fit (treated minus synthetic): {_number(gap, signed=True)}")
+    print(f"Gap at one best fit (treated minus synthetic): {_number(gap, signed=True)}")
     print(f"Weights: {named(weights)}")
-    if new_report:
-        print(f"At this pre-period fit cap, the gap ranges from {_number(low, signed=True)} "
-              f"to {_number(high, signed=True)}")
-    elif args.slack > 0:
-        print(f"With {args.slack:g} more pre-period error allowed, the gap ranges "
-              f"from {_number(low, signed=True)} to {_number(high, signed=True)}")
     if result.status == "finite":
         used = (result.weights > 0) & (result.spillover != 0)
         print(f"Weights at the threshold: {named(result.weights, used)}")

@@ -75,7 +75,7 @@ def test_post_mean_remains_correct_at_extreme_scales(
     args = _arguments(tmp_path, f"period,East,West\npre,0,0\n{rows}", *periods)
     assert main(args) == 0
     capture = capsys.readouterr()
-    assert f"Gap at the best fit (treated minus synthetic): {expected_gap}" in capture.out
+    assert f"Gap at one best fit (treated minus synthetic): {expected_gap}" in capture.out
     assert capture.err == ""
 
 

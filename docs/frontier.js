@@ -224,12 +224,12 @@
     const delta = initial.slack.toFixed(2);
     const lead = get("study-finding");
     const finding = document.createElement("strong");
-    finding.textContent = `A decline of about ${initial.radius.toFixed(2)} log points in Victoria can erase the gap`;
-    lead.replaceChildren(finding, ` with +${delta} extra log points of pre-tax fit error, assuming zero counterfactual prediction error for Vancouver. The decline is relative to Victoria’s no-tax price.`);
+    finding.textContent = `a decline of about ${initial.radius.toFixed(2)} log points in Victoria can erase the gap`;
+    lead.replaceChildren("In the default scenario with a January 2012 baseline, ", finding, ` with +${delta} extra log points of pre-tax fit error, assuming zero counterfactual prediction error for Vancouver. The decline is relative to Victoria’s no-tax price.`);
     const errors = diagnostics.counterfactual_error;
     const threshold = sufficientCap(errors.zero_spillover_budget);
     set("budget-summary", `At the default +${delta} fit allowance, allowing up to ${threshold} log points of counterfactual error makes zero possible without spillover.`);
-    set("budget-caption", `Default scenario at +${initial.slack.toFixed(2)} extra fit error, in log points.`);
+    set("budget-caption", `Default Victoria-decline scenario with a January 2012 baseline and +${delta} extra fit error. Values are in log points.`);
     for (const row of errors.rows.slice(0, 3)) {
       tableRow(get("budget-rows"), [approximate(row.budget, magnitude(row.budget, 3, true)), approximate(row.radius, magnitude(row.radius, 3, true))]);
     }

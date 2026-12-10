@@ -54,7 +54,7 @@
     <p id="unattainable" hidden></p>
 
     <details class="budget-detail">
-      <summary>Compare prediction error allowances</summary>
+      <summary>Compare prediction error allowances for the default scenario</summary>
       <p id="budget-summary"></p>
       <table>
         <caption id="budget-caption"></caption>
@@ -73,12 +73,7 @@
     <noscript><p>The interactive controls require JavaScript. The <a href="frontier.png">static figure</a> shows the Victoria-decline scenario.</p></noscript>
 
     <h2 id="method">Method</h2>
-    <p><a href="https://github.com/ByronLi0207/scfrontier/blob/main/paper/method.md">Full derivation and worked examples on GitHub</a>.</p>
-    <p>For each donor let <em>w</em><sub>j</sub> be a nonnegative weight, with Σ<sub>j</sub> <em>w</em><sub>j</sub> = 1. Let <em>e</em>(<em>w</em>) = max<sub>t</sub> |<em>Y</em><sub>t</sub> − Σ<sub>j</sub> <em>X</em><sub>tj</sub><em>w</em><sub>j</sub>| over pre-tax months. The fit allowance <em>δ</em> keeps the weights in <em>W</em>(<em>δ</em>) = {<em>w</em> on the simplex: <em>e</em>(<em>w</em>) ≤ min<sub>v</sub> <em>e</em>(<em>v</em>) + <em>δ</em>}.</p>
-    <p>Write <em>G</em>(<em>w</em>) = <em>y</em> − <em>z</em><sup>⊤</sup><em>w</em> for the difference between Vancouver and the weighted observed donor outcomes. If a donor’s observed outcome is its untreated outcome plus <em>b</em><sub>j</sub>, the adjusted gap is <em>G</em>(<em>w</em>) + <em>b</em><sup>⊤</sup><em>w</em>. Each scenario assigns lower and upper exposures <em>ℓ</em><sub>j</sub>, <em>u</em><sub>j</sub> ≥ 0 with −<em>rℓ</em><sub>j</sub> ≤ <em>b</em><sub>j</sub> ≤ <em>ru</em><sub>j</sub>.</p>
-    <p>At cap <em>r</em>, the exact attainable interval is [min<sub><em>w</em>∈<em>W</em>(<em>δ</em>)</sub> {<em>G</em>(<em>w</em>) − <em>rℓ</em><sup>⊤</sup><em>w</em>}, max<sub><em>w</em>∈<em>W</em>(<em>δ</em>)</sub> {<em>G</em>(<em>w</em>) + <em>ru</em><sup>⊤</sup><em>w</em>}]. Each endpoint is a linear program. Nonnegative weights attain it with donor shifts at the corresponding box endpoints. The domain of weights and shifts is connected, so all intermediate gaps are attainable.</p>
-    <p>If the zero-spillover interval already includes zero, the threshold is zero. For an entirely positive interval, the smallest cap is the minimum of <em>G</em>(<em>w</em>)/(<em>ℓ</em><sup>⊤</sup><em>w</em>) over admissible weights with positive downward exposure. For an entirely negative interval, use −<em>G</em>(<em>w</em>)/(<em>u</em><sup>⊤</sup><em>w</em>) and positive upward exposure. The threshold is infinite when the needed direction has zero exposure for every admissible weight. The package solves linear programs in the original weights to minimize these ratios. The derivation gives the equivalent Charnes–Cooper formulation.</p>
-    <p>If the untreated Vancouver outcome may differ from the spillover-corrected synthetic control by up to <em>B</em> log points in either direction, the attainable gap interval [<em>L</em>, <em>U</em>] gives the set of possible effects [<em>L</em> − <em>B</em>, <em>U</em> + <em>B</em>].</p>
+    <p>The method keeps every set of donor weights whose largest pre-tax error meets the fit cap. It finds the lowest and highest post-tax gaps across those weights and the allowed donor shifts. The frontier shows the smallest spillover cap for which that range includes zero. A prediction error allowance widens the range in both directions. <a href="https://github.com/ByronLi0207/scfrontier/blob/main/paper/method.md">Full derivation and worked examples on GitHub</a>.</p>
 
     <h2 id="validation">Validation</h2>
     <table class="validation-table">

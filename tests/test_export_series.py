@@ -44,7 +44,35 @@ def test_exported_series_matches_analytic_minimax_fit(
 
     post_mean = sum(float(row["gap"]) for row in rows if row["phase"] == "post") / 2
     assert post_mean == pytest.approx(45)
-    assert f"Gap at the best fit (treated minus synthetic): {post_mean:+.3f}" in capsys.readouterr().out
+    assert f"Gap at one best fit (treated minus synthetic): {post_mean:+.3f}" in capsys.readouterr().out
+
+
+def test_default_report_distinguishes_an_exported_fit_from_the_gap_range(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    panel = tmp_path / "tie.csv"
+    panel.write_text(
+        "month,Harbor,South,North\n"
+        "2025-01,1000,1000,1000\n"
+        "2025-02,1200,1200,1200\n"
+        "2025-03,1300,1300,1300\n"
+        "2025-04,1400,1200,1600\n"
+        "2025-05,1500,1300,1700\n",
+        encoding="utf-8",
+    )
+    output = tmp_path / "tie-fit.csv"
+    assert main([str(panel), "--treated", "Harbor", "--fit-end", "2025-03",
+                 "--post", "2025-04", "2025-05", "--decline", "South",
+                 "--export-series", str(output)]) == 0
+    with output.open(newline="", encoding="utf-8") as handle:
+        post_gaps = [float(row["gap"]) for row in csv.DictReader(handle) if row["phase"] == "post"]
+    report = capsys.readouterr().out
+    assert report.startswith("A gap of zero is possible")
+    assert "Without spillover, the gap ranges from -200.000 to +200.000" in report
+    assert f"Wrote series for one best fit to {output}" in report
+    assert len(post_gaps) == 2
+    post_mean = sum(post_gaps) / len(post_gaps)
+    assert f"Gap at one best fit (treated minus synthetic): {post_mean:+.3f}" in report
 
 
 def test_export_uses_the_log_index_scale(tmp_path: Path) -> None:
