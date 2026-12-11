@@ -98,7 +98,7 @@ scfrontier data/panel.csv --treated Vancouver --fit-end 2016-06 \
 
 ```text
 Allowing spillover of up to 3.213 log points per donor makes a zero gap possible.
-Pre-period fit cap: 1.929956019605506
+Pre-period fit cap: 1.930
 Donors allowed to decline: Victoria
 Donors allowed to rise: none
 ```
@@ -140,6 +140,8 @@ No nonnegative donor weights summing to one keep the largest absolute pre-period
 Donors: Hillcrest, Pine Junction
 Increase --fit-cap by 1.0 to 10.0 (outcome units) to make the fit feasible.
 ```
+
+The command exits with status 1 when the fit cap is too low for the selected donor pool. Use the suggested cap to retry.
 
 ### Choose or drop donors
 

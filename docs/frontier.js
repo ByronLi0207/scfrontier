@@ -192,7 +192,7 @@
         : select.value === "victoria_excluded"
           ? "All remaining donors are assigned zero spillover in this scenario."
           : "All admissible weights put zero mass on donors that could move the gap toward zero.";
-      set("readout", `At ${allowance}, no finite spillover cap admits a zero gap.`);
+      set("readout", `At ${allowance}, no finite spillover cap makes a zero gap possible.`);
       set("unattainable", reason);
       set("chart-description", `At ${allowance} extra fit error, zero is unreachable under the selected restrictions.`);
       return;
@@ -204,11 +204,12 @@
     const statement = point.radius === 0
       ? `At ${allowance}, a zero gap is attainable with zero spillover.`
       : individual
-        ? `At ${allowance}, allowing Victoria to ${shift < 0 ? "decline" : "rise"} by up to ${cap} log points admits zero.`
-        : `At ${allowance}, allowing up to ${cap} log points of spillover per exposed donor admits zero.`;
+        ? `At ${allowance}, allowing Victoria to ${shift < 0 ? "decline" : "rise"} by up to ${cap} log points makes a zero gap possible.`
+        : `At ${allowance}, allowing up to ${cap} log points of spillover per exposed donor makes a zero gap possible.`;
     set("readout", statement);
     set("chart-description", statement);
-    set("equation", `${signed(point.gap, 3, true)} observed gap ${point.correction < 0 ? "−" : "+"} ${magnitude(point.correction, 3, true)} spillover correction ≈ 0 log points.`);
+    const observedGap = point.radius === 0 ? 0 : point.gap;
+    set("equation", `${signed(observedGap, 3, true)} observed gap ${point.correction < 0 ? "−" : "+"} ${magnitude(point.correction, 3, true)} spillover correction ≈ 0 log points.`);
     set("witness-fit", `One zero-gap solution. Maximum pre-tax error ≈${point.pre_error.toFixed(3)} log points.`);
     const weights = get("weights");
     weights.replaceChildren();

@@ -143,7 +143,7 @@ def test_fixed_cap_gap_bounds_and_required_relaxation_match_hand_calculation(
     assert main(args + ["--fit-cap", str(fixed_cap)]) == 0
     assert "Donors: West, North, Nearby" in capsys.readouterr().out
     assert main(args + ["--exclude", "Nearby", "--fit-cap", str(fixed_cap),
-                        "--export-series", str(export)]) == 0
+                        "--export-series", str(export)]) == 1
     infeasible = capsys.readouterr()
     lines = infeasible.out.splitlines()
     assert lines[0].startswith("No ") and "fit cap" in lines[0].lower().replace("--fit-cap", "fit cap")

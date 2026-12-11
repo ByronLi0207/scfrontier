@@ -1,9 +1,24 @@
 import csv
+import re
 from pathlib import Path
 
 import pytest
 
 from scfrontier.cli import main
+
+
+@pytest.mark.parametrize(("options", "expected"), [([], 0.005), (["--fit-cap", "0.015123455"], 0.015)])
+def test_printed_fit_cap_uses_report_precision(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], options: list[str], expected: float,
+) -> None:
+    panel = tmp_path / "cap.csv"
+    panel.write_text("period,T,D\npre,100.005,100\npost,102,100\n", encoding="utf-8")
+    args = [str(panel), "--treated", "T", "--fit-end", "pre", "--post", "post"]
+    assert main(args + options) == 0
+    cap = next(line for line in capsys.readouterr().out.splitlines() if line.startswith("Pre-period fit cap: "))
+    value = cap.removeprefix("Pre-period fit cap: ")
+    assert re.fullmatch(r"\d+\.\d{3}", value)
+    assert float(value) == pytest.approx(expected, abs=0.0005)
 
 
 @pytest.mark.parametrize(("extra_donors", "slack"), [(0, []), (3, ["--slack", "0"])],

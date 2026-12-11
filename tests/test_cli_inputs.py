@@ -1,4 +1,6 @@
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -18,6 +20,53 @@ def test_custom_outcome_units_label_report(capsys: pytest.CaptureFixture[str]) -
         r"Allowing spillover of up to 5\.65[01] rides per donor makes a zero gap possible\.", lines[0]
     )
     assert "Values are in rides." in lines
+
+
+def test_infeasible_donor_pool_returns_nonzero_exit_status() -> None:
+    report = subprocess.run(
+        [sys.executable, "-m", "scfrontier.cli", str(RIDERSHIP), "--treated", "Harbor", "--fit-end", "2025-04",
+         "--post", "2025-05", "2025-06", "--fit-cap", "9", "--exclude", "Harbor East"],
+        capture_output=True, encoding="utf-8",
+    )
+    assert report.returncode == 1
+    assert "No nonnegative donor weights" in report.stdout
+    assert "Increase --fit-cap" in report.stdout
+
+
+def test_metadata_error_explains_donor_filters(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    panel = tmp_path / "metadata.csv"
+    panel.write_text(
+        "period,T,D,region\n2023-11-01,100,100,Central\n2023-12-01,105,104,Central\n",
+        encoding="utf-8-sig",
+    )
+    args = [str(panel), "--treated", "T", "--fit-end", "2023-11-01", "--post", "2023-12-01"]
+    with pytest.raises(SystemExit) as error:
+        main(args)
+    assert error.value.code == 2
+    diagnostic = capsys.readouterr().err.split("scfrontier: error: ", 1)[1]
+    assert f"{panel.name}: line 2, column 4 ('region')" in diagnostic
+    assert "--exclude" in diagnostic and "--donors" in diagnostic
+    assert main(args + ["--exclude", "region"]) == 0
+    assert main(args + ["--donors", "D"]) == 0
+
+
+def test_fit_end_error_shows_matching_full_period_label(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    panel = tmp_path / "dates.csv"
+    panel.write_text(
+        "period,T,D\n2023-11-01,100,100\n2023-12-01,105,104\n2024-01-01,110,105\n",
+        encoding="utf-8",
+    )
+    args = [str(panel), "--treated", "T", "--post", "2024-01-01", "--fit-end"]
+    with pytest.raises(SystemExit) as error:
+        main(args + ["2023-12"])
+    assert error.value.code == 2
+    diagnostic = capsys.readouterr().err.split("scfrontier: error: ", 1)[1]
+    assert f"{panel.name}: column 1" in diagnostic
+    assert "--fit-end" in diagnostic and "'2023-12'" in diagnostic
+    assert "Use an exact period label" in diagnostic and "'2023-12-01'" in diagnostic
+    assert main(args + ["2023-12-01"]) == 0
 
 
 def test_long_source_error_explains_panel_layout(
@@ -47,7 +96,7 @@ def test_repeated_donor_filters_keep_each_list(
     capsys: pytest.CaptureFixture[str], option: str, expected_donors: str,
 ) -> None:
     args = [str(RIDERSHIP), "--treated", "Harbor", "--fit-end", "2025-04",
-            "--post", "2025-05", "2025-06", "--fit-cap", "15"]
+            "--post", "2025-05", "2025-06", "--fit-cap", "65"]
     assert main(args + [option, "Harbor East", option, "Hillcrest"]) == 0
     repeated = capsys.readouterr().out
     assert f"Donors: {expected_donors}" in repeated.splitlines()

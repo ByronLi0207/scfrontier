@@ -39,6 +39,29 @@ def check_default_scenario_labels(page: Page) -> None:
     expect(page.locator("#budget-caption")).to_contain_text("January 2012")
 
 
+def check_plain_language_readout(page: Page) -> None:
+    expect(page.locator("#readout")).to_contain_text("makes a zero gap possible")
+    expect(page.locator("#fit-units")).to_contain_text("rounded up so it stays large enough")
+
+
+def check_zero_gap_at_slider_max(page: Page) -> None:
+    page.locator("#slack").press("End")
+    expect(page.locator("#equation")).to_have_text(re.compile(r"^0(?:\.0+)? observed gap"))
+
+
+def check_validation_alignment(page: Page) -> None:
+    result_header = page.locator(".validation-table").get_by_role("columnheader", name="Result", exact=True)
+    expect(result_header).to_have_css("text-align", "left")
+    results = page.locator(".validation-table td:last-child")
+    expect(results.first).to_be_visible()
+    assert results.evaluate_all("(cells) => cells.every(cell => getComputedStyle(cell).textAlign === 'left')")
+
+
+def check_mobile_navigation(page: Page) -> None:
+    link_rows = page.locator(".topbar a").evaluate_all("(links) => links.map(link => link.offsetTop)")
+    assert len(set(link_rows)) == 1, f"Navigation wraps at 390 px: {link_rows}"
+
+
 def readme_preview() -> str:
     markdown = MarkdownIt("commonmark", {"html": True}).enable("table")
     body = markdown.render((ROOT / "README.md").read_text(encoding="utf-8"))
@@ -77,16 +100,22 @@ def main() -> None:
         if args.screenshots:
             page.screenshot(path=args.screenshots / "demo.png")
 
+        check_plain_language_readout(page)
+        check_validation_alignment(page)
         check_article(page)
         check_default_scenario_labels(page)
+        page.locator("#scenario").select_option("victoria_down")
+        check_zero_gap_at_slider_max(page)
         page.set_viewport_size({"width": 390, "height": 1250})
         page.reload(wait_until="load")
         expect(page.locator("#selected-point")).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Article overflows at 390 px"
+        check_validation_alignment(page)
+        check_mobile_navigation(page)
         assert not errors, errors
         print(
-            "Chrome checks passed for the slider, keyboard, scenario switch, "
-            "0.956 log-point cap, and 390 px layout."
+            "Chrome checks passed for slider and keyboard controls, scenario switching, "
+            "the 0.956 log-point cap, the zero-gap display, page wording, and desktop and mobile layout."
         )
 
         if args.screenshots:

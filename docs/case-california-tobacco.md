@@ -48,7 +48,7 @@ scfrontier examples/california-tobacco.csv --treated California --fit-end 1988 \
 
 ```text
 Allowing spillover of up to 16.005 packs per person per donor makes a zero gap possible.
-Pre-period fit cap: 2.2300035170387256
+Pre-period fit cap: 2.230
 Donors allowed to decline: none
 Donors allowed to rise: Arizona, Nevada, Oregon
 This uses the allowed spillover directions and assumes the corrected comparison predicts the untreated outcome without error.

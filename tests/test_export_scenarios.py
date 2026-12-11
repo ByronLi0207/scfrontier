@@ -249,7 +249,7 @@ def test_infeasible_fit_reports_the_fix_without_writing_a_table(
     args += ["--donors", "WestFree", "--spillover-caps", "0", "150", "--export-scenarios", str(output)]
     if paired:
         args += ["--export-series", str(series)]
-    assert main(args) == 0
+    assert main(args) == 1
     lines = capsys.readouterr().out.splitlines()
     assert "Increase --fit-cap by 49.0 to 50.0 (trucks per weekday)" in lines[2]
     assert lines[-1] == "No scenario table was written."

@@ -112,7 +112,9 @@ def _panel_value(cell: str, line: int, column: int, unit: str) -> float:
     except ValueError as error:
         raise ValueError(f"{location}: expected a number, got {cell!r}. "
                          "Use one row per period and one numeric column per unit. "
-                         "Remove metadata columns or reshape a long table first.") from error
+                         "Remove metadata columns or reshape a long table first. "
+                         "In a wide panel, use --exclude to skip metadata columns "
+                         "or --donors to list the columns to use as donors.") from error
     if not math.isfinite(value):
         raise ValueError(f"{location}: expected a finite number, got {cell!r}")
     if value == 0 and Decimal(cell.lower().partition("e")[0]):
@@ -594,7 +596,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
         except ValueError as error:
             raise ValueError(f"{args.panel}: {error}") from error
-        fit_count = _index(periods, args.fit_end, "period") + 1
+        if args.fit_end not in periods:
+            same_month = [period for period in periods
+                          if period[:7] == args.fit_end and _ISO_PERIOD.fullmatch(period)]
+            example = same_month[0] if len(same_month) == 1 else periods[0]
+            raise ValueError(f"{args.panel}: column 1: --fit-end period {args.fit_end!r} is not in the panel. "
+                             f"Use an exact period label, such as {example!r}.")
+        fit_count = periods.index(args.fit_end) + 1
         windows = []
         if args.windows is not None:
             try:
@@ -681,7 +689,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     print("No fitted series was written.")
                 if scenario_path is not None:
                     print("No scenario table was written.")
-                return 0
+                return 1
             exact_weights = None
             if model._exact is not None and (scenario_path is None or series_path is not None):
                 exact_weights = model._exact_minimax[1]
@@ -797,7 +805,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("No spillover in the allowed directions brings the gap to zero.")
     if new_report:
         print(f"Donors: {_donor_names(donors)}")
-    print(f"Pre-period fit cap: {cap}")
+    print(f"Pre-period fit cap: {_number(cap)}")
     if everyone:
         print("All donors may decline or rise.")
     else:
