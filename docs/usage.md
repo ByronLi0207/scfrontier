@@ -11,6 +11,25 @@ Run the command-line examples from the repository root after [installing scfront
 
 For a long CSV with one observation per unit and period, pass `--long UNIT,PERIOD,VALUE` with the three source headers. The report lists the headers used, giving exact names priority over unique matches that differ by case, spaces, underscores, or hyphens, and the command ignores other columns. Quote a header with commas or significant surrounding spaces inside the argument, as in `--long 'Station,Month," Tonnage "'`.
 
+For exports that include several readings per unit and period, use `--long-filter COLUMN VALUE` to select one category before the panel checks. The same exact-header priority applies, and the terminal report and scenario exports record the resolved filter, which matches trimmed CSV cells case-sensitively.
+
+In this simulated weekly electricity export, choose whole-building grid imports and use North Branch as the only donor allowed to gain load.
+
+```sh
+scfrontier examples/weekly-building-electricity.csv --long 'Building,Week Ending,kWh' \
+  --long-filter 'Meter Channel' GRID_IMPORT --treated 'Orchard Branch' --fit-end 2026-11-08 \
+  --post 2026-11-22 2026-11-29 2026-12-06 --rise 'North Branch' --units 'kWh/week' \
+  --spillover-caps 0 1000 1400 --export-scenarios electricity-scenarios.md --export-series electricity-series.csv
+```
+
+```text
+Zero is possible at 1 of 3 spillover caps.
+Wrote scenarios to electricity-scenarios.md
+Wrote series for one best fit to electricity-series.csv
+Read long CSV using 'Building' for units, 'Week Ending' for periods, and 'kWh' for values.
+Long CSV filter: 'Meter Channel' = 'GRID_IMPORT'
+```
+
 The command checks recognized calendar date formats even alongside milestones. It sorts periods when all labels use those formats. If the file uses milestones or other custom labels, list the first appearances of all periods in time order.
 
 Use a decimal point in long outcome values. The command reads a quoted value such as `"1,250"` as a thousands group, so convert decimal commas to points before export.

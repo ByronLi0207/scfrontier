@@ -224,10 +224,31 @@ class _LongSource:
     period_column: int
     value_column: int
     value_lines: list[list[int]]
+    filter_description: str | None
 
     def report(self) -> None:
         unit, period, value = map(repr, self.headers)
         print(f"Read long CSV using {unit} for units, {period} for periods, and {value} for values.")
+        if self.filter_description is not None:
+            print(f"Long CSV filter: {self.filter_description}")
+
+
+def _long_column(name: str, header: list[str], line: int, option: str) -> int:
+    def normalized(field: str) -> str:
+        return re.sub(r"[\s_-]+", " ", field.strip().casefold())
+
+    matches = [i for i, field in enumerate(header) if field == name]
+    if not matches:
+        alias = normalized(name)
+        matches = [i for i, field in enumerate(header) if field and normalized(field) == alias]
+    if not matches:
+        raise ValueError(f"line {line}: {option} column {name!r} is missing. Use a name from the CSV header.")
+    if len(matches) > 1:
+        choices = ", ".join(f"column {i + 1} ({header[i]!r})" for i in matches)
+        repair = ("Rename the duplicate headers so the intended column has a unique name."
+                  if len({header[i] for i in matches}) == 1 else "Use a unique exact header name.")
+        raise ValueError(f"line {line}: {option} column {name!r} is ambiguous: {choices}. {repair}")
+    return matches[0]
 
 
 def _long_columns(spec: str, header: list[str], line: int) -> list[int]:
@@ -239,24 +260,7 @@ def _long_columns(spec: str, header: list[str], line: int) -> list[int]:
     if len(names) != 3 or not all(name.strip() for name in names):
         raise ValueError(usage)
 
-    def normalized(name: str) -> str:
-        return re.sub(r"[\s_-]+", " ", name.strip().casefold())
-
-    columns = []
-    for name in names:
-        matches = [i for i, field in enumerate(header) if field == name]
-        if not matches:
-            matches = [i for i, field in enumerate(header) if field and normalized(field) == normalized(name)]
-        if not matches:
-            raise ValueError(f"line {line}: --long column {name!r} is missing. Use a name from the CSV header.")
-        if len(matches) > 1:
-            choices = ", ".join(f"column {i + 1} ({header[i]!r})" for i in matches)
-            if len({header[i] for i in matches}) == 1:
-                raise ValueError(f"line {line}: --long column {name!r} is ambiguous: {choices}. "
-                                 "Rename the duplicate headers so the intended column has a unique name.")
-            raise ValueError(f"line {line}: --long column {name!r} is ambiguous: {choices}. "
-                             "Use a unique exact header name.")
-        columns.append(matches[0])
+    columns = [_long_column(name, header, line, "--long") for name in names]
     if len(set(columns)) != 3:
         raise ValueError("--long: choose three different columns for unit, period, and value.")
     return columns
@@ -264,10 +268,14 @@ def _long_columns(spec: str, header: list[str], line: int) -> list[int]:
 
 def _read_long_panel(
     path: Path, spec: str, row_lines: list[int], select_units: Callable[[list[str]], list[int]],
+    *, row_filter: Sequence[str] | None = None,
 ) -> tuple[list[str], list[str], list[int], np.ndarray, _LongSource]:
     unit_names: dict[str, None] = {}
     period_lines: dict[str, int] = {}
     records: dict[tuple[str, str], tuple[int, str | None]] = {}
+    filter_column = None
+    filter_value = ""
+    filter_description = None
     with path.open(newline="", encoding="utf-8-sig") as handle:
         rows = _panel_rows(handle, preserve_header=True)
         header_line, header = next(rows, (1, []))
@@ -276,10 +284,21 @@ def _read_long_panel(
         period_field = f"{period_col + 1} ({header[period_col]!r})"
         value_field = f"{value_col + 1} ({header[value_col]!r})"
         label_fields = ((unit_col, unit_field, "unit"), (period_col, period_field, "period"))
+        if row_filter is not None:
+            filter_header, filter_value = row_filter
+            filter_column = _long_column(filter_header, header, header_line, "--long-filter")
+            filter_description = f"{header[filter_column]!r} = {filter_value!r}"
         for line, row in rows:
             if len(row) > len(header):
                 raise ValueError(f"line {line}, column {len(header) + 1}: unexpected field. "
                                  "Remove extra fields or quote numbers that contain commas.")
+            if filter_column is not None:
+                if filter_column >= len(row):
+                    field = f"{filter_column + 1} ({header[filter_column]!r})"
+                    raise ValueError(f"line {line}, column {field}: missing filter field. "
+                                     "Add the field used by --long-filter.")
+                if row[filter_column] != filter_value:
+                    continue
             for column, field, kind in label_fields:
                 if column >= len(row) or not row[column]:
                     raise ValueError(f"line {line}, column {field}: missing label. Enter a {kind} label.")
@@ -295,6 +314,8 @@ def _read_long_panel(
             records[period, unit] = line, cell
 
     if not records:
+        if filter_description is not None:
+            raise ValueError(f"--long-filter: no data rows match {filter_description}. Check the exact cell value.")
         raise ValueError(f"line {header_line + 1}: expected at least one data row")
     units = list(unit_names)
     if len(units) == 1:
@@ -323,7 +344,10 @@ def _read_long_panel(
             period_value_lines.append(line)
         values.append(period_values)
         value_lines.append(period_value_lines)
-    source = _LongSource((header[unit_col], header[period_col], value_header), period_col + 1, value_col + 1, value_lines)
+    source = _LongSource(
+        (header[unit_col], header[period_col], value_header),
+        period_col + 1, value_col + 1, value_lines, filter_description,
+    )
     return periods, units, columns, np.array(values), source
 
 
@@ -652,7 +676,7 @@ def _write_scenarios(
                         cells.insert(0, _markdown_label(row.window.label))
                     handle.write("| " + " | ".join(cells) + " |\n")
             else:
-                if extended:
+                if extended or "Long CSV filter" in settings:
                     settings = {"Input file": panel_name, **settings}
                     with suppress(PackageNotFoundError):
                         settings["scfrontier version"] = version("scfrontier")
@@ -736,6 +760,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="wide panel CSV, or a long CSV with --long")
     parser.add_argument("--long", action=_StoreOnce, metavar="UNIT,PERIOD,VALUE",
                         help="read one observation per unit and period using these three CSV column names")
+    parser.add_argument("--long-filter", action=_StoreOnce, nargs=2, metavar=("COLUMN", "VALUE"),
+                        help="with --long, use only rows whose column matches the given value exactly")
     parser.add_argument("--treated", action=_StoreOnce, required=True, help="name of the treated unit")
     parser.add_argument("--fit-end", action=_StoreOnce, required=True,
                         help="last period used to fit the weights, or last eligible period for --holdout-windows")
@@ -778,6 +804,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="write a new CSV or Markdown table for --holdout-windows")
     parser.add_argument("--details", action="store_true", help="list all donors, including those with zero weight")
     args = parser.parse_args(argv)
+    if args.long_filter is not None:
+        if args.long is None:
+            parser.error("--long-filter requires --long")
+        if not all(part.strip() for part in args.long_filter):
+            parser.error("--long-filter requires a column name and a nonblank value")
     scenario_path = args.export_scenarios
     series_path = args.export_series
     holdout_path = args.export_holdouts
@@ -849,7 +880,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             else:
                 periods, units, panel_columns, values, long_source = _read_long_panel(
-                    args.panel, args.long, row_lines, select_units,
+                    args.panel, args.long, row_lines, select_units, row_filter=args.long_filter,
                 )
         except UnicodeDecodeError as error:
             layout = ("one row per period and one numeric column per unit" if args.long is None
@@ -1068,6 +1099,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "Donors allowed to rise": _donor_names([name for name, allowed in zip(donors, up) if allowed]),
                     "Donors allowed to decline": _donor_names([name for name, allowed in zip(donors, down) if allowed]),
                 }
+                if long_source is not None and long_source.filter_description is not None:
+                    settings["Long CSV filter"] = long_source.filter_description
                 if args.windows is not None:
                     settings["Post windows file"] = args.windows.name
                 holdout_gap = None

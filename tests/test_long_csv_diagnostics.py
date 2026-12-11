@@ -1,3 +1,4 @@
+import csv
 from pathlib import Path
 
 import pytest
@@ -29,6 +30,59 @@ def test_long_panel_preserves_exact_quoted_headers(
     output = capsys.readouterr().out
     assert "and 'Tonnage' for values." in output
     assert "Allowing spillover of up to 75.000 tonnes per donor" in output
+
+
+@pytest.mark.parametrize(("filter_header", "alias_column", "extension"), [
+    ("Meter Channel", True, "md"),
+    ("meter_channel", False, "csv"),
+], ids=["exact-header", "unique-alias"])
+def test_long_panel_selects_one_meter_channel_for_the_report(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], filter_header: str, alias_column: bool, extension: str,
+) -> None:
+    source = tmp_path / "electricity.csv"
+    report = tmp_path / f"scenarios.{extension}"
+    series = tmp_path / "series.csv"
+    rows = [
+        ["Building", "Week Ending", "kWh", "Meter Channel"],
+        ["Orchard", "2026-12-06", "930", "GRID_IMPORT"],
+        ["Orchard", "2026-12-06", "400", "HVAC_SUBMETER"],
+        ["North", "2026-12-06", "1000", "GRID_IMPORT"],
+        ["North", "2026-12-06", "500", "HVAC_SUBMETER"],
+        ["Orchard", "2026-11-29", "900", "GRID_IMPORT"],
+        ["Orchard", "2026-11-29", "400", "HVAC_SUBMETER"],
+        ["North", "2026-11-29", "900", "GRID_IMPORT"],
+        ["North", "2026-11-29", "400", "HVAC_SUBMETER"],
+    ]
+    if alias_column:
+        reversed_codes = {"GRID_IMPORT": "HVAC_SUBMETER", "HVAC_SUBMETER": "GRID_IMPORT"}
+        rows[0].append("meter_channel")
+        for row in rows[1:]:
+            row.append(reversed_codes[row[-1]])
+    with source.open("w", encoding="utf-8", newline="") as handle:
+        csv.writer(handle).writerows(rows)
+
+    assert main([str(source), "--long", "Building,Week Ending,kWh",
+                 "--long-filter", filter_header, "GRID_IMPORT", "--treated", "Orchard",
+                 "--fit-end", "2026-11-29", "--post", "2026-12-06", "--rise", "North",
+                 "--units", "kWh/week", "--spillover-caps", "0", "70",
+                 "--export-scenarios", str(report), "--export-series", str(series)]) == 0
+    output = capsys.readouterr().out
+    assert "Long CSV filter: 'Meter Channel' = 'GRID_IMPORT'" in output
+    assert "Zero is possible at 1 of 2 spillover caps." in output
+    if extension == "md":
+        markdown = report.read_text(encoding="utf-8")
+        assert r"- **Long CSV filter** 'Meter Channel' = 'GRID\_IMPORT'" in markdown
+        assert "| 0.0 | -70.0 | -70.0 | No |" in markdown
+    else:
+        with report.open(encoding="utf-8-sig", newline="") as handle:
+            first = next(csv.DictReader(handle))
+        assert first["Input file"] == "electricity.csv"
+        assert first["Long CSV filter"] == "'Meter Channel' = 'GRID_IMPORT'"
+        assert first["Lowest gap"] == "-70.0"
+    with series.open(encoding="utf-8-sig", newline="") as handle:
+        assert [(row["phase"], row["gap"]) for row in csv.DictReader(handle)] == [
+            ("fit", "0.0"), ("post", "-70.0"),
+        ]
 
 
 @pytest.mark.parametrize(("contents", "location", "fix"), [
