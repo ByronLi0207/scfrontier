@@ -28,6 +28,7 @@ _GROUPED_NUMBER = re.compile(r"[+-]?[1-9][0-9]{0,2}(?:,[0-9]{3})+(?:\.[0-9]+)?(?
 _ISO_PERIOD = re.compile(r"[0-9]{4}-[0-9]{2}(?:-[0-9]{2})?")
 _SLASH_YEAR_FIRST = re.compile(r"([0-9]{4})/([0-9]{1,2})/([0-9]{1,2})")
 _SLASH_MONTH_FIRST = re.compile(r"([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})")
+_UNUSED_PERIOD_HELP = "If this period is unused, remove its entire row from the analysis CSV."
 
 
 class _StoreOnce(argparse.Action):
@@ -74,7 +75,8 @@ def _check_scenario_dates(periods: list[str], lines: list[int], header: str) -> 
         try:
             current = date(*map(int, parts))
         except ValueError as error:
-            raise ValueError(f"{location}: invalid date {label!r}. Use a valid calendar date.") from error
+            raise ValueError(f"{location}: invalid date {label!r}. Use a valid calendar date. "
+                             "Convert day-first dates to YYYY-MM-DD before saving the CSV.") from error
         if previous is not None:
             if current < previous[0]:
                 raise ValueError(f"{location}: {label!r} comes before {previous[1]!r}. "
@@ -101,7 +103,7 @@ def _panel_rows(handle: TextIO) -> Iterator[tuple[int, list[str]]]:
 def _panel_value(cell: str, line: int, column: int, unit: str) -> float:
     location = f"line {line}, column {column} ({unit!r})"
     if not cell:
-        raise ValueError(f"{location}: empty cell. Fill in the missing observation.")
+        raise ValueError(f"{location}: empty cell. Fill in the missing observation. {_UNUSED_PERIOD_HELP}")
     if "," in cell:
         if not _GROUPED_NUMBER.fullmatch(cell):
             raise ValueError(f"{location}: invalid thousands grouping in {cell!r}. "
@@ -143,6 +145,9 @@ def _read_panel(
     with path.open(newline="", encoding="utf-8-sig") as handle:
         rows = _panel_rows(handle)
         header_line, header = next(rows, (1, []))
+        header_width = len(header)
+        while header and not header[-1]:
+            header.pop()
         if len(header) < 3:
             raise ValueError(f"line {header_line}, column {len(header) + 1}: "
                              "expected a header with a period column and at least two unit columns")
@@ -150,7 +155,8 @@ def _read_panel(
         seen_units: set[str] = set()
         for column, name in enumerate(units, start=2):
             if not name:
-                raise ValueError(f"line {header_line}, column {column}: missing unit name")
+                raise ValueError(f"line {header_line}, column {column}: missing unit name. "
+                                 "Name the column or remove it from the CSV.")
             if name in seen_units:
                 raise ValueError(f"line {header_line}, column {column}: duplicate unit name {name!r}")
             seen_units.add(name)
@@ -160,10 +166,14 @@ def _read_panel(
             if len(row) <= columns[-1] + 1:
                 missing = next(i + 1 for i in columns if i + 1 >= len(row))
                 raise ValueError(f"line {line}, column {missing + 1} ({header[missing]!r}): missing field. "
-                                 "Add the missing observation.")
-            if len(row) > len(header):
-                raise ValueError(f"line {line}, column {len(header) + 1}: unexpected field. "
+                                 f"Add the missing observation. {_UNUSED_PERIOD_HELP}")
+            if len(row) > header_width:
+                raise ValueError(f"line {line}, column {header_width + 1}: unexpected field. "
                                  "Remove extra fields or quote numbers that contain commas.")
+            for column, cell in enumerate(row[len(header):], start=len(header) + 1):
+                if cell:
+                    raise ValueError(f"line {line}, column {column}: data under an unnamed column. "
+                                     f"Give column {column} a name on line {header_line} or remove it from the CSV.")
             period = row[0]
             if not period:
                 raise ValueError(f"line {line}, column 1: missing period label")
@@ -202,7 +212,8 @@ def _index(labels: list[str], label: str, kind: str) -> int:
         if matches:
             choices = ", ".join(repr(labels[i]) for i in matches)
             raise ValueError(f"{kind} {label!r} is ambiguous. Use an exact column name: {choices}")
-        raise ValueError(f"{kind} {label!r} is not in the panel header")
+        choices = ", ".join(map(repr, labels))
+        raise ValueError(f"{kind} {label!r} is not in the panel header. Use an exact column name: {choices}.")
     raise ValueError(f"{kind} {label!r} is not in the panel")
 
 
@@ -343,7 +354,7 @@ def _listed_donors(units: list[str], treated: int, names: str, option: str) -> s
         try:
             column = _index(units, label.strip(), "donor")
         except ValueError as error:
-            raise ValueError(f"{option}: {error}. Check the column names in the panel header.") from error
+            raise ValueError(f"{option}: {error}") from error
         if column == treated:
             raise ValueError(f"{option}: {units[treated]!r} is the treated unit. Remove it from the donor list.")
         columns.add(column)

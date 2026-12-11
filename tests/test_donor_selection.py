@@ -112,6 +112,19 @@ def test_invalid_donor_or_cap_options_are_usage_errors(
     assert all(fragment in diagnostic for fragment in fragments)
 
 
+def test_unknown_spillover_donor_lists_panel_column_names(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    args = _arguments(tmp_path, b"period,East,Harbor Link,Ridge Road\n01,900,800,1000\n"
+                                b"02,940,820,1060\n03,990,1040,1080\n")
+    with pytest.raises(SystemExit) as error:
+        main(args + ["--rise", "Harbour Link"])
+    assert error.value.code == 2
+    diagnostic = capsys.readouterr().err.split("scfrontier: error: ", 1)[1]
+    assert "donor 'Harbour Link' is not in the panel header" in diagnostic
+    assert "Use an exact column name: 'Harbor Link', 'Ridge Road'." in diagnostic
+
+
 def test_excluding_the_only_exposed_donor_keeps_others_unexposed(
     tmp_path: Path, capsys: pytest.CaptureFixture[str],
 ) -> None:

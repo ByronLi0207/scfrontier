@@ -63,6 +63,70 @@ def test_panel_encoding_error_explains_how_to_save_csv(
     assert "Save the panel as a UTF-8 CSV with one row per period and one numeric column per unit." in diagnostic
 
 
+def test_excel_panel_ignores_empty_unnamed_trailing_columns(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    panel = tmp_path / "counts.csv"
+    panel.write_text(
+        'Month Ending,Central Cut,Harbor Link,Notes,,\r\n'
+        '2026-09-30,"1,050","1,050",Final,,\r\n'
+        '2026-11-30,990,"1,040",Final,\r\n',
+        encoding="utf-8-sig",
+    )
+    assert main([str(panel), "--treated", "Central Cut", "--donors", "Harbor Link",
+                 "--fit-end", "2026-09-30", "--post", "2026-11-30", "--rise", "Harbor Link"]) == 0
+    assert "Allowing spillover of up to 50.000 outcome units per donor" in capsys.readouterr().out
+
+
+def test_excel_panel_reports_values_under_an_unnamed_trailing_column(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    panel = tmp_path / "counts.csv"
+    panel.write_text("Month Ending,T,D,,\n2026-09-30,100,100,,\n2026-11-30,90,110,,25\n", encoding="utf-8")
+    with pytest.raises(SystemExit) as error:
+        main([str(panel), "--treated", "T", "--fit-end", "2026-09-30", "--post", "2026-11-30"])
+    assert error.value.code == 2
+    diagnostic = capsys.readouterr().err
+    assert "line 3, column 5: data under an unnamed column" in diagnostic
+    assert "Give column 5 a name on line 1 or remove it from the CSV." in diagnostic
+
+
+@pytest.mark.parametrize("missing_row", ["2026-10-31,,", "2026-10-31,100"], ids=["blank", "short-row"])
+def test_missing_panel_values_explain_how_to_omit_an_unused_period(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], missing_row: str,
+) -> None:
+    panel = tmp_path / "counts.csv"
+    panel.write_text(f"Month Ending,T,D\n2026-09-30,100,100\n{missing_row}\n2026-11-30,90,110\n", encoding="utf-8")
+    with pytest.raises(SystemExit) as error:
+        main([str(panel), "--treated", "T", "--fit-end", "2026-09-30", "--post", "2026-11-30"])
+    assert error.value.code == 2
+    diagnostic = capsys.readouterr().err
+    assert "line 3, column" in diagnostic
+    assert "the missing observation." in diagnostic
+    assert "If this period is unused, remove its entire row from the analysis CSV." in diagnostic
+
+
+def test_scenario_export_explains_how_to_convert_day_first_dates(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    panel = tmp_path / "counts.csv"
+    report = tmp_path / "scenarios.csv"
+    panel.write_text("Month Ending,T,D\n30/9/2026,100,100\n30/11/2026,90,110\n", encoding="utf-8")
+    args = [str(panel), "--treated", "T", "--units", "vehicles per weekday",
+            "--spillover-caps", "0", "20", "--export-scenarios", str(report)]
+    with pytest.raises(SystemExit) as error:
+        main(args + ["--fit-end", "30/9/2026", "--post", "30/11/2026"])
+    assert error.value.code == 2
+    diagnostic = capsys.readouterr().err
+    assert "line 2, column 1 ('Month Ending'): invalid date '30/9/2026'" in diagnostic
+    assert "Convert day-first dates to YYYY-MM-DD before saving the CSV." in diagnostic
+    assert not report.exists()
+
+    panel.write_text("Month Ending,T,D\n2026-09-30,100,100\n2026-11-30,90,110\n", encoding="utf-8")
+    assert main(args + ["--fit-end", "2026-09-30", "--post", "2026-11-30"]) == 0
+    assert "Zero is possible at 1 of 2 spillover caps." in capsys.readouterr().out
+
+
 def test_fit_end_error_shows_matching_full_period_label(
     tmp_path: Path, capsys: pytest.CaptureFixture[str],
 ) -> None:

@@ -4,10 +4,10 @@ Run the command-line examples from the repository root after [installing scfront
 
 ## Prepare the input CSV
 
-- Use a UTF-8 CSV with a header and one row per period. Put unique period labels in the first column. Give each unit you analyze, such as a place or station, its own numeric column. The guide calls this layout a panel.
-- Put rows in time order. The command checks the order when all labels are valid `YYYY-MM` months or all are valid `YYYY-MM-DD` dates. With `--export-scenarios`, it checks the order when every label uses any of those formats or a slash date (`YYYY/MM/DD` or U.S. `MM/DD/YYYY`). Use the labels from your CSV in `--fit-end` and `--post`.
-- Resolve missing values. Use a dot for decimals, and quote thousands groups like `"1,200"`.
-- Use [donor selection](#choose-or-drop-donors) to skip metadata columns.
+- Use a UTF-8 CSV with a header and one row per period. A UTF-8 byte order mark and unnamed, empty columns at the end are fine. Put unique period labels in the first column and give each unit its own numeric column. This layout is the panel.
+- Put rows in time order. The command checks the order when all labels are valid `YYYY-MM` months or all are valid `YYYY-MM-DD` dates. With `--export-scenarios`, it checks the order when every label uses any of those formats or a slash date (`YYYY/MM/DD` or U.S. `MM/DD/YYYY`). Before saving a day-first spreadsheet export, format its dates as `YYYY-MM-DD`, such as `2026-11-30` for `30/11/2026`. Use the labels from your CSV in `--fit-end` and `--post`.
+- Fill in missing observations. If a period is outside the fit and outcome windows, you can remove its entire row from the analysis CSV. Use a dot for decimals, and quote thousands groups like `"1,200"`.
+- Use [donor selection](#choose-or-drop-donors) to skip metadata columns. Copy unit and donor names from the CSV header.
 
 ## Pick the treated unit and periods
 
@@ -242,7 +242,7 @@ The gap averages the observed minus the spillover-adjusted synthetic outcome ove
 | 150.0 | -175.0 | -47.5 | No |
 | 250.0 | -175.0 | 27.5 | Yes |
 
-Give the outcome units with `--units` or use `--log-index` for log points. To get a full-precision CSV, run the same command with `--export-scenarios scenarios.csv`. The CSV omits columns with no values.
+Give the outcome units with `--units` or use `--log-index` for log points. To get a full-precision CSV, run the same command with `--export-scenarios scenarios.csv`. The CSV omits columns with no values. To print the minimum cap that allows zero for a `--post` run, rerun with the same fit and donor options and omit `--spillover-caps` and the export options.
 
 ## Prepare a monthly toll report
 
