@@ -16,6 +16,12 @@ python3.13 -m venv .venv
 python -m pip install .
 ```
 
+If you have [uv](https://docs.astral.sh/uv/), you can run the command without a separate install. uv picks a suitable Python.
+
+```sh
+uvx --from git+https://github.com/ByronLi0207/scfrontier scfrontier --help
+```
+
 ## Check how much spillover would erase the gap
 
 This example uses monthly new-home price indexes to study Vancouver's 2016 foreign-buyer tax, fitting through June before the July announcement and testing spillover in Victoria, the only British Columbia donor. [Study](STUDY.md) · [Monthly indexes for 21 Canadian markets](data/panel.csv)
