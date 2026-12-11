@@ -14,14 +14,6 @@ def _arguments(tmp_path: Path, panel: str, *post: str) -> list[str]:
             "--decline", "West"]
 
 
-def test_zero_gap_report_at_default_slack(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    args = _arguments(tmp_path, "period,East,West\npre,0,0\npost,0,0\n", "post")
-    assert main(args) == 0
-    out = capsys.readouterr().out
-    assert "Best fit, largest pre-period error: 0.000" in out
-    assert "A gap of zero is possible at the best pre-period fit" in out
-
-
 @pytest.mark.parametrize(("baseline", "treated", "donor"), [
     ("1e-250", "1e250", "1e249"),
     ("1e250", "1e-250", "1e-251"),

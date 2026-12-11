@@ -18,7 +18,6 @@ COLORS = {
     "muted": "#818181",     # notes, source, axis text
     "grid": "#d9d9d9",
     "main": "#006699",      # the one data colour
-    "second": "#949d48",    # a second category, only if the data has one
     "contrast": "#c0504d",  # a value to single out (use sparingly)
     "neutral": "#b3b3b3",   # context series
 }
@@ -72,7 +71,7 @@ def new_figure(title, subtitle, width_px=1600, height_px=1200, dpi=200, title_ch
         y -= line_h(s_size)
     top = y - 0.03
     ax = fig.add_axes([left + 0.02, 0.17, right - left - 0.03, top - 0.17])
-    fig._layout = {"left": left, "right": right, "u": u, "ax": ax, "w": width_px}
+    fig._layout = {"left": left, "u": u, "ax": ax, "w": width_px}
     style_axes(ax, u)
     return fig, ax
 
@@ -91,8 +90,8 @@ def style_axes(ax, u=1.0, grid_axis="x"):
     ax.set_facecolor("white")
 
 
-def finish(fig, note, source, credit, path, *, footer_size=8.6):
-    """Add the note/source block and the credit line, then save."""
+def finish(fig, note, source, path, *, footer_size=8.6):
+    """Add the note and source, then save."""
     L = fig._layout
     u = L["u"]
     # keep long category labels inside the left margin
@@ -106,23 +105,12 @@ def finish(fig, note, source, credit, path, *, footer_size=8.6):
     size = footer_size * u
     footer_color = COLORS["dek"] if footer_size > 8.6 else COLORS["muted"]
     step = max(0.026, 1.15 * size / (72 * fig.get_figheight()))
-    credit_size = max(8.8 * u, size)
-    credit_y = 0.035 + 1.25 * credit_size / (72 * fig.get_figheight())
-    y = max(0.118, credit_y + 2 * step)
+    bottom_margin = 0.035 + 1.25 * max(8.8 * u, size) / (72 * fig.get_figheight())
+    y = max(0.118, bottom_margin + 2 * step)
     if note:
         fig.text(L["left"], y, "Note: " + note, fontsize=size, color=footer_color, family=SANS, va="top")
         y -= step
     if source:
         fig.text(L["left"], y, "Source: " + source, fontsize=size, color=footer_color, family=SANS, va="top")
-    if credit:
-        fig.text(L["left"], credit_y, credit, fontsize=credit_size, fontweight="bold", color=COLORS["ink"], family=SANS, va="top")
     fig.savefig(path, dpi=fig.dpi, facecolor="white")
     plt.close(fig)
-
-
-def label_bars(ax, bars, fmt="{:.1f}", u=1.0, pad=0.6):
-    """Write each value at the end of its horizontal bar (no legend, no value axis needed)."""
-    for b in bars:
-        w = b.get_width()
-        ax.text(w + pad, b.get_y() + b.get_height() / 2, fmt.format(w), va="center", ha="left",
-                fontsize=10.5 * u, color=COLORS["ink"], family=SANS)

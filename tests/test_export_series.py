@@ -67,7 +67,8 @@ def test_default_report_distinguishes_an_exported_fit_from_the_gap_range(
     with output.open(newline="", encoding="utf-8") as handle:
         post_gaps = [float(row["gap"]) for row in csv.DictReader(handle) if row["phase"] == "post"]
     report = capsys.readouterr().out
-    assert report.startswith("A gap of zero is possible")
+    assert report.startswith("A gap of zero is possible at the best pre-period fit")
+    assert "Best fit, largest pre-period error: 0.000" in report
     assert "Without spillover, the gap ranges from -200.000 to +200.000" in report
     assert f"Wrote series for one best fit to {output}" in report
     assert len(post_gaps) == 2
@@ -108,16 +109,6 @@ def test_export_preserves_a_small_gap_on_a_large_baseline(tmp_path: Path) -> Non
     # The fit is exactly half of each donor. Half of the quarter-unit
     # post-period difference is smaller than a step between adjacent levels.
     assert float(post["gap"]) == 0.125
-
-
-def test_export_keeps_an_existing_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    output = tmp_path / "series.csv"
-    output.write_text("previous analysis\n", encoding="utf-8")
-    with pytest.raises(SystemExit) as error:
-        main(TRANSIT + ["--export-series", str(output)])
-    assert error.value.code == 2
-    assert "File exists" in capsys.readouterr().err
-    assert output.read_text(encoding="utf-8") == "previous analysis\n"
 
 
 @pytest.mark.parametrize("with_export", [False, True])

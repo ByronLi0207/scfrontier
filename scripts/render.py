@@ -11,10 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 VALIDATION = ROOT / "validation"
 SOURCE = "validation/results.json · Statistics Canada table 18-10-0052-01"
-CREDIT = None
 os.environ.setdefault("MPLCONFIGDIR", str(ROOT / ".cache" / "matplotlib"))
 
-from figure_style import COLORS, SANS, SERIF, finish, new_figure, style_axes
+from figure_style import COLORS, SANS, finish, new_figure, style_axes
 from matplotlib import pyplot as plt
 from PIL import Image, ImageDraw
 from risk_coverage_figure import risk_coverage_figure
@@ -87,7 +86,7 @@ def frontier_figure(study: dict[str, Any]) -> None:
     axis.set_ylabel("Victoria decline (log points)", fontsize=10.5, fontfamily=SANS, color=COLORS["dek"])
     position = axis.get_position()
     axis.set_position([position.x0, 0.15, position.width, position.y1 - 0.15])
-    finish(figure, None, None, None, DOCS / "frontier.png")
+    finish(figure, None, None, DOCS / "frontier.png")
 
 
 def placebo_figure(study: dict[str, Any]) -> None:
@@ -115,7 +114,7 @@ def placebo_figure(study: dict[str, Any]) -> None:
     axis.set_ylim(min(0, *gaps) - 0.3, max(actual, *gaps) + 0.4)
     position = axis.get_position()
     axis.set_position([position.x0, 0.22, position.width, position.y1 - 0.22])
-    finish(figure, "Fits use data before each overlapping placebo window. The counts are descriptive.", SOURCE, CREDIT, VALIDATION / "placebos.png")
+    finish(figure, "Fits use data before each overlapping placebo window. The counts are descriptive.", SOURCE, VALIDATION / "placebos.png")
 
 
 def simulation_figure(study: dict[str, Any]) -> None:
@@ -157,7 +156,7 @@ def simulation_figure(study: dict[str, Any]) -> None:
     axis.set_position([max(position.x0, 0.27), 0.24, position.x1 - max(position.x0, 0.27), position.y1 - 0.24])
     finish(
         figure, "Bars show one Monte Carlo standard error. Results describe the simulated designs.",
-        f"validation/results.json · simulation seed {simulation['seed']}", CREDIT, VALIDATION / "simulation.png",
+        f"validation/results.json · simulation seed {simulation['seed']}", VALIDATION / "simulation.png",
     )
 
 
@@ -207,7 +206,6 @@ def sign_grid_figure(stress: dict[str, Any]) -> None:
     figure.text(0.535, 0.188, "Share of weight shifted in the post-period", ha="center", fontfamily=SANS, fontsize=11)
     figure.text(0.07, 0.083, "Source: validation/stress_grid.csv · Full grid includes all three methods.",
                 fontfamily=SANS, fontsize=10, color=COLORS["dek"])
-    figure.text(0.07, 0.046, CREDIT, fontfamily=SANS, fontsize=10, fontweight="bold", color=COLORS["ink"])
     figure.savefig(VALIDATION / "sign_grid.png", facecolor="white")
     plt.close(figure)
 

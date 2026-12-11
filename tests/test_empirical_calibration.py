@@ -125,13 +125,11 @@ def test_equal_length_block_rule_is_frozen_before_backtest(study: dict) -> None:
     assert diagnostic["train_months"] == 24
     assert diagnostic["gap_months"] == 1
     assert diagnostic["target_months"] == 2
-    assert diagnostic["calibration_count"] == 8
-    assert diagnostic["backtest_count"] == 6
-
     selected = [row for row in diagnostic["rows"] if row["anchor"] == diagnostic["selected_anchor"]]
     calibration = [row for row in selected if row["split"] == "calibration"]
     backtest = [row for row in selected if row["split"] == "backtest"]
-    assert len(calibration) == 8 and len(backtest) == 6
+    assert len(calibration) == diagnostic["calibration_count"] == 8
+    assert len(backtest) == diagnostic["backtest_count"] == 6
     assert calibration[-1]["post_end"] == "2015-06"
     assert backtest[0]["post_start"] == "2015-07"
     assert backtest[-1]["post_end"] == "2016-06"

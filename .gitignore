@@ -7,3 +7,11 @@ __pycache__/
 dist/
 build/
 .DS_Store
+/validation/common_fit_cap.csv
+/validation/counterfactual_error.csv
+/validation/fit_slack_calibration.csv
+/validation/holdout_two_month.csv
+/validation/leave_one_out.csv
+/validation/placebos.csv
+/validation/victoria_volatility.csv
+/validation/weights.csv

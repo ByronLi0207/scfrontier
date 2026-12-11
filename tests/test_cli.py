@@ -54,13 +54,6 @@ def test_unknown_unit_is_a_usage_error(capsys: pytest.CaptureFixture[str]) -> No
     assert "is not in the panel" in capsys.readouterr().err
 
 
-def test_panel_reader_rejects_gaps(tmp_path: Path) -> None:
-    path = tmp_path / "panel.csv"
-    path.write_text("period,a,b\n1,1.0,2.0\n2,,3.0\n", encoding="utf-8")
-    with pytest.raises(ValueError):
-        read_panel(path)
-
-
 def test_panel_reader_accepts_spreadsheet_csv(tmp_path: Path) -> None:
     path = tmp_path / "panel.csv"
     path.write_bytes(

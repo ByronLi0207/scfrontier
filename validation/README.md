@@ -4,12 +4,9 @@ Run `make all` from the repository root to download and verify the official arch
 
 | File | Contents |
 |---|---|
-| [`results.json`](results.json) | Full precision results, definitions, diagnostics, simulation design and frontiers |
+| [`results.json`](results.json) | Full-precision results, including witness weights, pre-policy forecasts, prediction-error budgets, common-cap comparisons, Victoria changes, leave-one-out fits and simulation design |
 | [`scenarios.csv`](scenarios.csv) | Alternative exposure and index treatments at 0.10 log points of extra fitting error |
-| [`frontier.csv`](frontier.csv) and [`weights.csv`](weights.csv) | Fit allowance, sharp intervals, thresholds and numeric witnesses for each plotted case |
-| [`placebos.csv`](placebos.csv) | Two-month placebo outcomes from expanding training windows |
-| [`fit_slack_calibration.csv`](fit_slack_calibration.csv) | Rolling zero-bracketing, interval widths and residual budgets at four fit allowances |
-| [`holdout_two_month.csv`](holdout_two_month.csv) | Overlapping two-month forecasts from one fixed early fit |
+| [`frontier.csv`](frontier.csv) | Fit allowance, sharp intervals and thresholds for each plotted case |
 | [`blocked_calibration.csv`](blocked_calibration.csv) | Equal-length pre-tax forecasts, early anchor selection, and later budget evaluation |
 | [`policy_window.csv`](policy_window.csv) | Observed policy-window gap under the equal-length design |
 | [`monthly_policy_window.csv`](monthly_policy_window.csv) | August and September thresholds at the common pre-tax fit cap |
@@ -17,18 +14,16 @@ Run `make all` from the repository root to download and verify the official arch
 | [`spatial_calibration_markets.csv`](spatial_calibration_markets.csv) | Early budget sources and late-window counts by focal market |
 | [`spatial_fixed_anchor.csv`](spatial_fixed_anchor.csv) | Later common-anchor forecasts and other-market percentile budgets |
 | [`spatial_fixed_anchor_references.csv`](spatial_fixed_anchor_references.csv) | Reference-market early maxima with the target market omitted from every fit |
-| [`counterfactual_error.csv`](counterfactual_error.csv) | Spillover thresholds and gap arithmetic under bounded post-window prediction error |
 | [`counterfactual_error_frontier.csv`](counterfactual_error_frontier.csv) | Three fixed prediction-error budgets evaluated across the full fit-slack grid |
-| [`common_fit_cap.csv`](common_fit_cap.csv) | Same-anchor scenario comparison at the baseline absolute cap |
 | [`weight_quantifiers.csv`](weight_quantifiers.csv) | Effect sets for at least one weight or for every weight under fixed common donor shifts |
-| [`victoria_volatility.csv`](victoria_volatility.csv) | Signed and absolute two-month changes in Victoria’s new-home price index before the tax |
-| [`leave_one_out.csv`](leave_one_out.csv) | Donor omissions evaluated at both a refitted and a common fitting limit |
 | [`simulation.csv`](simulation.csv) | Effect-set inclusion, false sign declarations and Monte Carlo error by method and scenario |
 | [`stress_simulation.csv`](stress_simulation.csv) | Effect-set inclusion, sign decisions and interval widths under post-window drift and underbudgeting |
 | [`stress_pairs.csv`](stress_pairs.csv) | Paired Monte Carlo contrasts in decision rates |
 | [`stress_grid.csv`](stress_grid.csv) | Decision rates across effect sizes, drift and spillover budgets |
 | [`stress_crossed_grid.csv`](stress_crossed_grid.csv) | Decision rates with both directions of weight drift crossed with both effect signs |
 | [`stress_matched_abstention.csv`](stress_matched_abstention.csv) | Sign decisions at the same empirical number of calls within each simulation cell |
+
+Run `make results` to regenerate the separate CSV exports of the witness weights and diagnostic tables in the JSON.
 
 ## Vancouver witness and restricted comparisons
 
@@ -38,9 +33,9 @@ The threshold witness assigns **76.720929%** to Victoria and **23.279071%** to T
 
 Victoria is the only other British Columbia market with full coverage in the archival panel. Buyer substitution could put upward pressure on Victoria’s prices. The default downward stress scenario is also worth distinguishing because Gordon documents co-movement in Victoria and Vancouver’s resale markets during the regional slowdown. The time span and resale outcomes in that study differ from this two-month new-home exercise. [Gordon, Figure 13](https://doi.org/10.3138/cpp.2019-009)
 
-At allowance 0.10, Victoria rising admits no finite erasure threshold. The symmetric Victoria scenario gives the same threshold as Victoria falling. The western stress scenario allows Victoria, Calgary, Edmonton and Saskatoon to fall, each by up to the chosen radius. The mixed scenario allows Victoria to fall and Calgary and Edmonton to rise. Both yield 0.955360 at the default allowance. An attaining set of weights in both scenarios is the Victoria/Toronto and Oshawa pair. These wider sets are stress scenarios based on geography. Omitting Victoria altogether worsens the best fit to **2.500398**, rendering the original absolute fit limit infeasible. With the donor pool refitted, zero needs **1.419158** log points of fit slack alone. Without Toronto and Oshawa, the original absolute fit limit is also infeasible, and the radius at the refitted limit plus 0.10 is **2.158888**. The full leave-one-out table shows which comparisons change when the fit cap changes with the donor pool.
+At allowance 0.10, Victoria rising admits no finite erasure threshold. The symmetric Victoria scenario gives the same threshold as Victoria falling. The western stress scenario allows Victoria, Calgary, Edmonton and Saskatoon to fall, each by up to the chosen radius. The mixed scenario allows Victoria to fall and Calgary and Edmonton to rise. Both yield 0.955360 at the default allowance. An attaining set of weights in both scenarios is the Victoria/Toronto and Oshawa pair. These wider sets are stress scenarios based on geography. Omitting Victoria altogether worsens the best fit to **2.500398**, rendering the original absolute fit limit infeasible. With the donor pool refitted, zero needs **1.419158** log points of fit slack alone. Without Toronto and Oshawa, the original absolute fit limit is also infeasible, and the radius at the refitted limit plus 0.10 is **2.158888**. See `diagnostics.leave_one_out` in the JSON for the comparison across all donor omissions.
 
-The common-cap table uses **2.029956** log points as the absolute pre-tax maximum for every January 2012 scenario. Its `infeasible_fit` status means the donor pool has no weights at that cap. Its `wrong_direction` status means the fit is feasible and the modeled spillover only moves the gap farther from zero. Refitting without Victoria and then adding 0.10 raises the cap to **2.600398**. The other anchors redefine cumulative outcomes and get a separate `different_anchor` status in the common-cap table. Their scenario-specific optima and frontiers remain in `scenarios.csv` and `frontier.csv`.
+The common-cap comparison (`comparisons.common_fit_cap` in the JSON) uses **2.029956** log points as the absolute pre-tax maximum for every January 2012 scenario. Its `infeasible_fit` status means the donor pool has no weights at that cap. Its `wrong_direction` status means the fit is feasible and the modeled spillover only moves the gap farther from zero. Refitting without Victoria and then adding 0.10 raises the cap to **2.600398**. The other anchors redefine cumulative outcomes and get a separate `different_anchor` status. Their scenario-specific optima and frontiers remain in `scenarios.csv` and `frontier.csv`.
 
 The January 2012 primary anchor aligns the first observed pre-tax level to zero for every market and makes subsequent values cumulative growth from a common date. On the published 2007-base series, the 0.10-slack threshold is **0.281499** and the zero-spillover allowance is **0.132236**. Rebasing instead to January 2013 gives **1.552703** and **0.337539**. All three use the same months and donor pool. Market-specific rebasing changes the fit and the post-treatment comparison because synthetic weights average series with different baseline growth.
 

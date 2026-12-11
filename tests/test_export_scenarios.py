@@ -193,34 +193,29 @@ def test_scenario_date_errors_point_to_the_input_field(
     assert not output.exists()
 
 
-def test_existing_report_is_preserved(
+@pytest.mark.parametrize(("existing", "series", "scenarios", "message"), [
+    ("series.csv", "series.csv", None, "File exists"),
+    ("scenarios.csv", None, "scenarios.csv", "Choose a new output path"),
+    ("series.csv", "series.csv", "scenarios.md", "File exists"),
+    ("scenarios.md", "series.csv", "scenarios.md", "Choose a new output path"),
+])
+def test_exports_keep_existing_files_without_leaving_partial_reports(
     panel: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str],
-) -> None:
-    output = tmp_path / "scenarios.csv"
-    output.write_text("previous report", encoding="utf-8")
-    with pytest.raises(SystemExit) as error:
-        main(bridge_args(panel) + ["--spillover-caps", "0", "--export-scenarios", str(output)])
-    assert error.value.code == 2
-    capture = capsys.readouterr()
-    assert str(output) in capture.err and "Choose a new output path" in capture.err
-    assert capture.out == ""
-    assert output.read_text(encoding="utf-8") == "previous report"
-
-
-@pytest.mark.parametrize("existing", ["series.csv", "scenarios.md"])
-def test_paired_export_handles_existing_files(
-    panel: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str], existing: str,
+    existing: str, series: str | None, scenarios: str | None, message: str,
 ) -> None:
     saved = tmp_path / existing
     saved.write_text("previous report", encoding="utf-8")
+    args = bridge_args(panel)
+    if scenarios is not None:
+        args += ["--spillover-caps", "0", "--export-scenarios", str(tmp_path / scenarios)]
+    if series is not None:
+        args += ["--export-series", str(tmp_path / series)]
     with pytest.raises(SystemExit) as error:
-        main(bridge_args(panel) + ["--spillover-caps", "0",
-                                  "--export-scenarios", str(tmp_path / "scenarios.md"),
-                                  "--export-series", str(tmp_path / "series.csv")])
+        main(args)
     assert error.value.code == 2
     capture = capsys.readouterr()
     assert capture.out == ""
-    assert "file exists" in capture.err.lower() or "file already exists" in capture.err.lower()
+    assert str(saved) in capture.err and message in capture.err
     assert saved.read_text(encoding="utf-8") == "previous report"
     assert set(tmp_path.iterdir()) == {panel, saved}
 

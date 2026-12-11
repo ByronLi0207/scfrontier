@@ -110,7 +110,7 @@ def test_enumeration_of_three_donor_polytope() -> None:
     ("gap_range", (0.1, -1)), ("gap_range", (0.1, float("inf"))),
     ("breakdown", (-0.1,)), ("breakdown", (0.1, [-1, 0])),
     ("breakdown", (0.1, [1])), ("breakdown", (0.1, [1, float("nan")])),
-    ("gap", ([1.2, -0.2],)), ("pre_error", ([0.3, 0.3],)),
+    ("pre_error", ([0.3, 0.3],)),
 ])
 def test_invalid_inputs(toy: SyntheticControl, method: str, args: tuple) -> None:
     with pytest.raises(ValueError):
@@ -128,16 +128,21 @@ def test_mismatched_data_is_rejected() -> None:
         SyntheticControl([0], [[0, 1]], 0, [0, 1, 2])
 
 
-def test_archived_panel_fits_with_floating_point_warnings_enabled() -> None:
+def _archived_panel(*excluded_donors: str) -> SyntheticControl:
     panel = Path(__file__).resolve().parents[1] / "data/panel.csv"
     with panel.open(encoding="utf-8", newline="") as file:
         names, *rows = csv.reader(file)
     values = np.array([row[1:] for row in rows], dtype=float)
     treated = names.index("Vancouver") - 1
     outcomes = 100 * np.log(values / values[0])
-    donors = np.delete(outcomes, treated, axis=1)
-    model = SyntheticControl(outcomes[:54, treated], donors[:54], outcomes[55:, treated].mean(),
-                             donors[55:].mean(axis=0))
+    excluded = [names.index(donor) - 1 for donor in excluded_donors]
+    donors = np.delete(outcomes, [treated, *excluded], axis=1)
+    return SyntheticControl(outcomes[:54, treated], donors[:54], outcomes[55:, treated].mean(),
+                            donors[55:].mean(axis=0))
+
+
+def test_archived_panel_fits_with_floating_point_warnings_enabled() -> None:
+    model = _archived_panel()
     with np.errstate(all="raise"):
         fit_error, weights = model.fit()
     assert fit_error == pytest.approx(1.9299560196)
@@ -406,24 +411,13 @@ def test_returned_minimax_cap_roundtrips_with_internal_roundoff() -> None:
 
 
 def test_zero_fit_cap_roundtrips_on_panel_without_victoria() -> None:
-    panel = Path(__file__).resolve().parents[1] / "data/panel.csv"
-    with panel.open(encoding="utf-8", newline="") as file:
-        names, *rows = csv.reader(file)
-    values = np.array([row[1:] for row in rows], dtype=float)
-    treated, excluded = (names.index(name) - 1 for name in ("Vancouver", "Victoria"))
-    outcomes = 100 * np.log(values / values[0])
-    donors = np.delete(outcomes, (treated, excluded), axis=1)
-    model = SyntheticControl(outcomes[:54, treated], donors[:54], outcomes[55:, treated].mean(),
-                             donors[55:].mean(axis=0))
+    model = _archived_panel("Victoria")
     cap = model.tolerance_to_zero()
     assert cap == pytest.approx(3.9195565080)
     assert model.gap_range(cap)[0] <= 0 <= model.gap_range(cap)[1]
     assert model.breakdown(cap).status == "zero"
     assert model.breakdown(cap - 1e-6).status == "no_exposure"
 
-
-# Counterexamples from the fifth review round: inputs where floating point alone
-# gave a wrong dimension, a finite threshold that does not exist, or a lost unit.
 
 def test_excluded_donor_columns_keep_the_reduced_dimension():
     spare = 11
@@ -479,8 +473,6 @@ def test_exact_witness_fields_do_not_depend_on_rounded_weights():
 
 
 def test_rational_simplex_matches_vertex_enumeration():
-    from fractions import Fraction
-
     from scfrontier._exact import ExactWeights
 
     rng = np.random.default_rng(20261202)

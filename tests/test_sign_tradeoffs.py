@@ -11,6 +11,12 @@ import pytest
 from scripts import simulate
 
 
+@pytest.fixture(scope="module")
+def stress() -> dict:
+    path = Path(__file__).resolve().parents[1] / "validation" / "results.json"
+    return json.loads(path.read_text(encoding="utf-8"))["stress_simulation"]
+
+
 def test_sign_tally_partitions_draws_and_reports_possible_zero_events():
     tally = simulate.sign_tally([1, 0, -1, 1], effect=0.10)
     assert (tally["correct_sign_count"], tally["incorrect_sign_count"], tally["abstain_count"]) == (2, 1, 1)
@@ -34,9 +40,7 @@ def test_paired_mcse_uses_replicate_level_differences():
     assert comparison["abstain_paired_mcse"] == pytest.approx(sqrt(1 / 3) / 2)
 
 
-def test_stress_grid_matches_paired_scenarios_and_method_nesting():
-    result_path = Path(__file__).resolve().parents[1] / "validation" / "results.json"
-    stress = json.loads(result_path.read_text(encoding="utf-8"))["stress_simulation"]
+def test_stress_grid_matches_paired_scenarios_and_method_nesting(stress: dict) -> None:
     rows = {(row["scenario"], row["method"]): row for row in stress["rows"]}
     stable = rows[("stable_positive", "joint")]
     assert (stable["correct_sign_count"], stable["incorrect_sign_count"], stable["abstain_count"]) == (0, 0, 400)
@@ -61,7 +65,6 @@ def test_matched_calls_keep_the_strongest_signful_cases_and_preserve_trial_order
     margins = np.array([[0.9, 0.5, 0.8, -0.1], [-0.2, 0.4, 0.6, 0.4], [0.3, -0.4, -0.4, 0.1]])
     matched = simulate.match_calls(signs, margins)
     assert matched.tolist() == [[1, 0, 1, 0], [0, 1, -1, 0], [1, 0, 0, -1]]
-    assert np.count_nonzero(matched, axis=1).tolist() == [2, 2, 2]
     signs[2] = 0
     assert not simulate.match_calls(signs, margins).any()
 
@@ -105,9 +108,7 @@ def test_risk_coverage_freezes_threshold_and_accounts_for_paired_designs():
     assert abstention["wrong_given_call_mcse"] is None
 
 
-def test_crossed_grid_keeps_all_drift_targets_and_matches_legacy_slice():
-    path = Path(__file__).resolve().parents[1] / "validation" / "results.json"
-    stress = json.loads(path.read_text(encoding="utf-8"))["stress_simulation"]
+def test_crossed_grid_keeps_all_drift_targets_and_matches_legacy_slice(stress: dict) -> None:
     fields = ("true_effect", "drift_share", "assumed_radius", "method")
     crossed = {tuple(row[field] for field in fields) + (row["drift_target"],): row
                for row in stress["crossed_grid_rows"]}
@@ -135,9 +136,7 @@ def test_crossed_grid_keeps_all_drift_targets_and_matches_legacy_slice():
             assert row["wrong_given_call"] is None
 
 
-def test_held_out_curve_reaches_the_raw_call_ceiling_at_each_budget():
-    path = Path(__file__).resolve().parents[1] / "validation" / "results.json"
-    stress = json.loads(path.read_text(encoding="utf-8"))["stress_simulation"]
+def test_held_out_curve_reaches_the_raw_call_ceiling_at_each_budget(stress: dict) -> None:
     assert stress["risk_coverage_calibration_seed"] != stress["risk_coverage_evaluation_seed"] == stress["seed"]
     rows = stress["risk_coverage_rows"]
     assert len(rows) == len(simulate.STRESS_GRID_BUDGETS) * len(simulate.STRESS_COVERAGE_TARGETS) * len(simulate.METHODS)

@@ -47,6 +47,6 @@ def risk_coverage_figure(stress: dict[str, Any], path: Path) -> None:
     axis.set_position([position.x0, 0.235, position.width, position.y1 - 0.235])
     finish(
         figure, "Bars show one paired-draw Monte Carlo standard error.",
-        "validation/stress_risk_coverage.csv", None, path,
+        "validation/stress_risk_coverage.csv", path,
         footer_size=11,
     )
