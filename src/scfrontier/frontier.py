@@ -46,6 +46,16 @@ class Breakdown:
     adjusted_gap: float | None = None
 
 
+class _OutcomeRangeError(ValueError):
+    """A donor difference outside the numeric range, identified within the model window."""
+
+    def __init__(self, message: str, donor: int, *, fit_row: int | None = None, too_small: bool = False) -> None:
+        super().__init__(message)
+        self.donor = donor
+        self.fit_row = fit_row
+        self.too_small = too_small
+
+
 def _vector(values: ArrayLike, size: int, name: str) -> FloatArray:
     array = np.asarray(values, dtype=float)
     if array.shape != (size,) or not np.isfinite(array).all():
@@ -124,14 +134,27 @@ class SyntheticControl:
         with np.errstate(over="ignore"):
             self._residuals = pre - treated[:, None]
             self._gaps = observed_treated - observed_donor
+        invalid = ~np.isfinite(self._residuals)
+        if invalid.any():
+            row, donor = np.unravel_index(invalid.argmax(), invalid.shape)
+            raise _OutcomeRangeError("Outcome differences exceed floating-point range", donor, fit_row=row)
         if exact_means:
             exact_gaps = [self._treated_post - value for value in self._donor_post]
-            self._gaps = np.array(exact_gaps, dtype=float)
-            if any(gap and rounded == 0 for gap, rounded in zip(exact_gaps, self._gaps, strict=True)):
-                raise ValueError("A nonzero post-period mean gap is too small to represent. "
-                                 "Rescale the outcome values so their magnitudes are larger.")
-        if not np.isfinite(self._residuals).all() or not np.isfinite(self._gaps).all():
-            raise ValueError("Outcome differences exceed floating-point range")
+            try:
+                self._gaps = np.array(exact_gaps, dtype=float)
+            except OverflowError as error:
+                donor = max(range(self.n_donors), key=lambda index: abs(exact_gaps[index]))
+                raise _OutcomeRangeError("The calculated fit, gap, or spillover exceeds floating-point range. "
+                                         "Rescale the outcome values and --slack to reduce their magnitude.",
+                                         donor) from error
+            for donor, (gap, rounded) in enumerate(zip(exact_gaps, self._gaps, strict=True)):
+                if gap and rounded == 0:
+                    raise _OutcomeRangeError("A nonzero post-period mean gap is too small to represent. "
+                                             "Rescale the outcome values so their magnitudes are larger.",
+                                             donor, too_small=True)
+        invalid = ~np.isfinite(self._gaps)
+        if invalid.any():
+            raise _OutcomeRangeError("Outcome differences exceed floating-point range", int(invalid.argmax()))
         # Keep uniformly scaled problems near one without losing smaller coefficients
         # when columns have widely different magnitudes.
         self._max_pre_residual = float(np.max(np.abs(self._residuals)))

@@ -14,7 +14,7 @@ authors = [{name = "ByronLi0207"}]
 dependencies = ["numpy>=2.0", "scipy>=1.13"]
 
 [project.scripts]
-scfrontier = "scfrontier.cli:main"
+scfrontier = "scfrontier.cli:entrypoint"
 
 [dependency-groups]
 dev = ["matplotlib==3.10.3", "pytest==8.3.5"]

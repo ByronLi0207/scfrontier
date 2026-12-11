@@ -14,6 +14,7 @@ from decimal import ROUND_CEILING, Decimal, localcontext
 from fractions import Fraction
 from html import escape
 from importlib.metadata import PackageNotFoundError, version
+from io import TextIOWrapper
 from pathlib import Path
 from statistics import mean
 from typing import Callable, Iterator, Sequence, TextIO
@@ -21,7 +22,7 @@ from typing import Callable, Iterator, Sequence, TextIO
 import numpy as np
 
 from ._exact import InfeasibleFitError, RationalVector, fitted_outcome, float_ceiling, rational
-from .frontier import ROUNDING, SyntheticControl
+from .frontier import ROUNDING, SyntheticControl, _OutcomeRangeError
 
 
 _GROUPED_NUMBER = re.compile(r"[+-]?[1-9][0-9]{0,2}(?:,[0-9]{3})+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
@@ -64,37 +65,45 @@ def _scenario_date_parts(label: str) -> tuple[str, str, str] | None:
     return None
 
 
-def _check_scenario_dates(periods: list[str], lines: list[int], header: str, column: int = 1) -> None:
+def _calendar_period_order(
+    periods: list[str], lines: list[int], header: str, column: int = 1, *, sort: bool = False,
+) -> list[str]:
     parsed = [_scenario_date_parts(label) for label in periods]
-    if None in parsed:
-        return
-    previous: tuple[date, str] | None = None
+    if not sort and None in parsed:
+        return periods
+    dates: dict[date, str] = {}
+    previous: date | None = None
     for label, parts, line in zip(periods, parsed, lines, strict=True):
-        assert parts is not None
+        if parts is None:
+            continue
         location = f"line {line}, column {column} ({header!r})"
         try:
             current = date(*map(int, parts))
         except ValueError as error:
             raise ValueError(f"{location}: invalid date {label!r}. Use a valid calendar date. "
                              "Convert day-first dates to YYYY-MM-DD before saving the CSV.") from error
-        if previous is not None:
-            if current < previous[0]:
-                raise ValueError(f"{location}: {label!r} comes before {previous[1]!r}. "
-                                 "Sort the rows by period from earliest to latest.")
-            if current == previous[0]:
-                raise ValueError(f"{location}: {label!r} is the same date as {previous[1]!r}. "
-                                 "Use one label for each date.")
-        previous = current, label
+        if not sort and previous is not None and current < previous:
+            raise ValueError(f"{location}: {label!r} comes before {dates[previous]!r}. "
+                             "Sort the rows by period from earliest to latest.")
+        if current in dates:
+            raise ValueError(f"{location}: {label!r} is the same date as {dates[current]!r}. "
+                             "Use one label for each date.")
+        dates[current] = label
+        previous = current
+    if sort and len(dates) == len(periods):
+        return [dates[day] for day in sorted(dates)]
+    return periods
 
 
-def _panel_rows(handle: TextIO) -> Iterator[tuple[int, list[str]]]:
+def _panel_rows(handle: TextIO, *, preserve_header: bool = False) -> Iterator[tuple[int, list[str]]]:
     reader = csv.reader(handle, strict=True, skipinitialspace=True)
     line = 1
     try:
         for row in reader:
             cells = [cell.strip() for cell in row]
             if any(cells):
-                yield line, cells
+                yield line, row if preserve_header else cells
+                preserve_header = False
             line = reader.line_num + 1
     except csv.Error as error:
         raise ValueError(f"line {line}: invalid CSV ({error})") from error
@@ -107,6 +116,10 @@ def _panel_value(cell: str, line: int, column: int, header: str, *, long_format:
         raise ValueError(f"{location}: empty cell. Fill in the missing observation. {help_text}")
     if "," in cell:
         if not _GROUPED_NUMBER.fullmatch(cell):
+            if long_format:
+                raise ValueError(f"{location}: invalid number {cell!r}. "
+                                 "Use a decimal point for fractions, such as 1200.25. "
+                                 'Remove thousands separators or use quoted groups such as "1,200.25".')
             raise ValueError(f"{location}: invalid thousands grouping in {cell!r}. "
                              "Remove commas or use groups of three digits with no leading zeros. "
                              "Use a decimal point for fractions.")
@@ -124,7 +137,9 @@ def _panel_value(cell: str, line: int, column: int, header: str, *, long_format:
                          "or --donors to list the columns to use as donors. "
                          "Use --long UNIT,PERIOD,VALUE to read a long CSV directly.") from error
     if not math.isfinite(value):
-        raise ValueError(f"{location}: expected a finite number, got {cell!r}")
+        help_text = (". Replace missing or infinite values with finite observations. "
+                     "Rescale any outcome values that exceed floating-point range." if long_format else "")
+        raise ValueError(f"{location}: expected a finite number, got {cell!r}{help_text}")
     if value == 0 and Decimal(cell.lower().partition("e")[0]):
         raise ValueError(f"{location}: {cell!r} is too small to represent as a nonzero value. "
                          "Rescale the outcome values so their magnitudes are larger.")
@@ -195,7 +210,7 @@ def _read_panel(
     if not periods:
         raise ValueError(f"line {header_line + 1}, column 1: expected at least one data row")
     if scenario_dates and row_lines is not None:
-        _check_scenario_dates(periods, row_lines, header[0])
+        _calendar_period_order(periods, row_lines, header[0])
     elif reversal is not None and _uses_iso_periods(periods):
         line, previous, current = reversal
         raise ValueError(f"line {line}, column 1 ({header[0]!r}): {current!r} comes before {previous!r}. "
@@ -221,12 +236,11 @@ def _long_columns(spec: str, header: list[str], line: int) -> list[int]:
         names = next(csv.reader([spec], strict=True, skipinitialspace=True))
     except csv.Error as error:
         raise ValueError(usage) from error
-    names = [name.strip() for name in names]
-    if len(names) != 3 or not all(names):
+    if len(names) != 3 or not all(name.strip() for name in names):
         raise ValueError(usage)
 
     def normalized(name: str) -> str:
-        return re.sub(r"[\s_-]+", " ", name.casefold())
+        return re.sub(r"[\s_-]+", " ", name.strip().casefold())
 
     columns = []
     for name in names:
@@ -237,6 +251,9 @@ def _long_columns(spec: str, header: list[str], line: int) -> list[int]:
             raise ValueError(f"line {line}: --long column {name!r} is missing. Use a name from the CSV header.")
         if len(matches) > 1:
             choices = ", ".join(f"column {i + 1} ({header[i]!r})" for i in matches)
+            if len({header[i] for i in matches}) == 1:
+                raise ValueError(f"line {line}: --long column {name!r} is ambiguous: {choices}. "
+                                 "Rename the duplicate headers so the intended column has a unique name.")
             raise ValueError(f"line {line}: --long column {name!r} is ambiguous: {choices}. "
                              "Use a unique exact header name.")
         columns.append(matches[0])
@@ -252,36 +269,43 @@ def _read_long_panel(
     period_lines: dict[str, int] = {}
     records: dict[tuple[str, str], tuple[int, str | None]] = {}
     with path.open(newline="", encoding="utf-8-sig") as handle:
-        rows = _panel_rows(handle)
+        rows = _panel_rows(handle, preserve_header=True)
         header_line, header = next(rows, (1, []))
         unit_col, period_col, value_col = _long_columns(spec, header, header_line)
+        unit_field = f"{unit_col + 1} ({header[unit_col]!r})"
+        period_field = f"{period_col + 1} ({header[period_col]!r})"
+        value_field = f"{value_col + 1} ({header[value_col]!r})"
+        label_fields = ((unit_col, unit_field, "unit"), (period_col, period_field, "period"))
         for line, row in rows:
             if len(row) > len(header):
                 raise ValueError(f"line {line}, column {len(header) + 1}: unexpected field. "
                                  "Remove extra fields or quote numbers that contain commas.")
-            for column in (unit_col, period_col):
+            for column, field, kind in label_fields:
                 if column >= len(row) or not row[column]:
-                    raise ValueError(f"line {line}, column {column + 1} ({header[column]!r}): missing label.")
+                    raise ValueError(f"line {line}, column {field}: missing label. Enter a {kind} label.")
             unit, period = row[unit_col], row[period_col]
             unit_names[unit] = None
             period_lines.setdefault(period, line)
             if (period, unit) in records:
                 first_line, _ = records[period, unit]
-                raise ValueError(f"line {line}: duplicate observation for unit {unit!r}, period {period!r} "
-                                 f"(first seen on line {first_line}). Keep one observation per unit and period.")
+                raise ValueError(f"line {line}, columns {unit_field} and {period_field}: duplicate observation "
+                                 f"for unit {unit!r}, period {period!r} (first seen on line {first_line}). "
+                                 "Keep one observation per unit and period.")
             cell = row[value_col] if value_col < len(row) else None
             records[period, unit] = line, cell
 
     if not records:
         raise ValueError(f"line {header_line + 1}: expected at least one data row")
     units = list(unit_names)
+    if len(units) == 1:
+        first_line = next(iter(period_lines.values()))
+        raise ValueError(f"line {first_line}, column {unit_field}: the panel contains only unit {units[0]!r}. "
+                         "Add a donor unit with an observation for each period.")
     columns = select_units(units)
-    periods = list(period_lines)
-    dates = {period: key[0] for period in periods if (key := _date_key(period)) is not None}
-    if len(dates) == len(periods):
-        periods.sort(key=dates.__getitem__)
+    periods = _calendar_period_order(
+        list(period_lines), list(period_lines.values()), header[period_col], period_col + 1, sort=True,
+    )
     row_lines.extend(period_lines[period] for period in periods)
-    _check_scenario_dates(periods, row_lines, header[period_col], period_col + 1)
 
     values, value_lines = [], []
     value_header = header[value_col]
@@ -290,11 +314,11 @@ def _read_long_panel(
         period_values, period_value_lines = [], []
         for unit in selected:
             if (period, unit) not in records:
-                raise ValueError(f"line {period_lines[period]}: missing observation for unit {unit!r}, "
-                                 f"period {period!r}. Fill in the missing observation.")
+                raise ValueError(f"line {period_lines[period]}, column {period_field}: missing observation. "
+                                 f"Add a row for {unit!r} with period {period!r} and a value in column {value_field}.")
             line, cell = records[period, unit]
             if cell is None:
-                raise ValueError(f"line {line}, column {value_col + 1} ({value_header!r}): missing field.")
+                raise ValueError(f"line {line}, column {value_field}: missing field. Add the missing outcome value.")
             period_values.append(_panel_value(cell, line, value_col + 1, value_header, long_format=True))
             period_value_lines.append(line)
         values.append(period_values)
@@ -693,12 +717,11 @@ def _number(value: float, *, signed: bool = False) -> str:
     return format(value, sign + precision)
 
 
-def _spillover_cap(value: float | Decimal) -> str:
+def _spillover_cap(value: float) -> str:
     amount = Decimal(str(value))
     precision = ".3g" if amount < Decimal("0.001") else ".3f"
     with localcontext() as context:
-        # Keep the solver's cap sufficient at the displayed precision. Use
-        # the same rounding for the observed change that it is compared with.
+        # Keep the solver's cap sufficient at the displayed precision.
         context.rounding = ROUND_CEILING
         return format(amount, precision)
 
@@ -915,8 +938,26 @@ def main(argv: Sequence[str] | None = None) -> int:
             outcome = [mean(rational(column)) for column in values[list(rows)].T]
             treated_outcome = outcome[treated] + offset
             donor_outcome = tuple(outcome[column] for column in columns)
-            model = SyntheticControl(observed[:training_count], donor_values[:training_count],
-                                     treated_outcome, donor_outcome)
+            try:
+                model = SyntheticControl(observed[:training_count], donor_values[:training_count],
+                                         treated_outcome, donor_outcome)
+            except _OutcomeRangeError as error:
+                if long_source is None:
+                    raise
+                row = rows[0] if error.fit_row is None else error.fit_row
+                donor_line = long_source.value_lines[row][columns[error.donor]]
+                treated_line = long_source.value_lines[row][treated]
+                column = long_source.value_column
+                header = long_source.headers[2]
+                phase = "post-period" if error.fit_row is None else "fit-period"
+                reason = "is too small to represent" if error.too_small else "exceeds floating-point range"
+                scale = "larger" if error.too_small else "smaller"
+                mean_note = (" The lines shown contribute to the post-period means."
+                             if error.fit_row is None and len(rows) > 1 else "")
+                raise ValueError(f"{args.panel}: line {donor_line}, column {column} ({header!r}): "
+                                 f"{phase} difference {reason} for donor {donors[error.donor]!r} "
+                                 f"and treated unit {args.treated!r} (line {treated_line}, column {column})."
+                                 f"{mean_note} Rescale the outcome values so their magnitudes are {scale}.") from error
             return model, treated_outcome, donor_outcome
 
         def mean_holdout_gap(rows: range) -> float:
@@ -1146,7 +1187,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                   f"allowed to {direction} moved that way between fit- and post-period averages.")
         else:
             observed_change = Decimal(change.numerator) / Decimal(change.denominator)
-            change_label = _spillover_cap(observed_change)
+            precision = ".3g" if observed_change < Decimal("0.001") else ".3f"
+            change_label = format(observed_change, precision)
             if Decimal(radius) == Decimal(change_label) or math.isclose(
                 result.radius, float(observed_change), rel_tol=ROUNDING,
             ):
@@ -1159,5 +1201,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
+def entrypoint() -> int:
+    # Keep the console encoding and escape labels it cannot represent.
+    if isinstance(sys.stdout, TextIOWrapper) and sys.stdout.errors in {"strict", "surrogateescape"}:
+        sys.stdout.reconfigure(errors="backslashreplace")
+    return main()
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(entrypoint())

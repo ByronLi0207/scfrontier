@@ -9,9 +9,11 @@ Run the command-line examples from the repository root after [installing scfront
 - Fill in missing observations. If a period is outside the fit and outcome windows, you can remove its entire row from the analysis CSV. Use a dot for decimals, and quote thousands groups like `"1,200"`.
 - Use [donor selection](#choose-or-drop-donors) to skip metadata columns. Copy unit and donor names from the CSV header.
 
-For a long CSV with one observation per unit and period, pass `--long UNIT,PERIOD,VALUE` with the three source headers. The report lists the headers used, giving exact names priority over unique matches that differ by case, spaces, underscores, or hyphens, and the command ignores other columns.
+For a long CSV with one observation per unit and period, pass `--long UNIT,PERIOD,VALUE` with the three source headers. The report lists the headers used, giving exact names priority over unique matches that differ by case, spaces, underscores, or hyphens, and the command ignores other columns. Quote a header with commas or significant surrounding spaces inside the argument, as in `--long 'Station,Month," Tonnage "'`.
 
-The command sorts calendar dates when all period labels are dates. For other labels, list their first appearances in time order.
+The command checks recognized calendar date formats even alongside milestones. It sorts periods when all labels use those formats. If the file uses milestones or other custom labels, list the first appearances of all periods in time order.
+
+Use a decimal point in long outcome values. The command reads a quoted value such as `"1,250"` as a thousands group, so convert decimal commas to points before export.
 
 ## Pick the treated unit and periods
 
