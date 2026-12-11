@@ -9,6 +9,20 @@ Run the command-line examples from the repository root after [installing scfront
 - Fill in missing observations. If a period is outside the fit and outcome windows, you can remove its entire row from the analysis CSV. Use a dot for decimals, and quote thousands groups like `"1,200"`.
 - Use [donor selection](#choose-or-drop-donors) to skip metadata columns. Copy unit and donor names from the CSV header.
 
+Use `--sort-periods` for a wide dashboard export with the latest rows first. Use the same date format throughout the period column: `YYYY-MM` for months or `YYYY-MM-DD` for dates.
+
+```sh
+scfrontier examples/weekly-zone-demand.csv --sort-periods --treated 'Cedar Zone' \
+  --fit-end 2026-11-08 --post 2026-11-22 2026-11-29 --rise 'Canal Zone' --units 'm3/week' \
+  --export-series water-fit.csv
+```
+
+```text
+Allowing spillover of up to 180.000 m3/week per donor makes a zero gap possible.
+Fit periods: 2026-10-18 to 2026-11-08 (4)
+Gap at one best fit (treated minus synthetic): -90.000
+```
+
 For a long CSV with one observation per unit and period, pass `--long UNIT,PERIOD,VALUE` with the three source headers. The report lists the headers used, giving exact names priority over unique matches that differ by case, spaces, underscores, or hyphens, and the command ignores other columns. Quote a header with commas or significant surrounding spaces inside the argument, as in `--long 'Station,Month," Tonnage "'`.
 
 For exports that include several readings per unit and period, use `--long-filter COLUMN VALUE` to select one category before the panel checks. The same exact-header priority applies, and the terminal report and scenario exports record the resolved filter, which matches trimmed CSV cells case-sensitively.
@@ -47,6 +61,20 @@ Long CSV filter: 'Waste Stream' = 'PLATE_WASTE' and 'Meal Period' = 'DINNER'
 ```
 
 The command checks recognized calendar date formats even alongside milestones. It sorts periods when all labels use those formats. If the file uses milestones or other custom labels, list the first appearances of all periods in time order.
+
+Add `--long-day-first` when the period column uses day/month/year throughout, as in this simulated ambulance dispatch export. Period arguments, window files, and reports use the resulting `YYYY-MM-DD` labels.
+
+```sh
+scfrontier examples/weekly-response-times.csv --long 'Dispatch Zone,Week Ending,Mean Response (min)' \
+  --long-day-first --treated 'Central Dispatch' --fit-end 2026-11-08 --post 2026-11-22 2026-11-29 \
+  --rise 'East Dispatch' --units 'minutes' --export-series response-fit.csv
+```
+
+```text
+Allowing spillover of up to 6.000 minutes per donor makes a zero gap possible.
+Long CSV periods: day-first dates converted to YYYY-MM-DD.
+Gap at one best fit (treated minus synthetic): -3.000
+```
 
 The default long CSV format uses a decimal point. It reads a quoted value such as `"1,250"` as a thousands group.
 
@@ -406,7 +434,7 @@ The report records the screenline ID, units, source files and fit settings above
 
 - `--holdout START END` checks the mean observed minus synthetic gap from START through END. It fits one set of weights on the rows before START. With only one training row, the command warns and still reports the gap. END must be on or before `--fit-end`. The scenario fit still uses all rows through `--fit-end`. With `--log-index`, use a base period before START.
 - `--prediction-errors` gives one or more nonnegative amounts in the outcome units. Each amount widens the interval by that amount on both ends. Use zero as a baseline and treat the holdout gap as a guide when choosing what to test. [Prediction error method](../paper/method.md#a-separate-counterfactual-prediction-error-budget)
-- `--windows` reads `quarter,post_start,post_end` and uses every panel row from start through end. Save the file as UTF-8 CSV. Endpoints must match periods in the panel. Daily endpoints may use ISO dates, `YYYY/MM/DD`, or U.S. `MM/DD/YYYY`. For monthly data, use `YYYY-MM`. To check just one window, use `--post 2026-07 2026-08 2026-09` in place of `--windows` and its path.
+- `--windows` reads `quarter,post_start,post_end` and uses every panel row from start through end. Save the file as UTF-8 CSV. Exact headers take priority over unique matches that differ by case, spaces, underscores, or hyphens. Endpoints must match periods in the panel. Daily endpoints may use ISO dates, `YYYY/MM/DD`, or U.S. `MM/DD/YYYY`. With `--long-day-first`, use `YYYY-MM-DD` endpoints. For monthly data, use `YYYY-MM`. To check just one window, use `--post 2026-07 2026-08 2026-09` in place of `--windows` and its path.
 - Use a `.csv` path in `--export-scenarios` for a spreadsheet-ready file with full-precision values, window dates, station and units. Choose one output path per report.
 
 ## Export scenarios and fit for several windows
@@ -437,6 +465,21 @@ With up to 130 extra trucks per weekday at each eligible donor and 40 trucks per
 | November 2026 | 130.0 | 40.0 | -415.2 | -71.6 | No |
 
 Use two new paths. The fitted CSV marks a period `post` if any window covers it. Overlapping windows share the same CSV row. Earlier rows through `--fit-end` are `fit`. January through June 2026 are `unused` in this run. Join the CSV to the source by `period` and `treated_unit`. The CSV shows one best fit before spillover adjustment and includes the outcome units.
+
+With zero prediction error, add `--include-threshold` to export the minimum spillover cap for zero separately for each window, as in this simulated transfer station report.
+
+```sh
+scfrontier examples/weekly-transfer-tonnage.csv --treated 'Pilot Transfer' --fit-end 2026-10-25 \
+  --windows examples/weekly-transfer-windows.csv --rise 'Bypass Transfer' --units 'tonnes/week' \
+  --spillover-caps 0 20 50 --include-threshold --export-scenarios transfer.csv
+```
+
+```text
+Zero is possible in 3 of 6 scenarios.
+Wrote scenarios to transfer.csv
+```
+
+In `transfer.csv`, `Minimum spillover cap for zero` is `20.0` tonnes per week for Early and `48.0` for Latest.
 
 ## Compare historical holdout gaps
 

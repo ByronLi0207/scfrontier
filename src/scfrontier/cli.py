@@ -32,8 +32,9 @@ _DECIMAL_COMMA_NUMBER = re.compile(
 )
 _ISO_PERIOD = re.compile(r"[0-9]{4}-[0-9]{2}(?:-[0-9]{2})?")
 _SLASH_YEAR_FIRST = re.compile(r"([0-9]{4})/([0-9]{1,2})/([0-9]{1,2})")
-_SLASH_MONTH_FIRST = re.compile(r"([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})")
+_SLASH_YEAR_LAST = re.compile(r"([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})")
 _UNUSED_PERIOD_HELP = "If this period is unused, remove its entire row from the analysis CSV."
+_THRESHOLD_HEADER = "Minimum spillover cap for zero"
 
 
 class _StoreOnce(argparse.Action):
@@ -64,7 +65,7 @@ def _scenario_date_parts(label: str) -> tuple[str, str, str] | None:
         return year, month, day
     if match := _SLASH_YEAR_FIRST.fullmatch(label):
         return match[1], match[2], match[3]
-    if match := _SLASH_MONTH_FIRST.fullmatch(label):
+    if match := _SLASH_YEAR_LAST.fullmatch(label):
         return match[3], match[1], match[2]
     return None
 
@@ -168,12 +169,14 @@ def read_panel(path: Path, *, row_lines: list[int] | None = None) -> tuple[list[
 def _read_panel(
     path: Path, row_lines: list[int] | None,
     select_units: Callable[[list[str]], list[int]] | None = None,
-    *, scenario_dates: bool = False,
+    *, scenario_dates: bool = False, sort_periods: bool = False,
 ) -> tuple[list[str], list[str], list[int], np.ndarray]:
     """Return the full unit header, plus the source indices of the loaded values."""
     periods: list[str] = []
     seen_periods: set[str] = set()
     values: list[list[float]] = []
+    line_numbers = row_lines if row_lines is not None else []
+    line_offset = len(line_numbers)
     reversal: tuple[int, str, str] | None = None
     with path.open(newline="", encoding="utf-8-sig") as handle:
         rows = _panel_rows(handle)
@@ -210,6 +213,9 @@ def _read_panel(
             period = row[0]
             if not period:
                 raise ValueError(f"line {line}, column 1: missing period label")
+            if sort_periods and (not _ISO_PERIOD.fullmatch(period) or (periods and len(period) != len(periods[0]))):
+                raise ValueError(f"line {line}, column 1 ({header[0]!r}): --sort-periods requires all periods "
+                                 f"to be YYYY-MM months or all to be YYYY-MM-DD dates, got {period!r}.")
             if period in seen_periods:
                 raise ValueError(f"line {line}, column 1: duplicate period label {period!r}")
             if reversal is None and periods and period < periods[-1]:
@@ -217,12 +223,19 @@ def _read_panel(
             periods.append(period)
             seen_periods.add(period)
             values.append([_panel_value(row[i + 1], line, i + 2, units[i]) for i in columns])
-            if row_lines is not None:
-                row_lines.append(line)
+            line_numbers.append(line)
 
     if not periods:
         raise ValueError(f"line {header_line + 1}, column 1: expected at least one data row")
-    if scenario_dates and row_lines is not None:
+    if sort_periods:
+        source_lines = line_numbers[line_offset:]
+        ordered = _calendar_period_order(periods, source_lines, header[0], sort=True)
+        positions = {label: i for i, label in enumerate(periods)}
+        indices = [positions[label] for label in ordered]
+        values = [values[i] for i in indices]
+        line_numbers[line_offset:] = [source_lines[i] for i in indices]
+        periods = ordered
+    elif scenario_dates and row_lines is not None:
         _calendar_period_order(periods, row_lines, header[0])
     elif reversal is not None and _uses_iso_periods(periods):
         line, previous, current = reversal
@@ -239,17 +252,20 @@ class _LongSource:
     value_lines: list[list[int]]
     filter_description: str | None
     decimal_comma: bool
+    day_first: bool
 
     def report(self) -> None:
         unit, period, value = map(repr, self.headers)
         print(f"Read long CSV using {unit} for units, {period} for periods, and {value} for values.")
         if self.decimal_comma:
             print("Long CSV format: semicolon separator, decimal comma.")
+        if self.day_first:
+            print("Long CSV periods: day-first dates converted to YYYY-MM-DD.")
         if self.filter_description is not None:
             print(f"Long CSV filter: {self.filter_description}")
 
 
-def _long_column(name: str, header: list[str], line: int, option: str) -> int:
+def _header_column(name: str, header: list[str], line: int, option: str) -> int:
     def normalized(field: str) -> str:
         return re.sub(r"[\s_-]+", " ", field.strip().casefold())
 
@@ -276,7 +292,7 @@ def _long_columns(spec: str, header: list[str], line: int) -> list[int]:
     if len(names) != 3 or not all(name.strip() for name in names):
         raise ValueError(usage)
 
-    columns = [_long_column(name, header, line, "--long") for name in names]
+    columns = [_header_column(name, header, line, "--long") for name in names]
     if len(set(columns)) != 3:
         raise ValueError("--long: choose three different columns for unit, period, and value.")
     return columns
@@ -284,7 +300,7 @@ def _long_columns(spec: str, header: list[str], line: int) -> list[int]:
 
 def _read_long_panel(
     path: Path, spec: str, row_lines: list[int], select_units: Callable[[list[str]], list[int]],
-    *, row_filters: Sequence[Sequence[str]] = (), decimal_comma: bool = False,
+    *, row_filters: Sequence[Sequence[str]] = (), decimal_comma: bool = False, day_first: bool = False,
 ) -> tuple[list[str], list[str], list[int], np.ndarray, _LongSource]:
     unit_names: dict[str, None] = {}
     period_lines: dict[str, int] = {}
@@ -301,7 +317,7 @@ def _read_long_panel(
         value_field = f"{value_col + 1} ({header[value_col]!r})"
         label_fields = ((unit_col, unit_field, "unit"), (period_col, period_field, "period"))
         for name, value in row_filters:
-            column = _long_column(name, header, header_line, "--long-filter")
+            column = _header_column(name, header, header_line, "--long-filter")
             if column in filters:
                 raise ValueError(f"line {header_line}, column {column + 1} ({header[column]!r}): "
                                  "specify --long-filter only once for each column.")
@@ -321,6 +337,16 @@ def _read_long_panel(
                 if column >= len(row) or not row[column]:
                     raise ValueError(f"line {line}, column {field}: missing label. Enter a {kind} label.")
             unit, period = row[unit_col], row[period_col]
+            if day_first:
+                match = _SLASH_YEAR_LAST.fullmatch(period)
+                location = f"line {line}, column {period_field}"
+                if match is None:
+                    raise ValueError(f"{location}: --long-day-first expects a date in DD/MM/YYYY format, got {period!r}.")
+                day, month, year = map(int, match.groups())
+                try:
+                    period = date(year, month, day).isoformat()
+                except ValueError as error:
+                    raise ValueError(f"{location}: invalid day-first date {period!r}. Use a valid calendar date.") from error
             unit_names[unit] = None
             period_lines.setdefault(period, line)
             if (period, unit) in records:
@@ -365,7 +391,7 @@ def _read_long_panel(
         value_lines.append(period_value_lines)
     source = _LongSource(
         (header[unit_col], header[period_col], value_header),
-        period_col + 1, value_col + 1, value_lines, filter_description, decimal_comma,
+        period_col + 1, value_col + 1, value_lines, filter_description, decimal_comma, day_first,
     )
     return periods, units, columns, np.array(values), source
 
@@ -399,9 +425,12 @@ def _date_key(label: str) -> tuple[date, bool] | None:
     return None
 
 
-def _window_period(periods: list[str], label: str, location: str) -> int:
+def _window_period(periods: list[str], label: str, location: str, *, iso_only: bool = False) -> int:
     if label in periods:
         return periods.index(label)
+    if iso_only:
+        raise ValueError(f"{location}: period {label!r} is missing from the panel. "
+                         "With --long-day-first, use a YYYY-MM-DD period from the panel.")
     key = _date_key(label)
     if key is not None:
         for i, period in enumerate(periods):
@@ -424,16 +453,12 @@ class _Window:
         return range(self.first, self.last + 1)
 
 
-def _read_windows(path: Path, periods: list[str], fit_count: int) -> list[_Window]:
+def _read_windows(path: Path, periods: list[str], fit_count: int, *, iso_only: bool = False) -> list[_Window]:
     with path.open(newline="", encoding="utf-8-sig") as handle:
-        rows = _panel_rows(handle)
+        rows = _panel_rows(handle, preserve_header=True)
         header_line, header = next(rows, (1, []))
-        names = [re.sub(r"[\s_]+", "_", cell.casefold()) for cell in header]
-        required = ("quarter", "post_start", "post_end")
-        for name in required:
-            if names.count(name) != 1:
-                raise ValueError(f"line {header_line}, column {name!r}: include exactly one {name} header.")
-        quarter, start, end = (names.index(name) for name in required)
+        quarter, start, end = (_header_column(name, header, header_line, "--windows")
+                               for name in ("quarter", "post_start", "post_end"))
         seen = set()
         windows = []
         last_line = header_line
@@ -449,8 +474,8 @@ def _read_windows(path: Path, periods: list[str], fit_count: int) -> list[_Windo
             label = row[quarter]
             if label in seen:
                 raise ValueError(f"{locations[0]}: duplicate quarter {label!r}. Use a unique label for each window.")
-            first = _window_period(periods, row[start], locations[1])
-            last = _window_period(periods, row[end], locations[2])
+            first = _window_period(periods, row[start], locations[1], iso_only=iso_only)
+            last = _window_period(periods, row[end], locations[2], iso_only=iso_only)
             if first < fit_count:
                 raise ValueError(f"{locations[1]}: start must come after --fit-end. Use a later panel period.")
             if last < first:
@@ -469,7 +494,9 @@ def _warn_one_row_holdout(location: str, description: str) -> None:
           "Choose a later holdout start with at least two earlier panel rows.", file=sys.stderr)
 
 
-def _read_holdout_windows(path: Path, periods: list[str], fit_count: int, baseline: int | None) -> list[_Window]:
+def _read_holdout_windows(
+    path: Path, periods: list[str], fit_count: int, baseline: int | None, *, iso_only: bool = False,
+) -> list[_Window]:
     with path.open(newline="", encoding="utf-8-sig") as handle:
         rows = _panel_rows(handle)
         header_line, header = next(rows, (1, []))
@@ -493,8 +520,8 @@ def _read_holdout_windows(path: Path, periods: list[str], fit_count: int, baseli
             label = row[label_column]
             if label in seen:
                 raise ValueError(f"{label_location}: duplicate window {label!r}. Use a unique label for each window.")
-            first = _window_period(periods, row[start], start_location)
-            last = _window_period(periods, row[end], end_location)
+            first = _window_period(periods, row[start], start_location, iso_only=iso_only)
+            last = _window_period(periods, row[end], end_location, iso_only=iso_only)
             if first == 0:
                 raise ValueError(f"{start_location}: no earlier period for training. Use a later panel period.")
             if baseline is not None and baseline >= first:
@@ -616,6 +643,7 @@ class _Scenario:
     high: float
     error: float | None
     window: _Window | None
+    threshold: float | str | None
 
     @property
     def includes_zero(self) -> bool:
@@ -636,6 +664,9 @@ def _write_scenarios(
     has_holdout = "Holdout mean gap" in settings
     extended = bool(errors or windows or has_holdout)
     headers = ["Spillover cap per donor", "Lowest gap", "Highest gap", "Includes zero"]
+    window_thresholds = bool(windows and scenarios[0].threshold is not None)
+    if window_thresholds:
+        headers.append(_THRESHOLD_HEADER)
     markdown = path.suffix.lower() == ".md"
     try:
         handle = path.open("x", newline="", encoding="utf-8" if markdown else "utf-8-sig")
@@ -678,6 +709,8 @@ def _write_scenarios(
                                  "the holdout. Use it as a reference when choosing a prediction error amount.\n")
 
                 alignment = ["---:", "---:", "---:", "---"]
+                if window_thresholds:
+                    alignment.append("---:")
                 if len(errors) > 1:
                     headers.insert(1, "Prediction error")
                     alignment.insert(1, "---:")
@@ -693,6 +726,8 @@ def _write_scenarios(
                         cells.insert(1, str(row.error))
                     if row.window is not None:
                         cells.insert(0, _markdown_label(row.window.label))
+                    if window_thresholds:
+                        cells.append(str(row.threshold))
                     handle.write("| " + " | ".join(cells) + " |\n")
             else:
                 if extended or "Long CSV filter" in settings:
@@ -709,6 +744,8 @@ def _write_scenarios(
                     cells = [row.radius, row.low, row.high, "Yes" if row.includes_zero else "No"]
                     if errors:
                         cells.insert(1, row.error)
+                    if window_thresholds:
+                        cells.append(row.threshold)
                     keys = () if row.window is None else (row.window.label, periods[row.window.first],
                                                           periods[row.window.last])
                     writer.writerow((*keys, *fields.values(), *cells))
@@ -781,8 +818,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="read one observation per unit and period using these three CSV column names")
     parser.add_argument("--long-decimal-comma", action="store_true",
                         help="with --long, read semicolon-separated fields and decimal-comma outcomes")
+    parser.add_argument("--long-day-first", action="store_true",
+                        help="with --long, read DD/MM/YYYY dates and use YYYY-MM-DD period labels")
     parser.add_argument("--long-filter", action="append", nargs=2, metavar=("COLUMN", "VALUE"),
                         help="with --long, keep rows matching this value exactly. Repeat for another column")
+    parser.add_argument("--sort-periods", action="store_true",
+                        help="sort a wide panel by its YYYY-MM or YYYY-MM-DD period column")
     parser.add_argument("--treated", action=_StoreOnce, required=True, help="name of the treated unit")
     parser.add_argument("--fit-end", action=_StoreOnce, required=True,
                         help="last period used to fit the weights, or last eligible period for --holdout-windows")
@@ -822,13 +863,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--export-scenarios", action=_StoreOnce, type=Path, metavar="PATH",
                         help="write a new CSV or Markdown table for --spillover-caps")
     parser.add_argument("--include-threshold", action="store_true",
-                        help="with --post and --export-scenarios, include the minimum spillover cap for zero")
+                        help="include the minimum spillover cap for zero in each exported scenario window")
     parser.add_argument("--export-holdouts", action=_StoreOnce, type=Path, metavar="PATH",
                         help="write a new CSV or Markdown table for --holdout-windows")
     parser.add_argument("--details", action="store_true", help="list all donors, including those with zero weight")
     args = parser.parse_args(argv)
+    if args.sort_periods and args.long is not None:
+        parser.error("--sort-periods is for wide panels. Long CSVs with calendar dates are sorted automatically.")
     if args.long_decimal_comma and args.long is None:
         parser.error("--long-decimal-comma requires --long")
+    if args.long_day_first and args.long is None:
+        parser.error("--long-day-first requires --long")
     if args.long_filter is not None:
         if args.long is None:
             parser.error("--long-filter requires --long")
@@ -862,8 +907,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         if len(set(args.prediction_errors)) != len(args.prediction_errors):
             parser.error("list each --prediction-errors amount once")
     if args.include_threshold:
-        if args.post is None or scenario_path is None:
-            parser.error("--include-threshold requires --post and --export-scenarios")
+        if scenario_path is None or (args.post is None and args.windows is None):
+            parser.error("--include-threshold requires --post and --export-scenarios "
+                         "(or use --windows in place of --post)")
         if any(args.prediction_errors or []):
             parser.error("--include-threshold requires zero prediction error. Use --prediction-errors 0 or omit it.")
     if scenario_path is not None:
@@ -906,12 +952,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             if args.long is None:
                 periods, units, panel_columns, values = _read_panel(
                     args.panel, row_lines, select_units if filtering else None,
-                    scenario_dates=scenario_path is not None or holdout_path is not None,
+                    scenario_dates=scenario_path is not None or holdout_path is not None, sort_periods=args.sort_periods,
                 )
             else:
                 periods, units, panel_columns, values, long_source = _read_long_panel(
                     args.panel, args.long, row_lines, select_units, row_filters=args.long_filter or (),
-                    decimal_comma=args.long_decimal_comma,
+                    decimal_comma=args.long_decimal_comma, day_first=args.long_day_first,
                 )
         except UnicodeDecodeError as error:
             layout = ("one row per period and one numeric column per unit" if args.long is None
@@ -923,7 +969,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             raise ValueError(f"{args.panel}: {error}") from error
         period_column = 1 if long_source is None else long_source.period_column
         if holdout_path is not None:
-            fit_count = _window_period(periods, args.fit_end, f"{args.panel}: column {period_column} (--fit-end)") + 1
+            fit_count = _window_period(periods, args.fit_end, f"{args.panel}: column {period_column} (--fit-end)",
+                                       iso_only=args.long_day_first) + 1
         elif args.fit_end not in periods:
             same_month = [period for period in periods
                           if period[:7] == args.fit_end and _ISO_PERIOD.fullmatch(period)]
@@ -936,7 +983,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if holdout_path is None:
             if args.windows is not None:
                 try:
-                    windows = _read_windows(args.windows, periods, fit_count)
+                    windows = _read_windows(args.windows, periods, fit_count, iso_only=args.long_day_first)
                 except ValueError as error:
                     raise ValueError(f"{args.windows}: {error}") from error
                 post = list(windows[0].rows())
@@ -951,8 +998,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             post_rows.update(row for window in windows[1:] for row in window.rows())
         holdout = None
         if args.holdout is not None:
-            first = _window_period(periods, args.holdout[0], "--holdout START")
-            last = _window_period(periods, args.holdout[1], "--holdout END")
+            first = _window_period(periods, args.holdout[0], "--holdout START", iso_only=args.long_day_first)
+            last = _window_period(periods, args.holdout[1], "--holdout END", iso_only=args.long_day_first)
             if first == 0 or not first <= last < fit_count:
                 raise ValueError("--holdout must leave at least one earlier period for training. "
                                  "Choose START at or before END and END on or before --fit-end.")
@@ -960,7 +1007,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         baseline = None
         if args.log_index is not None:
             baseline = (_index(periods, args.log_index, "period") if holdout_path is None else
-                        _window_period(periods, args.log_index, f"{args.panel}: column {period_column} (--log-index)"))
+                        _window_period(periods, args.log_index, f"{args.panel}: column {period_column} (--log-index)",
+                                       iso_only=args.long_day_first))
             if baseline >= fit_count:
                 raise ValueError("--log-index period must be on or before --fit-end")
             if holdout is not None and baseline >= holdout.start:
@@ -1031,7 +1079,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             if holdout_path is not None:
                 try:
-                    holdout_windows = _read_holdout_windows(args.holdout_windows, periods, fit_count, baseline)
+                    holdout_windows = _read_holdout_windows(args.holdout_windows, periods, fit_count, baseline,
+                                                            iso_only=args.long_day_first)
                 except UnicodeDecodeError as error:
                     raise ValueError(f"{args.holdout_windows}: Could not read the windows as UTF-8. "
                                      "Save the window file as a UTF-8 CSV.") from error
@@ -1096,6 +1145,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                     if i > 0 and window is not None:
                         window_fit, _, _ = window_model(fit_count, scenario_rows)
                         zero_bounds = window_fit.gap_range(solver_cap)
+                    threshold = None
+                    if args.include_threshold:
+                        radius_for_zero = window_fit.breakdown(solver_cap, lower_exposure=down, upper_exposure=up).radius
+                        threshold = "No finite cap" if radius_for_zero is None else float(radius_for_zero)
                     for radius in args.spillover_caps:
                         lower, upper = zero_bounds
                         if radius:
@@ -1115,7 +1168,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                             if not math.isfinite(widened_low) or not math.isfinite(widened_high):
                                 raise ValueError("--prediction-errors: widened bounds exceed floating-point range. "
                                                  "Rescale the outcomes, fit and spillover settings, and error amounts.")
-                            scenarios.append(_Scenario(radius, widened_low, widened_high, error, window))
+                            scenarios.append(_Scenario(radius, widened_low, widened_high, error, window, threshold))
                 settings = {
                     "Treated unit": units[source_treated],
                     "Fit start": periods[0],
@@ -1130,9 +1183,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "Donors allowed to rise": _donor_names([name for name, allowed in zip(donors, up) if allowed]),
                     "Donors allowed to decline": _donor_names([name for name, allowed in zip(donors, down) if allowed]),
                 }
-                if args.include_threshold:
-                    threshold = model.breakdown(solver_cap, lower_exposure=down, upper_exposure=up).radius
-                    settings["Minimum spillover cap for zero"] = "No finite cap" if threshold is None else float(threshold)
+                if args.include_threshold and not windows:
+                    settings[_THRESHOLD_HEADER] = scenarios[0].threshold
                 if long_source is not None and long_source.filter_description is not None:
                     settings["Long CSV filter"] = long_source.filter_description
                 if args.windows is not None:
