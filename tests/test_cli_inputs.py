@@ -50,6 +50,19 @@ def test_metadata_error_explains_donor_filters(tmp_path: Path, capsys: pytest.Ca
     assert main(args + ["--donors", "D"]) == 0
 
 
+def test_panel_encoding_error_explains_how_to_save_csv(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    panel = tmp_path / "generation.csv"
+    panel.write_bytes(b"year,Qu\xe9bec,Ontario\n2012,100,100\n2015,110,100\n")
+    with pytest.raises(SystemExit) as error:
+        main([str(panel), "--treated", "Québec", "--fit-end", "2012", "--post", "2015"])
+    assert error.value.code == 2
+    diagnostic = capsys.readouterr().err.split("scfrontier: error: ", 1)[1]
+    assert f"{panel}: Could not read the panel as UTF-8." in diagnostic
+    assert "Save the panel as a UTF-8 CSV with one row per period and one numeric column per unit." in diagnostic
+
+
 def test_fit_end_error_shows_matching_full_period_label(
     tmp_path: Path, capsys: pytest.CaptureFixture[str],
 ) -> None:

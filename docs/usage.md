@@ -354,6 +354,7 @@ Use two new paths. The fitted CSV marks a period `post` if any window covers it.
 
 The [California tobacco case](case-california-tobacco.md#run-the-check) shows the full command and output for the check with Arizona, Nevada, and Oregon. It uses annual cigarette sales from the CDC.
 Another worked case checks [regional GDP in the Basque Country](case-basque-gdp.md).
+See also the [Vermont power case](case-vermont-power.md) on generation after a plant shutdown.
 
 ## Run the analysis from Python
 

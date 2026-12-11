@@ -592,6 +592,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.panel, row_lines, select_units if filtering else None,
                 scenario_dates=scenario_path is not None,
             )
+        except UnicodeDecodeError as error:
+            raise ValueError(
+                f"{args.panel}: Could not read the panel as UTF-8. "
+                "Save the panel as a UTF-8 CSV with one row per period and one numeric column per unit."
+            ) from error
         except ValueError as error:
             raise ValueError(f"{args.panel}: {error}") from error
         if args.fit_end not in periods:
