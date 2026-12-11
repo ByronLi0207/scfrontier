@@ -2,14 +2,22 @@
 
 A grid planner sees Vermont's generation drop after Vermont Yankee shuts down on December 29, 2014. How much would the closure have to boost generation in other states to erase the estimated gap? [Shutdown and replacement options](https://www.eia.gov/Todayinenergy/detail.php?id=19811)
 
-The U.S. Energy Information Administration reports annual net generation in megawatt-hours by state. Use the October 2026 release of [Historical State Data](https://www.eia.gov/electricity/data/state/) (about 2.7 MB, [public domain](https://www.eia.gov/about/copyrights_reuse.php)).
+The U.S. Energy Information Administration reports annual net generation in megawatt-hours by state. Use the October 11, 2026 archived copy of the 1990–2025 workbook from [Historical State Data](https://www.eia.gov/electricity/data/state/) (about 2.7 MB, [public domain](https://www.eia.gov/about/copyrights_reuse.php)).
 
 ## Prepare the panel
 
-After [installing scfrontier](../README.md#install), run these commands in a fresh directory. Keep the total across all producers and fuels, with one column per state.
+Work in a fresh directory. If you [installed scfrontier with pip](../README.md#install), keep that virtual environment active. If you use `uvx`, create and activate a virtual environment for the workbook tools first.
 
 ```sh
-curl -fsSLO https://www.eia.gov/electricity/data/state/annual_generation_state.xlsx
+uv venv --seed --python 3.13
+. .venv/bin/activate
+```
+
+Download the workbook and keep the total across all producers and fuels, with one column per state.
+
+```sh
+curl -fsSLo annual_generation_state.xlsx \
+  https://web.archive.org/web/20261011120502id_/https://www.eia.gov/electricity/data/state/annual_generation_state.xlsx
 python -m pip install openpyxl
 python -W 'ignore:Cannot parse header or footer:UserWarning' - <<'PY' > vermont-power.csv
 import csv, sys
@@ -28,6 +36,8 @@ PY
 
 Fit through 2012, before the [2013 closure announcement](https://www.eia.gov/TODAYinENERGY/detail.php?id=12851). Average the first two full years after shutdown.
 Compare each state with its own 2001 level. Allow five extra log points of fit error beyond the best fit. Allow generation gains only in the other New England states and New York.
+
+If you use `uvx`, take the [installation command](../README.md#install) and replace `--help` with the arguments after `scfrontier` below.
 
 ```sh
 scfrontier vermont-power.csv --treated VT --fit-end 2012 --post 2015 2016 \
@@ -56,5 +66,6 @@ Donor shifts at the threshold (approximate): ME 99.435, NH 99.435, RI 99.435
 ```
 
 Vermont falls below every comparison that meets the fit cap before spillover is removed.
-One way to reach zero requires Maine, New Hampshire, and Rhode Island each to generate about 2.7 times its no-shutdown level, using the geometric mean over both years.
+The first line rounds the minimum spillover up so the displayed cap is large enough to reach zero. The donor shifts round to the nearest thousandth.
+One way to reach zero would require Maine, New Hampshire, and Rhode Island to generate about 2.7 times their respective no-shutdown levels, using the geometric mean over both years.
 The check assumes the corrected comparison predicts Vermont's output without the shutdown. State totals cannot show where the replacement power came from or how much demand changed.
