@@ -62,6 +62,20 @@ Long CSV filter: 'Waste Stream' = 'PLATE_WASTE' and 'Meal Period' = 'DINNER'
 
 The command checks recognized calendar date formats even alongside milestones. It sorts periods when all labels use those formats. If the file uses milestones or other custom labels, list the first appearances of all periods in time order.
 
+A long CSV with ISO week labels throughout, such as `2025-W52` and `2026-W01`, is sorted from earliest to latest and checked for valid week numbers. Use the original `YYYY-Www` labels in period arguments and when joining the fitted series to the weekly report.
+
+```sh
+scfrontier examples/weekly-bikeshare-trips.csv --long start_station_name,iso_week,completed_trips \
+  --treated 'Market Loop' --fit-end 2025-W52 --post 2026-W02 2026-W03 \
+  --decline 'Canal Steps' --units 'trips/week' --export-series bikeshare-fit.csv
+```
+
+```text
+Allowing spillover of up to 60.000 trips/week per donor makes a zero gap possible.
+Fit periods: 2025-W49 to 2025-W52 (4)
+Gap at one best fit (treated minus synthetic): +30.000
+```
+
 Add `--long-day-first` when the period column uses day/month/year throughout, as in this simulated ambulance dispatch export. Period arguments, window files, and reports use the resulting `YYYY-MM-DD` labels.
 
 ```sh

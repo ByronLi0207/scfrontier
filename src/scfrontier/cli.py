@@ -31,6 +31,7 @@ _DECIMAL_COMMA_NUMBER = re.compile(
     r"(?:,[0-9]+)?(?:[eE][+-]?[0-9]+)?"
 )
 _ISO_PERIOD = re.compile(r"[0-9]{4}-[0-9]{2}(?:-[0-9]{2})?")
+_ISO_WEEK = re.compile(r"[0-9]{4}-W[0-9]{2}")
 _SLASH_YEAR_FIRST = re.compile(r"([0-9]{4})/([0-9]{1,2})/([0-9]{1,2})")
 _SLASH_YEAR_LAST = re.compile(r"([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})")
 _UNUSED_PERIOD_HELP = "If this period is unused, remove its entire row from the analysis CSV."
@@ -367,9 +368,19 @@ def _read_long_panel(
         raise ValueError(f"line {first_line}, column {unit_field}: the panel contains only unit {units[0]!r}. "
                          "Add a donor unit with an observation for each period.")
     columns = select_units(units)
-    periods = _calendar_period_order(
-        list(period_lines), list(period_lines.values()), header[period_col], period_col + 1, sort=True,
-    )
+    if all(_ISO_WEEK.fullmatch(label) for label in period_lines):
+        for label, line in period_lines.items():
+            try:
+                date.fromisocalendar(int(label[:4]), int(label[-2:]), 1)
+            except ValueError as error:
+                raise ValueError(f"line {line}, column {period_field}: invalid ISO week {label!r}. "
+                                 "Use a valid ISO week in YYYY-Www format.") from error
+        # Valid fixed-width ISO week labels sort chronologically as text.
+        periods = sorted(period_lines)
+    else:
+        periods = _calendar_period_order(
+            list(period_lines), list(period_lines.values()), header[period_col], period_col + 1, sort=True,
+        )
     row_lines.extend(period_lines[period] for period in periods)
 
     values, value_lines = [], []
