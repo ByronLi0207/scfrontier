@@ -73,6 +73,30 @@ def test_historical_holdouts_refit_and_report_absolute_mean(inputs, tmp_path, ca
         assert f"| Early | 2025-02-01 | 2025-03-01 | 2025-04-01 | {early_gap:+.3f} | {abs(early_gap):.3f} |" in report
 
 
+def test_historical_holdouts_warn_when_only_one_training_row(inputs, tmp_path, capsys):
+    windows, args = inputs
+    windows.write_text(
+        " Holdout End , WINDOW ,Holdout START\n"
+        "2025/06/01,Late,5/1/2025\n"
+        "\n"
+        "2025/03/01,Early,2/1/2025\n",
+        encoding="utf-8-sig",
+    )
+    output = tmp_path / "gaps.csv"
+    assert main(args + ["--units", "truck count", "--export-holdouts", str(output)]) == 0
+    error = capsys.readouterr().err.replace("\\", "/")
+    assert len(error.splitlines()) == 1
+    assert f"Warning: {windows.as_posix()}: line 4, column 3 ('Holdout START')" in error
+    assert "Holdout 'Early' has only one training row" in error
+    assert "at least two earlier panel rows" in error
+    with output.open(encoding="utf-8-sig", newline="") as handle:
+        late, early = csv.DictReader(handle)
+    assert late["Window"] == "Late"
+    assert early["Window"] == "Early"
+    assert early["Training ends"] == "2025-01-01"
+    assert float(early["Mean gap"]) == pytest.approx(-4.0)
+
+
 def test_log_index_uses_a_training_base(inputs, tmp_path, capsys):
     _, args = inputs
     output = tmp_path / "gaps.csv"

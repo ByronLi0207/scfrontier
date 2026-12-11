@@ -391,6 +391,8 @@ The report records the source files, treated screenline, donors, fit rule, and u
 
 Choose the windows before looking at their gaps. The CSV needs `window,holdout_start,holdout_end`. Each window must cover the same number of panel rows, including both ends. Use `YYYY-MM` for monthly data. Daily endpoints also accept `YYYY/MM/DD` or U.S. `MM/DD/YYYY`. Set `--fit-end` to the last eligible pre-policy period. Each window gets its own best fit using all rows before its start. Use the same donor selection as in the scenario analysis. With `--log-index`, use a base period before every holdout.
 
+Leave at least two panel rows before each holdout start to check how the fit tracks changes over time. With only one training row, the command warns and still reports the gap.
+
 The mean gap averages observed minus synthetic values. The absolute mean gap takes the absolute value after averaging. Use the range of historical misses to choose amounts to test with `--prediction-errors` in a separate scenario run.
 
 Choose one new output path. Use `.md` to share the settings with a reviewer or `.csv` for Excel. The CSV carries the original station and window keys, units, and full-precision gaps.

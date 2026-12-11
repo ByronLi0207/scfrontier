@@ -6,6 +6,7 @@ import argparse
 import csv
 import math
 import re
+import sys
 from contextlib import suppress
 from dataclasses import dataclass
 from datetime import date
@@ -318,6 +319,10 @@ def _read_holdout_windows(path: Path, periods: list[str], fit_count: int, baseli
             if windows and len(window.rows()) != len(windows[0].rows()):
                 raise ValueError(f"{end_location}: all holdout windows must cover the same number of panel rows. "
                                  f"Choose dates that cover {len(windows[0].rows())} rows, including both ends.")
+            if first == 1:
+                print(f"Warning: {path}: {start_location}: Holdout {label!r} has only one training row. "
+                      "One row cannot show how well the donor weights track changes over time. "
+                      "Choose a later holdout start with at least two earlier panel rows.", file=sys.stderr)
             seen.add(label)
             windows.append(window)
         if not windows:
