@@ -89,14 +89,17 @@ def test_markdown_uses_log_units_and_includes_zero_at_an_endpoint(
     assert "| 1.0 | -1.0 | 1.0 | Yes |" in report
 
 
-def test_markdown_explains_the_gap_and_fit_cap(panel: Path, tmp_path: Path) -> None:
+def test_markdown_explains_the_gap_and_fit_cap(tmp_path: Path) -> None:
+    panel = Path(__file__).resolve().parents[1] / "examples" / "toll-monthly.csv"
     output = tmp_path / "scenarios.md"
-    args = bridge_args(panel)
-    args[args.index("25")] = "60"
-    assert main(args + ["--donors", "WestFree", "--spillover-caps", "0", "--export-scenarios", str(output)]) == 0
+    assert main([
+        str(panel), "--treated", "NB01", "--fit-end", "2025-12", "--post", "2026-01", "2026-02", "2026-03",
+        "--fit-cap", "60", "--rise", "EB02", "WB03", "--units", "trucks per weekday",
+        "--spillover-caps", "0", "--export-scenarios", str(output),
+    ]) == 0
     report = output.read_text(encoding="utf-8")
-    assert "**Input file** bridge-panel.csv" in report
-    assert "**Largest absolute pre-period error** 50.0 at the best fit, 60.0 allowed" in report
+    assert "**Input file** toll-monthly.csv" in report
+    assert "**Largest absolute pre-period error** 25.1 at the best fit, 60.0 allowed" in report
     assert "observed minus the spillover-adjusted synthetic outcome" in report
     assert "predicts the untreated outcome without error" in report
     assert "**Scale**" not in report

@@ -26,7 +26,7 @@ uvx --from git+https://github.com/ByronLi0207/scfrontier scfrontier --help
 
 ## Check how much spillover would erase the gap
 
-This example uses monthly new-home price indexes to study Vancouver's 2016 foreign-buyer tax, fitting through June before the July announcement and testing spillover in Victoria, the only British Columbia donor. [Study](STUDY.md) · [Monthly indexes for 21 Canadian markets](data/panel.csv)
+This example uses monthly new-home price indexes to study Vancouver's 2016 foreign-buyer tax, fitting through June before the July announcement and testing spillover in Victoria, the only British Columbia donor. See the [study](STUDY.md) and the [monthly indexes for 21 Canadian markets](data/panel.csv).
 
 ```sh
 scfrontier data/panel.csv --treated Vancouver --fit-end 2016-06 \
@@ -65,8 +65,9 @@ Run these commands from the root of the cloned repository after installing scfro
 | [Pick periods](docs/usage.md#pick-the-treated-unit-and-periods) | `scfrontier examples/toll-monthly.csv --treated NB01 --fit-end 2025-12 --post 2026-01` |
 | [Allow more fit error](docs/usage.md#allow-more-pre-period-error) | `scfrontier data/panel.csv --treated Vancouver --fit-end 2016-06 --post 2016-08 --slack 0.1` |
 | [Set a fit cap](docs/usage.md#compare-donor-pools-at-a-fixed-fit-cap) | `scfrontier data/panel.csv --treated Vancouver --fit-end 2016-06 --post 2016-08 --fit-cap 2` |
-| [List all donors](docs/usage.md#list-every-donor) | `scfrontier data/panel.csv --treated Vancouver --fit-end 2016-06 --post 2016-08 --details` |
 | [California tobacco case](docs/case-california-tobacco.md#run-a-quick-check) | `scfrontier examples/california-tobacco.csv --treated California --fit-end 1988 --post 1990` |
+
+See how to [prepare a monthly toll report](docs/usage.md#prepare-a-monthly-toll-report) with a scenario table and fitted series.
 
 The [usage guide](docs/usage.md) gives full commands and example output.
 

@@ -263,7 +263,10 @@ Wrote scenarios to toll-2026q1.md
 Wrote series for one best fit to toll-fit.csv
 ```
 
-`toll-2026q1.md` records the input file, station IDs, months, units, fit errors, and prediction assumption. It includes this table.
+`toll-2026q1.md` records the input file, station IDs, months, units, fit errors, and prediction assumption. It includes these lines and the scenario table.
+
+- **Fitted series file** toll-fit.csv
+- **Largest absolute pre-period error** 25.1 at the best fit, 60.0 allowed
 
 | Spillover cap per donor | Lowest gap | Highest gap | Includes zero |
 | ---: | ---: | ---: | --- |

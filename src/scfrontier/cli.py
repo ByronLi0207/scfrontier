@@ -286,7 +286,7 @@ def _write_series(
         raise
 
 
-def _scenario_bound(value: float) -> str:
+def _scenario_number(value: float) -> str:
     magnitude = abs(value)
     precision = ".3g" if 0 < magnitude < 0.05 or magnitude >= 1e9 else ".1f"
     return format(value, precision)
@@ -313,7 +313,8 @@ def _write_scenarios(
                         notes["scfrontier version"] = version("scfrontier")
                 del notes["Scale"]
                 cap = notes.pop("Fit error cap")
-                notes["Largest absolute pre-period error"] = f"{best_error} at the best fit, {cap} allowed"
+                fit_error = _scenario_number(best_error)
+                notes["Largest absolute pre-period error"] = f"{fit_error} at the best fit, {cap} allowed"
                 for name, value in notes.items():
                     if value is not None:
                         label = escape(" ".join(str(value).splitlines()) or "None", quote=False)
@@ -326,7 +327,7 @@ def _write_scenarios(
                 handle.write("| ---: | ---: | ---: | --- |\n")
                 for radius, low, high, includes_zero in scenarios:
                     answer = "Yes" if includes_zero else "No"
-                    handle.write(f"| {radius} | {_scenario_bound(low)} | {_scenario_bound(high)} | {answer} |\n")
+                    handle.write(f"| {radius} | {_scenario_number(low)} | {_scenario_number(high)} | {answer} |\n")
             else:
                 fields = {name: value for name, value in settings.items() if value is not None and value != ""}
                 writer = csv.writer(handle)
