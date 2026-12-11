@@ -69,7 +69,7 @@ Run these commands from the root of the cloned repository after installing scfro
 | [Set a fit cap](docs/usage.md#compare-donor-pools-at-a-fixed-fit-cap) | `scfrontier data/panel.csv --treated Vancouver --fit-end 2016-06 --post 2016-08 --fit-cap 2` |
 | [California tobacco case](docs/case-california-tobacco.md#run-a-quick-check) | `scfrontier examples/california-tobacco.csv --treated California --fit-end 1988 --post 1990` |
 
-See how to [prepare a monthly toll report](docs/usage.md#prepare-a-monthly-toll-report) with a scenario table and fitted series, [check prediction error across quarters](docs/usage.md#check-prediction-error-across-quarters), or [export scenarios and fit for several windows](docs/usage.md#export-scenarios-and-fit-for-several-windows).
+See how to [prepare a monthly toll report](docs/usage.md#prepare-a-monthly-toll-report) with a scenario table and fitted series, [check prediction error across quarters](docs/usage.md#check-prediction-error-across-quarters), [export scenarios and fit for several windows](docs/usage.md#export-scenarios-and-fit-for-several-windows), or [compare historical holdout gaps](docs/usage.md#compare-historical-holdout-gaps).
 
 The [usage guide](docs/usage.md) gives full commands and example output.
 

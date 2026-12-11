@@ -94,7 +94,7 @@ def test_quarter_windows_use_inclusive_panel_labels_and_keep_keys(
     assert main(args) == 0
     if suffix == "csv":
         rows = read_scenarios(output)
-        assert [row["Quarter"] for row in rows] == ["Q3 | review", "2025 Q2"]
+        assert [row["Window"] for row in rows] == ["Q3 | review", "2025 Q2"]
         assert [row["Post start"] for row in rows] == ["2025-07-01", "2025-04-01"]
         assert [row["Post end"] for row in rows] == ["2025-07-01", "6/1/2025"]
         assert "Holdout mean gap" not in rows[0]
@@ -109,7 +109,7 @@ def test_quarter_windows_use_inclusive_panel_labels_and_keep_keys(
         assert "**Prediction error**" in report
         assert "**Units** trucks per weekday" in report
         assert "**Fitted series file** quarter-fit.csv" in report
-        assert "| Quarter |" in report
+        assert "| Window |" in report
         assert "| Prediction error |" not in report
         assert r"| Q3 \| review |" in report and "| 2025 Q2 |" in report
         assert series.is_file()
@@ -169,7 +169,7 @@ def test_paired_exports_mark_the_window_union_and_use_the_full_fit(
         ("April-May", "2025-04-01", "2025-05-01"),
         ("May", "2025-05-01", "2025-05-01"),
     ]
-    assert [(row["Quarter"], row["Post start"], row["Post end"]) for row in rows] == [
+    assert [(row["Window"], row["Post start"], row["Post end"]) for row in rows] == [
         window for window in expected_windows for _ in range(2)
     ]
     assert {row["Donors allowed to rise"] for row in rows} == {"ÉB02"}

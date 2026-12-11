@@ -292,6 +292,19 @@ The CSV gives the observed and synthetic paths for one best fit before any spill
 
 To join `toll-fit.csv` back to a ledger, match `period` to the ledger month in `YYYY-MM` format and `treated_unit` to `screenline_id`. The CSV includes the outcome units.
 
+### Plot the observed and synthetic trend
+
+Give the fitted CSV and the actual first toll month to this base R script. It labels the screenline and units and marks when the toll started. Choose a new PNG path.
+
+```sh
+Rscript --vanilla examples/plot-toll-series.R toll-fit.csv 2026-01 toll-fit.png
+```
+
+```text
+Plotted observed and synthetic traffic for NB01. Toll starts 2026-01.
+Wrote plot to toll-fit.png
+```
+
 ## Check prediction error across quarters
 
 The [simulated traffic panel](../examples/toll-quarterly-counts.csv) has 69 months and 12 fictional screenlines. Each value is a monthly average of heavy trucks per weekday. The panel is in wide form, with `month` as the first column and the original screenline IDs as columns. The [window file](../examples/toll-quarterly-windows.csv) lists the first three quarters after NB01 starts charging a toll in January 2026.
@@ -311,7 +324,7 @@ Wrote scenarios to quarterly-toll.md
 
 The report records the screenline ID, units, source files and fit settings above the table. These rows show how the conclusion changes in Q3 at 50 extra trucks per weekday at each eligible donor.
 
-| Quarter | Spillover cap per donor | Prediction error | Lowest gap | Highest gap | Includes zero |
+| Window | Spillover cap per donor | Prediction error | Lowest gap | Highest gap | Includes zero |
 | --- | ---: | ---: | ---: | ---: | --- |
 | 2026 Q3 | 50.0 | 0.0 | -159.3 | -20.6 | No |
 | 2026 Q3 | 50.0 | 32.0 | -191.3 | 11.4 | Yes |
@@ -319,7 +332,7 @@ The report records the screenline ID, units, source files and fit settings above
 - `--holdout START END` checks the mean observed minus synthetic gap from START through END. It fits one set of weights on the rows before START. END must be on or before `--fit-end`. The scenario fit still uses all rows through `--fit-end`. With `--log-index`, use a base period before START.
 - `--prediction-errors` gives one or more nonnegative amounts in the outcome units. Each amount widens the interval by that amount on both ends. Use zero as a baseline and treat the holdout gap as a guide when choosing what to test. [Prediction error method](../paper/method.md#a-separate-counterfactual-prediction-error-budget)
 - `--windows` reads `quarter,post_start,post_end` and uses every panel row from start through end. Save the file as UTF-8 CSV. Endpoints must match periods in the panel. Daily endpoints may use ISO dates, `YYYY/MM/DD`, or U.S. `MM/DD/YYYY`. For monthly data, use `YYYY-MM`. To check just one window, use `--post 2026-07 2026-08 2026-09` in place of `--windows` and its path.
-- Use a `.csv` path in `--export-scenarios` for a spreadsheet-ready file with full-precision values, quarter dates, station and units. Choose one output path per report.
+- Use a `.csv` path in `--export-scenarios` for a spreadsheet-ready file with full-precision values, window dates, station and units. Choose one output path per report.
 
 ## Export scenarios and fit for several windows
 
@@ -340,15 +353,47 @@ Wrote scenarios to november-toll.md
 Wrote series for one best fit to november-fit.csv
 ```
 
-With up to 130 extra trucks per weekday at each eligible donor and 40 trucks per weekday of prediction error, only October can include zero. These rows are from `november-toll.md`. The settings appear above the table. `Quarter` shows the label from the window file.
+With up to 130 extra trucks per weekday at each eligible donor and 40 trucks per weekday of prediction error, only October can include zero. These rows are from `november-toll.md`. The settings appear above the table. `Window` shows the label from the window file.
 
-| Quarter | Spillover cap per donor | Prediction error | Lowest gap | Highest gap | Includes zero |
+| Window | Spillover cap per donor | Prediction error | Lowest gap | Highest gap | Includes zero |
 | --- | ---: | ---: | ---: | ---: | --- |
 | 2026 Q3 | 130.0 | 40.0 | -349.6 | -4.3 | No |
 | October 2026 | 130.0 | 40.0 | -304.3 | 46.2 | Yes |
 | November 2026 | 130.0 | 40.0 | -415.2 | -71.6 | No |
 
 Use two new paths. The fitted CSV marks a period `post` if any window covers it. Overlapping windows share the same CSV row. Earlier rows through `--fit-end` are `fit`. January through June 2026 are `unused` in this run. Join the CSV to the source by `period` and `treated_unit`. The CSV shows one best fit before spillover adjustment and includes the outcome units.
+
+## Compare historical holdout gaps
+
+Use several pre-policy windows to see how much the forecast for a monthly or quarterly average can miss. The [simulated freight ledger](../examples/freight-holdout-ledger.csv) contains 996 rows for 12 fictional screenlines. Each row has a month, station ID, vehicle class, weekday truck average, valid weekday count, units, and an extract ID. The simulated toll at TOL-041 starts in January 2026. The [holdout window file](../examples/freight-holdout-windows.csv) lists three earlier quarters.
+
+```sh
+Rscript --vanilla examples/pivot-toll-ledger.R examples/freight-holdout-ledger.csv freight-panel.csv
+scfrontier freight-panel.csv --treated TOL-041 --fit-end 2025-12 \
+  --holdout-windows examples/freight-holdout-windows.csv --units "trucks per weekday" \
+  --export-holdouts freight-holdouts.md
+```
+
+```text
+Converted 996 observations to 83 months and 12 screenlines.
+Wrote panel to freight-panel.csv
+Largest absolute mean gap across 3 holdout windows: 88.521 trucks per weekday.
+Wrote holdout table to freight-holdouts.md
+```
+
+The report records the source files, treated screenline, donors, fit rule, and units above the table. These are the gaps in trucks per weekday.
+
+| Window | Training ends | Holdout start | Holdout end | Mean gap | Absolute mean gap |
+| --- | --- | --- | --- | ---: | ---: |
+| 2024 Q3 | 2024-06 | 2024-07 | 2024-09 | -64.230 | 64.230 |
+| 2025 Q3 | 2025-06 | 2025-07 | 2025-09 | +88.521 | 88.521 |
+| 2025 Q4 | 2025-09 | 2025-10 | 2025-12 | -2.024 | 2.024 |
+
+Choose the windows before looking at their gaps. The CSV needs `window,holdout_start,holdout_end`. Each window must cover the same number of panel rows, including both ends. Use `YYYY-MM` for monthly data. Daily endpoints also accept `YYYY/MM/DD` or U.S. `MM/DD/YYYY`. Set `--fit-end` to the last eligible pre-policy period. Each window gets its own best fit using all rows before its start. Use the same donor selection as in the scenario analysis. With `--log-index`, use a base period before every holdout.
+
+The mean gap averages observed minus synthetic values. The absolute mean gap takes the absolute value after averaging. Use the range of historical misses to choose amounts to test with `--prediction-errors` in a separate scenario run.
+
+Choose one new output path. Use `.md` to share the settings with a reviewer or `.csv` for Excel. The CSV carries the original station and window keys, units, and full-precision gaps.
 
 ## Check California cigarette sales
 
