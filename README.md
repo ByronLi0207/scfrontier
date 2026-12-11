@@ -2,6 +2,8 @@
 
 If you use synthetic control to evaluate a policy in one place, scfrontier checks how much the policy would have to affect the comparison places for the estimated effect to be zero. It lets the comparison weights vary within the pre-treatment fit error you allow.
 
+[Open the spillover demo](https://byronli0207.github.io/scfrontier/).
+
 ![Smallest decline in Victoria that brings the Vancouver gap to zero, plotted against the extra pre-period fit error allowed. It falls from above 3 log points at no extra error to zero at about 0.49.](docs/frontier.png)
 
 ## Install
