@@ -185,7 +185,7 @@ Donors: Harbor East, Hillcrest, Pine Junction
 
 ## Export the fitted series
 
-`--export-series PATH` writes a new CSV using one set of weights that achieves the best pre-period fit. Equally good fits can give different gaps. Choose a path that does not exist. The phase marks fit, post, and unused periods.
+`--export-series PATH` writes a new CSV using one set of weights that achieves the best pre-period fit. Equally good fits can give different gaps. Choose a path that does not exist. The phase marks fit, post, and unused periods. The `treated` column is the observed value. Join by `period` and `treated_unit`. The `units` column uses the `--units` label, `log points` with `--log-index`, or `outcome units` by default. CSV exports use UTF-8 with a byte order mark for Excel.
 
 ```sh
 scfrontier examples/transit-ridership.csv --treated Harbor --fit-end 2025-02 \
@@ -195,13 +195,13 @@ scfrontier examples/transit-ridership.csv --treated Harbor --fit-end 2025-02 \
 The report includes `Wrote series for one best fit to series.csv`. The command then prints the CSV.
 
 ```csv
-period,phase,treated,synthetic,gap
-2025-01,fit,1310.0,1300.0,10.0
-2025-02,fit,1390.0,1400.0,-10.0
-2025-03,unused,1510.0,1500.0,10.0
-2025-04,post,1640.0,1600.0,40.0
-2025-05,unused,1650.0,1700.0,-50.0
-2025-06,post,1850.0,1800.0,50.0
+period,phase,treated,synthetic,gap,treated_unit,units
+2025-01,fit,1310.0,1300.0,10.0,Harbor,outcome units
+2025-02,fit,1390.0,1400.0,-10.0,Harbor,outcome units
+2025-03,unused,1510.0,1500.0,10.0,Harbor,outcome units
+2025-04,post,1640.0,1600.0,40.0,Harbor,outcome units
+2025-05,unused,1650.0,1700.0,-50.0,Harbor,outcome units
+2025-06,post,1850.0,1800.0,50.0,Harbor,outcome units
 ```
 
 ## Export a spillover scenario table
@@ -277,7 +277,36 @@ Wrote series for one best fit to toll-fit.csv
 
 The CSV gives the observed and synthetic paths for one best fit before any spillover adjustment. Use it to plot the fit. The scenario table varies the weights and spillover within the limits you set.
 
-To join `toll-fit.csv` back to the source, match `period` to `month` and use **Treated unit** from `toll-2026q1.md` as `screenline_id` and **Units** for the outcome.
+To join `toll-fit.csv` back to the source, match `period` to `month` and `treated_unit` to `screenline_id`. The CSV includes the outcome units.
+
+## Check prediction error across quarters
+
+The [simulated traffic panel](../examples/toll-quarterly-counts.csv) has 69 months and 12 fictional screenlines. Each value is a monthly average of heavy trucks per weekday. The panel is in wide form, with `month` as the first column and the original screenline IDs as columns. The [window file](../examples/toll-quarterly-windows.csv) lists the first three quarters after NB01 starts charging a toll in January 2026.
+
+```sh
+scfrontier examples/toll-quarterly-counts.csv --treated NB01 --fit-end 2025-12 \
+  --windows examples/toll-quarterly-windows.csv --fit-cap 60 --rise EB02 WB03 \
+  --units "trucks per weekday" --spillover-caps 0 50 100 200 \
+  --holdout 2025-10 2025-12 --prediction-errors 0 32 --export-scenarios quarterly-toll.md
+```
+
+```text
+Zero is possible in 7 of 24 scenarios.
+Holdout mean gap: +32.334 trucks per weekday.
+Wrote scenarios to quarterly-toll.md
+```
+
+The report records the screenline ID, units, source files and fit settings above the table. These rows show how the conclusion changes in Q3 at 50 extra trucks per weekday at each eligible donor.
+
+| Quarter | Spillover cap per donor | Prediction error | Lowest gap | Highest gap | Includes zero |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 2026 Q3 | 50.0 | 0.0 | -159.3 | -20.6 | No |
+| 2026 Q3 | 50.0 | 32.0 | -191.3 | 11.4 | Yes |
+
+- `--holdout START END` checks the mean observed minus synthetic gap from START through END. It fits one set of weights on the rows before START. END must be on or before `--fit-end`. The scenario fit still uses all rows through `--fit-end`. With `--log-index`, use a base period before START.
+- `--prediction-errors` gives one or more nonnegative amounts in the outcome units. Each amount widens the interval by that amount on both ends. Use zero as a baseline and treat the holdout gap as a guide when choosing what to test. [Prediction error method](../paper/method.md#a-separate-counterfactual-prediction-error-budget)
+- `--windows` reads `quarter,post_start,post_end` and uses every panel row from start through end. Save the file as UTF-8 CSV. Endpoints must match periods in the panel. Daily endpoints may use ISO dates, `YYYY/MM/DD`, or U.S. `MM/DD/YYYY`. For monthly data, use `YYYY-MM`. To check just one window, use `--post 2026-07 2026-08 2026-09` in place of `--windows` and its path.
+- Use a `.csv` path in `--export-scenarios` for a spreadsheet-ready file with full-precision values, quarter dates, station and units. Choose one output path per report.
 
 ## Check California cigarette sales
 
@@ -339,8 +368,8 @@ The command opens the study in a browser without printing a report. The page sho
 
 ## Understand the limits
 
-- The threshold depends on the allowed fit error, the spillover directions, and the assumption that the spillover-corrected comparison predicts the untreated outcome exactly.
-- Each run checks one treated unit and one post-treatment summary. Run it again for other periods.
+- The threshold assumes the spillover-corrected comparison predicts the untreated outcome exactly. Use scenario tables with `--prediction-errors` to check other assumptions.
+- Each run checks one treated unit. Use `--windows` to check several post-treatment summaries with the same fit settings.
 - Choose which donors can move based on knowledge of the setting before looking at the answer.
 - Problems with many donors are solved by linear programming and checked in exact arithmetic where feasible.
 - By default, all unit columns other than the treated unit are used as donors. Weights are non-negative and sum to one. Fit is measured by the largest absolute pre-period error.

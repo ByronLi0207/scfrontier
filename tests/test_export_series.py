@@ -31,11 +31,13 @@ def test_exported_series_matches_analytic_minimax_fit(
         ("2025-05", "unused", 1650, 1400, 1800),
         ("2025-06", "post", 1850, 1500, 1900),
     ]
-    with output.open(newline="", encoding="utf-8") as handle:
+    with output.open(newline="", encoding="utf-8-sig") as handle:
         rows = list(csv.DictReader(handle))
     assert [(row["period"], row["phase"]) for row in rows] == [
         (period, phase) for period, phase, *_ in panel
     ]
+    assert {row["treated_unit"] for row in rows} == {"Harbor"}
+    assert {row["units"] for row in rows} == {"outcome units"}
     for row, (_, _, treated, north, south) in zip(rows, panel):
         synthetic = north * north_weight + south * (1 - north_weight)
         assert float(row["treated"]) == treated
@@ -64,7 +66,7 @@ def test_default_report_distinguishes_an_exported_fit_from_the_gap_range(
     assert main([str(panel), "--treated", "Harbor", "--fit-end", "2025-03",
                  "--post", "2025-04", "2025-05", "--decline", "South",
                  "--export-series", str(output)]) == 0
-    with output.open(newline="", encoding="utf-8") as handle:
+    with output.open(newline="", encoding="utf-8-sig") as handle:
         post_gaps = [float(row["gap"]) for row in csv.DictReader(handle) if row["phase"] == "post"]
     report = capsys.readouterr().out
     assert report.startswith("A gap of zero is possible at the best pre-period fit")
@@ -83,12 +85,13 @@ def test_export_uses_the_log_index_scale(tmp_path: Path) -> None:
     assert main([str(panel), "--treated", "Harbor", "--fit-end", "Jan",
                  "--post", "Feb", "--log-index", "Jan", "--export-series", str(output)]) == 0
 
-    with output.open(newline="", encoding="utf-8") as handle:
+    with output.open(newline="", encoding="utf-8-sig") as handle:
         fit, post = csv.DictReader(handle)
     assert float(fit["gap"]) == 0
     assert float(post["treated"]) == pytest.approx(100 * math.log(1.2))
     assert float(post["synthetic"]) == pytest.approx(100 * math.log(1.1))
     assert float(post["gap"]) == pytest.approx(100 * math.log(12 / 11))
+    assert post["units"] == "log points"
 
 
 def test_export_preserves_a_small_gap_on_a_large_baseline(tmp_path: Path) -> None:
@@ -104,7 +107,7 @@ def test_export_preserves_a_small_gap_on_a_large_baseline(tmp_path: Path) -> Non
     assert main([str(panel), "--treated", "Harbor", "--fit-end", "Jan",
                  "--post", "Feb", "--export-series", str(output)]) == 0
 
-    with output.open(newline="", encoding="utf-8") as handle:
+    with output.open(newline="", encoding="utf-8-sig") as handle:
         _, post = csv.DictReader(handle)
     # The fit is exactly half of each donor. Half of the quarter-unit
     # post-period difference is smaller than a step between adjacent levels.

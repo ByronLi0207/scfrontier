@@ -7,6 +7,7 @@ import csv
 import math
 import re
 from contextlib import suppress
+from dataclasses import dataclass
 from datetime import date
 from decimal import ROUND_CEILING, Decimal, localcontext
 from fractions import Fraction
@@ -88,8 +89,9 @@ def _panel_rows(handle: TextIO) -> Iterator[tuple[int, list[str]]]:
     line = 1
     try:
         for row in reader:
-            if row and (len(row) > 1 or row[0].strip()):
-                yield line, [cell.strip() for cell in row]
+            cells = [cell.strip() for cell in row]
+            if any(cells):
+                yield line, cells
             line = reader.line_num + 1
     except csv.Error as error:
         raise ValueError(f"line {line}: invalid CSV ({error})") from error
@@ -201,6 +203,80 @@ def _index(labels: list[str], label: str, kind: str) -> int:
     raise ValueError(f"{kind} {label!r} is not in the panel")
 
 
+def _date_key(label: str) -> tuple[date, bool] | None:
+    parts = _scenario_date_parts(label)
+    if parts is not None:
+        try:
+            return date(*map(int, parts)), bool(_ISO_PERIOD.fullmatch(label) and len(label) == 7)
+        except ValueError:
+            pass
+    return None
+
+
+def _window_period(periods: list[str], label: str, location: str) -> int:
+    if label in periods:
+        return periods.index(label)
+    key = _date_key(label)
+    if key is not None:
+        for i, period in enumerate(periods):
+            if _date_key(period) == key:
+                return i
+    if not label:
+        raise ValueError(f"{location}: missing period. Enter a period from the panel.")
+    if key is None and _scenario_date_parts(label) is not None:
+        raise ValueError(f"{location}: invalid date {label!r}. Use a valid calendar date.")
+    raise ValueError(f"{location}: period {label!r} is missing from the panel. Use a period from the panel.")
+
+
+@dataclass(frozen=True)
+class _Window:
+    quarter: str
+    first: int
+    last: int
+
+    def rows(self) -> range:
+        return range(self.first, self.last + 1)
+
+
+def _read_windows(path: Path, periods: list[str], fit_count: int) -> list[_Window]:
+    with path.open(newline="", encoding="utf-8-sig") as handle:
+        rows = _panel_rows(handle)
+        header_line, header = next(rows, (1, []))
+        names = [re.sub(r"[\s_]+", "_", cell.casefold()) for cell in header]
+        required = ("quarter", "post_start", "post_end")
+        for name in required:
+            if names.count(name) != 1:
+                raise ValueError(f"line {header_line}, column {name!r}: include exactly one {name} header.")
+        quarter, start, end = (names.index(name) for name in required)
+        seen = set()
+        windows = []
+        last_line = header_line
+        for line, row in rows:
+            last_line = line
+            if len(row) > len(header):
+                raise ValueError(f"line {line}, column {len(header) + 1}: unexpected field. "
+                                 "Remove extra fields or quote labels that contain commas.")
+            locations = [f"line {line}, column {i + 1} ({header[i]!r})" for i in (quarter, start, end)]
+            for i, location in zip((quarter, start, end), locations, strict=True):
+                if i >= len(row) or not row[i]:
+                    raise ValueError(f"{location}: missing value. Fill in the quarter and both panel periods.")
+            label = row[quarter]
+            if label in seen:
+                raise ValueError(f"{locations[0]}: duplicate quarter {label!r}. Use a unique label for each window.")
+            first = _window_period(periods, row[start], locations[1])
+            last = _window_period(periods, row[end], locations[2])
+            if first < fit_count:
+                raise ValueError(f"{locations[1]}: start must come after --fit-end. Use a later panel period.")
+            if last < first:
+                raise ValueError(f"{locations[2]}: end comes before start. Use the start period or a later period.")
+            seen.add(label)
+            windows.append(_Window(label, first, last))
+        if not windows:
+            raise ValueError(f"line {last_line + 1}, column {quarter + 1} ({header[quarter]!r}): "
+                             "add at least one post window.")
+    return windows
+
+
 def _listed_donors(units: list[str], treated: int, names: str, option: str) -> set[int]:
     try:
         labels = next(csv.reader([names.strip()], strict=True, skipinitialspace=True))
@@ -249,7 +325,7 @@ def _log_index(values: np.ndarray, baseline: np.ndarray) -> np.ndarray:
 def _write_series(
     path: Path, periods: list[str], observed: np.ndarray, donor_values: np.ndarray,
     weights: np.ndarray, fit_count: int, post: set[int], row_lines: list[int],
-    exact_weights: RationalVector | None,
+    exact_weights: RationalVector | None, *, treated_unit: str, units: str,
 ) -> None:
     shares = weights / math.fsum(weights)
     with np.errstate(over="ignore", invalid="ignore"):
@@ -272,14 +348,14 @@ def _write_series(
                 raise ValueError(f"line {row_lines[i]} (period {periods[i]!r}): the fitted gap exceeds "
                                  "floating-point range. Rescale the outcome values to reduce their magnitude.") from error
 
-    handle = path.open("x", newline="", encoding="utf-8")
+    handle = path.open("x", newline="", encoding="utf-8-sig")
     try:
         with handle:
             writer = csv.writer(handle, lineterminator="\n")
-            writer.writerow(("period", "phase", "treated", "synthetic", "gap"))
+            writer.writerow(("period", "phase", "treated", "synthetic", "gap", "treated_unit", "units"))
             for i, period in enumerate(periods):
                 phase = "fit" if i < fit_count else "post" if i in post else "unused"
-                writer.writerow((period, phase, observed[i], synthetic[i], gaps[i]))
+                writer.writerow((period, phase, observed[i], synthetic[i], gaps[i], treated_unit, units))
     except OSError:
         with suppress(OSError):
             path.unlink()
@@ -292,12 +368,33 @@ def _scenario_number(value: float) -> str:
     return format(value, precision)
 
 
+@dataclass(frozen=True)
+class _Scenario:
+    radius: float
+    low: float
+    high: float
+    error: float | None
+    window: _Window | None
+
+    @property
+    def includes_zero(self) -> bool:
+        return self.low <= 0 <= self.high
+
+
+def _markdown_label(value: str | float) -> str:
+    label = escape(" ".join(str(value).splitlines()) or "None", quote=False)
+    return re.sub(r"([\\|\x60*_\[\]~])", r"\\\1", label)
+
+
 def _write_scenarios(
     path: Path, settings: dict[str, str | float | None],
-    scenarios: list[tuple[float, float, float, bool]],
+    scenarios: list[_Scenario], periods: list[str], windows: list[_Window],
     *, panel_name: str, best_error: float, series_path: Path | None,
 ) -> None:
-    headers = ("Spillover cap per donor", "Lowest gap", "Highest gap", "Includes zero")
+    errors = {row.error for row in scenarios if row.error is not None}
+    has_holdout = "Holdout mean gap" in settings
+    extended = bool(errors or windows or has_holdout)
+    headers = ["Spillover cap per donor", "Lowest gap", "Highest gap", "Includes zero"]
     markdown = path.suffix.lower() == ".md"
     try:
         handle = path.open("x", newline="", encoding="utf-8" if markdown else "utf-8-sig")
@@ -309,31 +406,71 @@ def _write_scenarios(
                 notes = {"Input file": panel_name, **settings}
                 if series_path is not None:
                     notes["Fitted series file"] = series_path.name
+                if extended or series_path is not None:
                     with suppress(PackageNotFoundError):
                         notes["scfrontier version"] = version("scfrontier")
+                if windows:
+                    notes["Post windows"] = ", ".join(
+                        f"{window.quarter} ({periods[window.first]} to {periods[window.last]})" for window in windows
+                    )
+                if len(errors) == 1:
+                    notes["Prediction error"] = next(iter(errors))
+                if has_holdout:
+                    notes["Holdout mean gap"] = _number(float(notes["Holdout mean gap"]), signed=True)
                 del notes["Scale"]
                 cap = notes.pop("Fit error cap")
                 fit_error = _scenario_number(best_error)
                 notes["Largest absolute pre-period error"] = f"{fit_error} at the best fit, {cap} allowed"
                 for name, value in notes.items():
                     if value is not None:
-                        label = escape(" ".join(str(value).splitlines()) or "None", quote=False)
-                        label = re.sub(r"([\\|`*_\[\]~])", r"\\\1", label)
-                        handle.write(f"- **{name}** {label}\n")
+                        handle.write(f"- **{name}** {_markdown_label(value)}\n")
                 handle.write("\nThe gap averages the observed minus the spillover-adjusted synthetic outcome "
-                             "over the post periods. The calculation assumes the corrected comparison "
-                             "predicts the untreated outcome without error. Bounds are rounded for display.\n")
+                             "over the post periods. ")
+                if errors:
+                    handle.write("Each prediction error amount widens the gap by that amount in both directions. ")
+                else:
+                    handle.write("The calculation assumes the corrected comparison predicts the untreated outcome "
+                                 "without error. ")
+                handle.write("Bounds are rounded for display.\n")
+                if has_holdout:
+                    handle.write("\nThe holdout mean gap is observed minus synthetic, using one best fit from before "
+                                 "the holdout. Use it as a reference when choosing a prediction error amount.\n")
+
+                alignment = ["---:", "---:", "---:", "---"]
+                if len(errors) > 1:
+                    headers.insert(1, "Prediction error")
+                    alignment.insert(1, "---:")
+                if windows:
+                    headers.insert(0, "Quarter")
+                    alignment.insert(0, "---")
                 handle.write("\n| " + " | ".join(headers) + " |\n")
-                handle.write("| ---: | ---: | ---: | --- |\n")
-                for radius, low, high, includes_zero in scenarios:
-                    answer = "Yes" if includes_zero else "No"
-                    handle.write(f"| {radius} | {_scenario_number(low)} | {_scenario_number(high)} | {answer} |\n")
+                handle.write("| " + " | ".join(alignment) + " |\n")
+                for row in scenarios:
+                    cells = [str(row.radius), _scenario_number(row.low), _scenario_number(row.high),
+                             "Yes" if row.includes_zero else "No"]
+                    if len(errors) > 1:
+                        cells.insert(1, str(row.error))
+                    if row.window is not None:
+                        cells.insert(0, _markdown_label(row.window.quarter))
+                    handle.write("| " + " | ".join(cells) + " |\n")
             else:
+                if extended:
+                    settings = {"Input file": panel_name, **settings}
+                    with suppress(PackageNotFoundError):
+                        settings["scfrontier version"] = version("scfrontier")
                 fields = {name: value for name, value in settings.items() if value is not None and value != ""}
+                window_headers = ("Quarter", "Post start", "Post end") if windows else ()
+                if errors:
+                    headers.insert(1, "Prediction error")
                 writer = csv.writer(handle)
-                writer.writerow((*fields, *headers))
-                for radius, low, high, includes_zero in scenarios:
-                    writer.writerow((*fields.values(), radius, low, high, "Yes" if includes_zero else "No"))
+                writer.writerow((*window_headers, *fields, *headers))
+                for row in scenarios:
+                    cells = [row.radius, row.low, row.high, "Yes" if row.includes_zero else "No"]
+                    if errors:
+                        cells.insert(1, row.error)
+                    keys = () if row.window is None else (row.window.quarter, periods[row.window.first],
+                                                          periods[row.window.last])
+                    writer.writerow((*keys, *fields.values(), *cells))
     except OSError:
         with suppress(OSError):
             path.unlink()
@@ -365,8 +502,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="CSV with period labels in the first column and one column per unit")
     parser.add_argument("--treated", action=_StoreOnce, required=True, help="name of the treated unit's column")
     parser.add_argument("--fit-end", action=_StoreOnce, required=True, help="last period used to fit the weights")
-    parser.add_argument("--post", required=True, nargs="+", action="extend",
-                        help="distinct periods after --fit-end, averaged for the outcome")
+    post_input = parser.add_mutually_exclusive_group(required=True)
+    post_input.add_argument("--post", nargs="+", action="extend",
+                            help="distinct periods after --fit-end, averaged for the outcome")
+    post_input.add_argument("--windows", action=_StoreOnce, type=Path, metavar="CSV",
+                            help="read quarter, post_start, and post_end for a combined scenario table")
     scale = parser.add_mutually_exclusive_group()
     scale.add_argument("--log-index", action=_StoreOnce, metavar="PERIOD",
                        help="use 100 x log(value / value in PERIOD), where PERIOD is on or before --fit-end")
@@ -387,6 +527,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="donors the treatment may have pushed up")
     parser.add_argument("--spillover-caps", action=_StoreOnce, type=float, nargs="+", metavar="CAP",
                         help="per-donor limits to compare in a scenario table")
+    parser.add_argument("--holdout", action=_StoreOnce, nargs=2, metavar=("START", "END"),
+                        help="report the mean gap in these pre-policy periods using a fit from before START")
+    parser.add_argument("--prediction-errors", action=_StoreOnce, type=float, nargs="+", metavar="ERROR",
+                        help="symmetric prediction error amounts to compare in a scenario table")
     parser.add_argument("--export-series", action=_StoreOnce, type=Path, metavar="PATH",
                         help="write treated and synthetic series for one best fit to a new CSV file")
     parser.add_argument("--export-scenarios", action=_StoreOnce, type=Path, metavar="PATH",
@@ -395,8 +539,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     scenario_path = args.export_scenarios
     series_path = args.export_series
+    for option, value in (("--windows", args.windows), ("--holdout", args.holdout),
+                          ("--prediction-errors", args.prediction_errors)):
+        if value is not None and scenario_path is None:
+            parser.error(f"{option} requires --spillover-caps and --export-scenarios")
+    if args.windows is not None and series_path is not None:
+        parser.error("use --post instead of --windows with --export-series")
     if (args.spillover_caps is None) != (scenario_path is None):
         parser.error("use --spillover-caps and --export-scenarios together")
+    if args.prediction_errors is not None:
+        if any(not math.isfinite(error) or error < 0 for error in args.prediction_errors):
+            parser.error("--prediction-errors must be zero or positive and finite")
+        if len(set(args.prediction_errors)) != len(args.prediction_errors):
+            parser.error("list each --prediction-errors amount once")
     if scenario_path is not None:
         if series_path == scenario_path:
             parser.error("choose different paths for --export-series and --export-scenarios")
@@ -412,6 +567,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     filtering = args.donors is not None or args.exclude is not None
     new_report = filtering or args.fit_cap is not None or args.details
     units_label = "log points" if args.log_index is not None else args.units or "outcome units"
+    series_units = units_label.strip() or "outcome units"
 
     def select_units(units: list[str]) -> list[int]:
         treated = _index(units, args.treated, "unit")
@@ -439,16 +595,35 @@ def main(argv: Sequence[str] | None = None) -> int:
         except ValueError as error:
             raise ValueError(f"{args.panel}: {error}") from error
         fit_count = _index(periods, args.fit_end, "period") + 1
-        post = [_index(periods, label, "period") for label in args.post]
+        windows = []
+        if args.windows is not None:
+            try:
+                windows = _read_windows(args.windows, periods, fit_count)
+            except ValueError as error:
+                raise ValueError(f"{args.windows}: {error}") from error
+            post = list(windows[0].rows())
+        else:
+            post = [_index(periods, label, "period") for label in args.post]
         post_rows = set(post)
         if min(post) < fit_count:
             raise ValueError("post periods must come after --fit-end")
         if len(post_rows) != len(post):
             raise ValueError("list each --post period once")
+        holdout = None
+        if args.holdout is not None:
+            first = _window_period(periods, args.holdout[0], "--holdout START")
+            last = _window_period(periods, args.holdout[1], "--holdout END")
+            if first == 0 or not first <= last < fit_count:
+                raise ValueError("--holdout must leave at least one earlier period for training. "
+                                 "Choose START at or before END and END on or before --fit-end.")
+            holdout = range(first, last + 1)
         if args.log_index is not None:
             baseline = _index(periods, args.log_index, "period")
             if baseline >= fit_count:
                 raise ValueError("--log-index period must be on or before --fit-end")
+            if holdout is not None and baseline >= holdout.start:
+                raise ValueError("--log-index period must come before --holdout START. "
+                                 "Use a base period from the training rows.")
             invalid = values <= 0
             if invalid.any():
                 row, column = np.unravel_index(invalid.argmax(), values.shape)
@@ -469,12 +644,22 @@ def main(argv: Sequence[str] | None = None) -> int:
         down = _exposure(args.decline, all_donors, everyone)[selected_donors]
         up = _exposure(args.rise, all_donors, everyone)[selected_donors]
 
-        try:
+        observed = values[:, treated]
+        donor_values = values[:, columns]
+
+        def window_model(
+            training_count: int, rows: Sequence[int], offset: Fraction = Fraction(0),
+        ) -> tuple[SyntheticControl, Fraction, RationalVector]:
             # Form the gap from exact means so rounding two large levels cannot erase it.
-            outcome = [mean(rational(column)) for column in values[post].T]
+            outcome = [mean(rational(column)) for column in values[list(rows)].T]
+            treated_outcome = outcome[treated] + offset
             donor_outcome = tuple(outcome[column] for column in columns)
-            model = SyntheticControl(values[:fit_count, treated], values[:fit_count][:, columns],
-                                     outcome[treated], donor_outcome)
+            model = SyntheticControl(observed[:training_count], donor_values[:training_count],
+                                     treated_outcome, donor_outcome)
+            return model, treated_outcome, donor_outcome
+
+        try:
+            model, treated_outcome, donor_outcome = window_model(fit_count, post)
             best_error, weights = model.fit()
             cap = best_error + args.slack if args.fit_cap is None else args.fit_cap
             solver_cap = cap
@@ -501,17 +686,39 @@ def main(argv: Sequence[str] | None = None) -> int:
             if model._exact is not None and (scenario_path is None or series_path is not None):
                 exact_weights = model._exact_minimax[1]
             if scenario_path is not None:
-                scenarios = []
-                for radius in args.spillover_caps:
-                    lower, upper = low, high
-                    if radius:
-                        lower, upper = model.gap_range(solver_cap, radius, lower_exposure=down, upper_exposure=up)
-                    scenarios.append((radius, lower, upper, lower <= 0 <= upper))
+                scenarios: list[_Scenario] = []
+                for i, window in enumerate(windows or [None]):
+                    window_fit = model
+                    zero_bounds = low, high
+                    scenario_rows = post if window is None else window.rows()
+                    if i > 0 and window is not None:
+                        window_fit, _, _ = window_model(fit_count, scenario_rows)
+                        zero_bounds = window_fit.gap_range(solver_cap)
+                    for radius in args.spillover_caps:
+                        lower, upper = zero_bounds
+                        if radius:
+                            lower, upper = window_fit.gap_range(solver_cap, radius, lower_exposure=down, upper_exposure=up)
+                        for error in args.prediction_errors or [None]:
+                            widened_low, widened_high = lower, upper
+                            if error:
+                                widened_low, widened_high = lower - error, upper + error
+                                # Near cancellation, shift the exact treated mean before solving
+                                # so rounding the original bounds cannot change the zero decision.
+                                if abs(widened_low) <= ROUNDING * error:
+                                    shifted, _, _ = window_model(fit_count, scenario_rows, -Fraction(error))
+                                    widened_low, _ = shifted.gap_range(solver_cap, radius, down, up)
+                                if abs(widened_high) <= ROUNDING * error:
+                                    shifted, _, _ = window_model(fit_count, scenario_rows, Fraction(error))
+                                    _, widened_high = shifted.gap_range(solver_cap, radius, down, up)
+                            if not math.isfinite(widened_low) or not math.isfinite(widened_high):
+                                raise ValueError("--prediction-errors: widened bounds exceed floating-point range. "
+                                                 "Rescale the outcomes, fit and spillover settings, and error amounts.")
+                            scenarios.append(_Scenario(radius, widened_low, widened_high, error, window))
                 settings = {
                     "Treated unit": units[source_treated],
                     "Fit start": periods[0],
                     "Fit end": periods[fit_count - 1],
-                    "Post periods": _donor_names([periods[i] for i in post]),
+                    "Post periods": None if windows else _donor_names([periods[i] for i in post]),
                     "Units": units_label.strip(),
                     "Fit error cap": cap,
                     "Fit slack": args.slack if args.fit_cap is None else None,
@@ -521,8 +728,22 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "Donors allowed to rise": _donor_names([name for name, allowed in zip(donors, up) if allowed]),
                     "Donors allowed to decline": _donor_names([name for name, allowed in zip(donors, down) if allowed]),
                 }
+                if args.windows is not None:
+                    settings["Post windows file"] = args.windows.name
+                holdout_gap = None
+                if holdout is not None:
+                    check, held_observed, held_donors = window_model(holdout.start, holdout)
+                    holdout_weights = check.fit()[1]
+                    shares = check._exact_minimax[1] if check._exact is not None else rational(holdout_weights)
+                    holdout_gap = float(fitted_outcome(held_observed, held_donors, shares)[1])
+                    settings.update({
+                        "Holdout training ends": periods[holdout.start - 1],
+                        "Holdout start": periods[holdout.start],
+                        "Holdout end": periods[holdout.stop - 1],
+                        "Holdout mean gap": holdout_gap,
+                    })
             else:
-                gap = (float(fitted_outcome(outcome[treated], donor_outcome, exact_weights)[1])
+                gap = (float(fitted_outcome(treated_outcome, donor_outcome, exact_weights)[1])
                        if exact_weights is not None else model.gap(weights))
                 result = model.breakdown(solver_cap, lower_exposure=down, upper_exposure=up)
         except OverflowError as error:
@@ -532,20 +753,25 @@ def main(argv: Sequence[str] | None = None) -> int:
             message = str(error).rstrip(".")
             raise ValueError(f"{message}. Rescale outcome values and --slack together and try again.") from error
         if scenario_path is not None:
-            _write_scenarios(scenario_path, settings, scenarios, panel_name=args.panel.name,
+            _write_scenarios(scenario_path, settings, scenarios, periods, windows, panel_name=args.panel.name,
                              best_error=best_error, series_path=series_path)
         if series_path is not None:
             try:
-                _write_series(series_path, periods, values[:, treated], values[:, columns],
-                              weights, fit_count, post_rows, row_lines, exact_weights)
+                _write_series(series_path, periods, observed, donor_values, weights, fit_count, post_rows,
+                              row_lines, exact_weights, treated_unit=units[source_treated], units=series_units)
             except (ValueError, OSError):
                 if scenario_path is not None:
                     with suppress(OSError):
                         scenario_path.unlink()
                 raise
         if scenario_path is not None:
-            count = sum(includes_zero for _, _, _, includes_zero in scenarios)
-            print(f"Zero is possible at {count} of {len(scenarios)} spillover caps.")
+            count = sum(row.includes_zero for row in scenarios)
+            if windows or len(args.prediction_errors or []) > 1:
+                print(f"Zero is possible in {count} of {len(scenarios)} scenarios.")
+            else:
+                print(f"Zero is possible at {count} of {len(scenarios)} spillover caps.")
+            if holdout_gap is not None:
+                print(f"Holdout mean gap: {_number(holdout_gap, signed=True)} {series_units}.")
             print(f"Wrote scenarios to {scenario_path}")
             if series_path is not None:
                 print(f"Wrote series for one best fit to {series_path}")

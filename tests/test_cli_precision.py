@@ -54,9 +54,12 @@ def test_export_preserves_gap_when_weighted_outcomes_cancel(
     assert main([str(panel), "--treated", "T", "--fit-end", fit_end, "--post", "post", "--decline", "A",
                  "--export-series", str(series)]) == 0
     assert "Gap at one best fit (treated minus synthetic): +1.000" in capsys.readouterr().out
-    with series.open(newline="", encoding="utf-8") as handle:
+    with series.open(newline="", encoding="utf-8-sig") as handle:
         post = list(csv.DictReader(handle))[-1]
-    assert post == {"period": "post", "phase": "post", "treated": "1.0", "synthetic": "0.0", "gap": "1.0"}
+    assert post == {
+        "period": "post", "phase": "post", "treated": "1.0", "synthetic": "0.0", "gap": "1.0",
+        "treated_unit": "T", "units": "outcome units",
+    }
 
 
 def test_nonzero_csv_cell_that_underflows_to_zero_is_rejected(

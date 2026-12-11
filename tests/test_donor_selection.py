@@ -61,7 +61,7 @@ def test_export_series_uses_selected_column_with_a_comma_in_its_name(
                         "--export-series", str(output)]) == 0
     donors = capsys.readouterr().out.splitlines()[1]
     assert donors.startswith("Donors: ") and "West, Outer" in donors and "North" not in donors
-    with output.open(newline="", encoding="utf-8") as handle:
+    with output.open(newline="", encoding="utf-8-sig") as handle:
         rows = list(csv.DictReader(handle))
     assert [(row["period"], row["phase"], float(row["synthetic"]), float(row["gap"])) for row in rows] == [
         ("01", "fit", 1000.0, 100.0), ("02", "fit", 1200.0, 0.0), ("03", "post", 1400.0, 150.0),

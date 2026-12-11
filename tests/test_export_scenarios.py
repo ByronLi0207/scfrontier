@@ -121,8 +121,11 @@ def test_exports_series_and_scenarios_for_the_same_panel(
 
     with series.open(newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
-        assert reader.fieldnames == ["period", "phase", "treated", "synthetic", "gap"]
+        assert reader.fieldnames == ["period", "phase", "treated", "synthetic", "gap", "treated_unit", "units"]
         rows = list(reader)
+    assert series.read_bytes().startswith(BOM_UTF8)
+    assert {row["treated_unit"] for row in rows} == {"North Bridge"}
+    assert {row["units"] for row in rows} == {"trucks per weekday"}
     assert [(row["period"], row["phase"]) for row in rows] == [
         ("12/1/2024", "fit"), ("1/1/2025", "post"), ("2025/02/01", "post"),
     ]
