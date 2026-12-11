@@ -26,6 +26,10 @@ from .frontier import ROUNDING, SyntheticControl, _OutcomeRangeError
 
 
 _GROUPED_NUMBER = re.compile(r"[+-]?[1-9][0-9]{0,2}(?:,[0-9]{3})+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
+_DECIMAL_COMMA_NUMBER = re.compile(
+    r"[+-]?(?:[0-9]+|[1-9][0-9]{0,2}([ \u00a0\u202f])[0-9]{3}(?:\1[0-9]{3})*)"
+    r"(?:,[0-9]+)?(?:[eE][+-]?[0-9]+)?"
+)
 _ISO_PERIOD = re.compile(r"[0-9]{4}-[0-9]{2}(?:-[0-9]{2})?")
 _SLASH_YEAR_FIRST = re.compile(r"([0-9]{4})/([0-9]{1,2})/([0-9]{1,2})")
 _SLASH_MONTH_FIRST = re.compile(r"([0-9]{1,2})/([0-9]{1,2})/([0-9]{4})")
@@ -95,8 +99,10 @@ def _calendar_period_order(
     return periods
 
 
-def _panel_rows(handle: TextIO, *, preserve_header: bool = False) -> Iterator[tuple[int, list[str]]]:
-    reader = csv.reader(handle, strict=True, skipinitialspace=True)
+def _panel_rows(
+    handle: TextIO, *, preserve_header: bool = False, delimiter: str = ",",
+) -> Iterator[tuple[int, list[str]]]:
+    reader = csv.reader(handle, strict=True, skipinitialspace=True, delimiter=delimiter)
     line = 1
     try:
         for row in reader:
@@ -109,12 +115,19 @@ def _panel_rows(handle: TextIO, *, preserve_header: bool = False) -> Iterator[tu
         raise ValueError(f"line {line}: invalid CSV ({error})") from error
 
 
-def _panel_value(cell: str, line: int, column: int, header: str, *, long_format: bool = False) -> float:
+def _panel_value(
+    cell: str, line: int, column: int, header: str, *, long_format: bool = False, decimal_comma: bool = False,
+) -> float:
     location = f"line {line}, column {column} ({header!r})"
     if not cell:
         help_text = "If this period is unused, remove all rows for that period." if long_format else _UNUSED_PERIOD_HELP
         raise ValueError(f"{location}: empty cell. Fill in the missing observation. {help_text}")
-    if "," in cell:
+    if decimal_comma:
+        if not _DECIMAL_COMMA_NUMBER.fullmatch(cell):
+            raise ValueError(f"{location}: invalid decimal-comma number {cell!r}. "
+                             "Use a decimal comma, such as 1200,25, and spaces for any thousands groups.")
+        cell = "".join(cell.split()).replace(",", ".")
+    elif "," in cell:
         if not _GROUPED_NUMBER.fullmatch(cell):
             if long_format:
                 raise ValueError(f"{location}: invalid number {cell!r}. "
@@ -225,10 +238,13 @@ class _LongSource:
     value_column: int
     value_lines: list[list[int]]
     filter_description: str | None
+    decimal_comma: bool
 
     def report(self) -> None:
         unit, period, value = map(repr, self.headers)
         print(f"Read long CSV using {unit} for units, {period} for periods, and {value} for values.")
+        if self.decimal_comma:
+            print("Long CSV format: semicolon separator, decimal comma.")
         if self.filter_description is not None:
             print(f"Long CSV filter: {self.filter_description}")
 
@@ -268,37 +284,39 @@ def _long_columns(spec: str, header: list[str], line: int) -> list[int]:
 
 def _read_long_panel(
     path: Path, spec: str, row_lines: list[int], select_units: Callable[[list[str]], list[int]],
-    *, row_filter: Sequence[str] | None = None,
+    *, row_filters: Sequence[Sequence[str]] = (), decimal_comma: bool = False,
 ) -> tuple[list[str], list[str], list[int], np.ndarray, _LongSource]:
     unit_names: dict[str, None] = {}
     period_lines: dict[str, int] = {}
     records: dict[tuple[str, str], tuple[int, str | None]] = {}
-    filter_column = None
-    filter_value = ""
-    filter_description = None
+    filters: dict[int, str] = {}
+    extra_field_hint = ("Remove extra fields or quote fields that contain semicolons." if decimal_comma else
+                        "Remove extra fields or quote numbers that contain commas.")
     with path.open(newline="", encoding="utf-8-sig") as handle:
-        rows = _panel_rows(handle, preserve_header=True)
+        rows = _panel_rows(handle, preserve_header=True, delimiter=";" if decimal_comma else ",")
         header_line, header = next(rows, (1, []))
         unit_col, period_col, value_col = _long_columns(spec, header, header_line)
         unit_field = f"{unit_col + 1} ({header[unit_col]!r})"
         period_field = f"{period_col + 1} ({header[period_col]!r})"
         value_field = f"{value_col + 1} ({header[value_col]!r})"
         label_fields = ((unit_col, unit_field, "unit"), (period_col, period_field, "period"))
-        if row_filter is not None:
-            filter_header, filter_value = row_filter
-            filter_column = _long_column(filter_header, header, header_line, "--long-filter")
-            filter_description = f"{header[filter_column]!r} = {filter_value!r}"
+        for name, value in row_filters:
+            column = _long_column(name, header, header_line, "--long-filter")
+            if column in filters:
+                raise ValueError(f"line {header_line}, column {column + 1} ({header[column]!r}): "
+                                 "specify --long-filter only once for each column.")
+            filters[column] = value
+        filter_description = " and ".join(f"{header[column]!r} = {value!r}" for column, value in filters.items()) or None
         for line, row in rows:
             if len(row) > len(header):
-                raise ValueError(f"line {line}, column {len(header) + 1}: unexpected field. "
-                                 "Remove extra fields or quote numbers that contain commas.")
-            if filter_column is not None:
-                if filter_column >= len(row):
-                    field = f"{filter_column + 1} ({header[filter_column]!r})"
+                raise ValueError(f"line {line}, column {len(header) + 1}: unexpected field. {extra_field_hint}")
+            for column in filters:
+                if column >= len(row):
+                    field = f"{column + 1} ({header[column]!r})"
                     raise ValueError(f"line {line}, column {field}: missing filter field. "
                                      "Add the field used by --long-filter.")
-                if row[filter_column] != filter_value:
-                    continue
+            if any(row[column] != value for column, value in filters.items()):
+                continue
             for column, field, kind in label_fields:
                 if column >= len(row) or not row[column]:
                     raise ValueError(f"line {line}, column {field}: missing label. Enter a {kind} label.")
@@ -340,13 +358,14 @@ def _read_long_panel(
             line, cell = records[period, unit]
             if cell is None:
                 raise ValueError(f"line {line}, column {value_field}: missing field. Add the missing outcome value.")
-            period_values.append(_panel_value(cell, line, value_col + 1, value_header, long_format=True))
+            period_values.append(_panel_value(cell, line, value_col + 1, value_header,
+                                              long_format=True, decimal_comma=decimal_comma))
             period_value_lines.append(line)
         values.append(period_values)
         value_lines.append(period_value_lines)
     source = _LongSource(
         (header[unit_col], header[period_col], value_header),
-        period_col + 1, value_col + 1, value_lines, filter_description,
+        period_col + 1, value_col + 1, value_lines, filter_description, decimal_comma,
     )
     return periods, units, columns, np.array(values), source
 
@@ -760,8 +779,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="wide panel CSV, or a long CSV with --long")
     parser.add_argument("--long", action=_StoreOnce, metavar="UNIT,PERIOD,VALUE",
                         help="read one observation per unit and period using these three CSV column names")
-    parser.add_argument("--long-filter", action=_StoreOnce, nargs=2, metavar=("COLUMN", "VALUE"),
-                        help="with --long, use only rows whose column matches the given value exactly")
+    parser.add_argument("--long-decimal-comma", action="store_true",
+                        help="with --long, read semicolon-separated fields and decimal-comma outcomes")
+    parser.add_argument("--long-filter", action="append", nargs=2, metavar=("COLUMN", "VALUE"),
+                        help="with --long, keep rows matching this value exactly. Repeat for another column")
     parser.add_argument("--treated", action=_StoreOnce, required=True, help="name of the treated unit")
     parser.add_argument("--fit-end", action=_StoreOnce, required=True,
                         help="last period used to fit the weights, or last eligible period for --holdout-windows")
@@ -800,14 +821,18 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="write one best fit to a new CSV, marking periods from --post or --windows")
     parser.add_argument("--export-scenarios", action=_StoreOnce, type=Path, metavar="PATH",
                         help="write a new CSV or Markdown table for --spillover-caps")
+    parser.add_argument("--include-threshold", action="store_true",
+                        help="with --post and --export-scenarios, include the minimum spillover cap for zero")
     parser.add_argument("--export-holdouts", action=_StoreOnce, type=Path, metavar="PATH",
                         help="write a new CSV or Markdown table for --holdout-windows")
     parser.add_argument("--details", action="store_true", help="list all donors, including those with zero weight")
     args = parser.parse_args(argv)
+    if args.long_decimal_comma and args.long is None:
+        parser.error("--long-decimal-comma requires --long")
     if args.long_filter is not None:
         if args.long is None:
             parser.error("--long-filter requires --long")
-        if not all(part.strip() for part in args.long_filter):
+        if any(not name.strip() or not value.strip() for name, value in args.long_filter):
             parser.error("--long-filter requires a column name and a nonblank value")
     scenario_path = args.export_scenarios
     series_path = args.export_series
@@ -836,6 +861,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             parser.error("--prediction-errors must be zero or positive and finite")
         if len(set(args.prediction_errors)) != len(args.prediction_errors):
             parser.error("list each --prediction-errors amount once")
+    if args.include_threshold:
+        if args.post is None or scenario_path is None:
+            parser.error("--include-threshold requires --post and --export-scenarios")
+        if any(args.prediction_errors or []):
+            parser.error("--include-threshold requires zero prediction error. Use --prediction-errors 0 or omit it.")
     if scenario_path is not None:
         if series_path == scenario_path:
             parser.error("choose different paths for --export-series and --export-scenarios")
@@ -880,7 +910,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             else:
                 periods, units, panel_columns, values, long_source = _read_long_panel(
-                    args.panel, args.long, row_lines, select_units, row_filter=args.long_filter,
+                    args.panel, args.long, row_lines, select_units, row_filters=args.long_filter or (),
+                    decimal_comma=args.long_decimal_comma,
                 )
         except UnicodeDecodeError as error:
             layout = ("one row per period and one numeric column per unit" if args.long is None
@@ -1099,6 +1130,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "Donors allowed to rise": _donor_names([name for name, allowed in zip(donors, up) if allowed]),
                     "Donors allowed to decline": _donor_names([name for name, allowed in zip(donors, down) if allowed]),
                 }
+                if args.include_threshold:
+                    threshold = model.breakdown(solver_cap, lower_exposure=down, upper_exposure=up).radius
+                    settings["Minimum spillover cap for zero"] = "No finite cap" if threshold is None else float(threshold)
                 if long_source is not None and long_source.filter_description is not None:
                     settings["Long CSV filter"] = long_source.filter_description
                 if args.windows is not None:

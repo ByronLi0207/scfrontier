@@ -30,9 +30,39 @@ Read long CSV using 'Building' for units, 'Week Ending' for periods, and 'kWh' f
 Long CSV filter: 'Meter Channel' = 'GRID_IMPORT'
 ```
 
+Repeat `--long-filter` for different columns to keep rows that match every condition. In this simulated dining hall export, select dinner plate waste before comparing the trayless pilot at Maple Hall.
+
+```sh
+scfrontier examples/weekly-dining-waste.csv --long 'Hall,Week Ending,Kilograms' \
+  --long-filter 'Waste Stream' PLATE_WASTE --long-filter 'Meal Period' DINNER \
+  --treated 'Maple Hall' --fit-end 2026-11-08 --post 2026-11-22 2026-11-29 \
+  --rise 'River Hall' --units 'kg/week' --spillover-caps 0 10 18 --export-scenarios dining.csv
+```
+
+```text
+Zero is possible at 1 of 3 spillover caps.
+Wrote scenarios to dining.csv
+Read long CSV using 'Hall' for units, 'Week Ending' for periods, and 'Kilograms' for values.
+Long CSV filter: 'Waste Stream' = 'PLATE_WASTE' and 'Meal Period' = 'DINNER'
+```
+
 The command checks recognized calendar date formats even alongside milestones. It sorts periods when all labels use those formats. If the file uses milestones or other custom labels, list the first appearances of all periods in time order.
 
-Use a decimal point in long outcome values. The command reads a quoted value such as `"1,250"` as a thousands group, so convert decimal commas to points before export.
+The default long CSV format uses a decimal point. It reads a quoted value such as `"1,250"` as a thousands group.
+
+For a long spreadsheet export with semicolon separators and decimal commas, add `--long-decimal-comma`. Outcome values can use spaces for thousands groups, as in `1 200,25`. Keep the three names in `--long` comma-separated.
+
+```sh
+scfrontier examples/weekly-pickup-sales.csv --long 'Store,Week Ending,Net Sales' --long-decimal-comma \
+  --treated 'Market Square' --fit-end 2026-11-08 --post 2026-11-22 2026-11-29 \
+  --decline Riverside --units 'thousand CAD/week'
+```
+
+```text
+Allowing spillover of up to 8.500 thousand CAD/week per donor makes a zero gap possible.
+Long CSV format: semicolon separator, decimal comma.
+Gap at one best fit (treated minus synthetic): +4.250
+```
 
 ## Pick the treated unit and periods
 
@@ -272,7 +302,22 @@ The gap averages the observed minus the spillover-adjusted synthetic outcome ove
 | 150.0 | -175.0 | -47.5 | No |
 | 250.0 | -175.0 | 27.5 | Yes |
 
-Give the outcome units with `--units` or use `--log-index` for log points. To get a full-precision CSV, run the same command with `--export-scenarios scenarios.csv`. The CSV omits columns with no values. To print the minimum cap that allows zero for a `--post` run, rerun with the same fit and donor options and omit `--spillover-caps` and the export options.
+Give the outcome units with `--units` or use `--log-index` for log points. To get a full-precision CSV, run the same command with `--export-scenarios scenarios.csv`. The CSV omits columns with no values.
+
+For a `--post` run with zero prediction error, add `--include-threshold` to record the minimum spillover cap per donor that allows zero, even if it exceeds every listed cap. The export shows `0.0` if zero is already possible and `No finite cap` if the permitted donor shifts cannot reach zero.
+
+```sh
+scfrontier examples/weekly-museum-admissions.csv --treated 'Central Museum' --fit-end 2026-11-08 \
+  --post 2026-11-22 2026-11-29 --decline 'Canal Gallery' --units 'visits/week' \
+  --spillover-caps 0 50 100 --include-threshold --export-scenarios museum.csv
+```
+
+```text
+Zero is possible at 0 of 3 spillover caps.
+Wrote scenarios to museum.csv
+```
+
+In `museum.csv`, `Minimum spillover cap for zero` is `150.0` visits per week on all three rows.
 
 ## Prepare a monthly toll report
 

@@ -1,5 +1,7 @@
 import csv
+import math
 from codecs import BOM_UTF8
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -33,6 +35,99 @@ def bridge_args(panel: Path) -> list[str]:
         "--post", "1/1/2025", "2025/02/01", "--fit-cap", "25",
         "--exclude", "Unused", "--rise", "éast free", "--units", "trucks per weekday",
     ]
+
+
+def test_admissions_scenario_csv_includes_threshold_above_all_listed_caps(tmp_path: Path) -> None:
+    panel = Path(__file__).resolve().parents[1] / "examples" / "weekly-museum-admissions.csv"
+    output = tmp_path / "museum.csv"
+
+    assert main([str(panel), "--treated", "Central Museum", "--fit-end", "2026-11-08",
+                 "--post", "2026-11-22", "2026-11-29", "--decline", "Canal Gallery", "--units", "visits/week",
+                 "--spillover-caps", "0", "50", "100", "--export-scenarios", str(output), "--include-threshold"]) == 0
+    with output.open(newline="", encoding="utf-8-sig") as handle:
+        rows = list(csv.DictReader(handle))
+    assert [row["Includes zero"] for row in rows] == ["No", "No", "No"]
+    assert [row["Minimum spillover cap for zero"] for row in rows] == ["150.0", "150.0", "150.0"]
+
+
+def test_include_threshold_exports_a_sufficient_cap_for_a_fractional_mean(tmp_path: Path) -> None:
+    panel = tmp_path / "visits.csv"
+    panel.write_bytes(BOM_UTF8 + (
+        "Week,Main,Éast\r\n"
+        "2026-11-01,1,1\r\n"
+        "2026-11-08,1,1\r\n"
+        "2026-11-15,1,1\r\n"
+        "2026-11-22,1,2\r\n"
+    ).encode())
+    output = tmp_path / "scenarios.csv"
+    rounded_down = float(Fraction(1, 3))
+    rounded_up = math.nextafter(rounded_down, math.inf)
+
+    assert main([
+        str(panel), "--treated", "Main", "--fit-end", "2026-11-01",
+        "--post", "2026-11-08", "2026-11-15", "2026-11-22", "--rise", "Éast", "--units", "visits/week",
+        "--spillover-caps", str(rounded_down), str(rounded_up), "--prediction-errors", "0",
+        "--export-scenarios", str(output), "--include-threshold",
+    ]) == 0
+    with output.open(newline="", encoding="utf-8-sig") as handle:
+        rows = list(csv.DictReader(handle))
+    assert [row["Includes zero"] for row in rows] == ["No", "Yes"]
+    assert {row["Donors allowed to rise"] for row in rows} == {"Éast"}
+    for row in rows:
+        threshold = float(row["Minimum spillover cap for zero"])
+        assert threshold == rounded_up
+        assert Fraction(rounded_down) < Fraction(1, 3) <= Fraction(threshold)
+
+
+@pytest.mark.parametrize(("treated_post", "direction", "donor", "expected", "includes_zero"), [
+    (13, "--rise", "East", "0.0", "Yes"),
+    (10, "--rise", "East", "No finite cap", "No"),
+    (10, "--decline", "Stable", "No finite cap", "No"),
+])
+@pytest.mark.parametrize("suffix", ["csv", "md"])
+def test_include_threshold_distinguishes_zero_from_no_finite_cap(
+    tmp_path: Path, treated_post: int, direction: str, donor: str,
+    expected: str, includes_zero: str, suffix: str,
+) -> None:
+    panel = tmp_path / "visits.csv"
+    panel.write_text(
+        "Week,Main,Stable,East\n"
+        "2026-11-01,10,10,20\n"
+        f"2026-11-08,{treated_post},13,20\n",
+        encoding="utf-8",
+    )
+    output = tmp_path / f"scenarios.{suffix}"
+
+    # An exact fit puts all the weight on Stable, even though East remains in the donor pool.
+    assert main([
+        str(panel), "--treated", "Main", "--fit-end", "2026-11-01", "--post", "2026-11-08",
+        "--fit-cap", "0", direction, donor, "--units", "visits/week",
+        "--spillover-caps", "0", "100", "--export-scenarios", str(output), "--include-threshold",
+    ]) == 0
+    if suffix == "md":
+        assert f"- **Minimum spillover cap for zero** {expected}\n" in output.read_text(encoding="utf-8")
+    else:
+        with output.open(newline="", encoding="utf-8-sig") as handle:
+            rows = list(csv.DictReader(handle))
+        assert [row["Minimum spillover cap for zero"] for row in rows] == [expected, expected]
+        assert [row["Includes zero"] for row in rows] == [includes_zero, includes_zero]
+
+
+@pytest.mark.parametrize(("options", "message"), [
+    ([], "requires --post and --export-scenarios"),
+    (["--spillover-caps", "0", "--export-scenarios", "scenarios.csv", "--prediction-errors", "0", "1"],
+     "requires zero prediction error"),
+])
+def test_include_threshold_rejects_incompatible_modes_without_writing_files(
+    panel: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch, options: list[str], message: str,
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    with pytest.raises(SystemExit) as error:
+        main(bridge_args(panel) + ["--include-threshold", "--export-series", "series.csv", *options])
+    assert error.value.code == 2
+    assert f"--include-threshold {message}" in capsys.readouterr().err
+    assert list(tmp_path.iterdir()) == [panel]
 
 
 def test_csv_exports_sharp_ranges_and_original_keys(

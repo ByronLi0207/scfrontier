@@ -6,6 +6,83 @@ import pytest
 from scfrontier.cli import main
 
 
+def test_long_panel_selects_dinner_plate_waste_from_the_original_export(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    source = Path(__file__).resolve().parents[1] / "examples" / "weekly-dining-waste.csv"
+    report = tmp_path / "dining.csv"
+
+    assert main([str(source), "--long", "Hall,Week Ending,Kilograms",
+                 "--long-filter", "Waste Stream", "PLATE_WASTE", "--long-filter", "meal_period", "DINNER",
+                 "--treated", "Maple Hall", "--fit-end", "2026-11-08", "--post", "2026-11-22", "2026-11-29",
+                 "--rise", "River Hall", "--units", "kg/week", "--spillover-caps", "0", "10", "18",
+                 "--export-scenarios", str(report)]) == 0
+    description = "'Waste Stream' = 'PLATE_WASTE' and 'Meal Period' = 'DINNER'"
+    assert f"Long CSV filter: {description}" in capsys.readouterr().out
+    with report.open(encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert all(row["Long CSV filter"] == description and row["Input file"] == source.name for row in rows)
+    assert [(row["Lowest gap"], row["Highest gap"], row["Includes zero"]) for row in rows] == [
+        ("-9.0", "-9.0", "No"), ("-9.0", "-4.0", "No"), ("-9.0", "0.0", "Yes"),
+    ]
+
+
+def test_repeated_long_filters_prioritize_exact_headers_and_skip_unselected_values(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    source = tmp_path / "selected.csv"
+    source.write_bytes((
+        "Hall,Week,Weight,Waste Stream,waste_stream,Meal Period\r\n"
+        "Caf\u00e9 Hall,2026-01,100,PLATE,PREP,DINNER\r\n"
+        "North,2026-01,100,PLATE,PREP,DINNER\r\n"
+        "Caf\u00e9 Hall,2026-02,90,PLATE,PREP,DINNER\r\n"
+        "North,2026-02,110,PLATE,PREP,DINNER\r\n"
+        "Caf\u00e9 Hall,2026-02-30,not ready,PLATE,PREP,LUNCH\r\n"
+        "North,2026-02,,PREP,PLATE,DINNER\r\n"
+        "North,2026-02,,PLATE,PREP,\r\n"
+    ).encode("utf-8-sig"))
+    report = tmp_path / "dining.md"
+
+    assert main([str(source), "--long", "Hall,Week,Weight", "--long-filter", "Waste Stream", "PLATE",
+                 "--long-filter", "meal-period", "DINNER", "--treated", "Caf\u00e9 Hall",
+                 "--fit-end", "2026-01", "--post", "2026-02", "--rise", "North",
+                 "--units", "kg", "--spillover-caps", "0", "20", "--export-scenarios", str(report)]) == 0
+    description = "'Waste Stream' = 'PLATE' and 'Meal Period' = 'DINNER'"
+    assert f"Long CSV filter: {description}" in capsys.readouterr().out
+    text = report.read_text(encoding="utf-8")
+    assert f"- **Long CSV filter** {description}" in text
+    assert "| 0.0 | -20.0 | -20.0 | No |" in text
+    assert "| 20.0 | -20.0 | 0.0 | Yes |" in text
+
+
+@pytest.mark.parametrize(("contents", "second_filter", "message"), [
+    ("Hall,Week,Weight,Stream,Meal Period,meal_period\n", ["meal-period", "DINNER"],
+     "--long-filter column 'meal-period' is ambiguous"),
+    ("Hall,Week,Weight,Stream,Meal Period\n", ["stream", "PREP"],
+     "column 4 ('Stream'): specify --long-filter only once for each column."),
+    ("Hall,Week,Weight,Stream,Meal Period\nEast,2026-01,10,PREP\n", ["Meal Period", "DINNER"],
+     "line 2, column 5 ('Meal Period'): missing filter field"),
+    ("Hall,Week,Weight,Stream,Meal Period\nEast,2026-01,10,PLATE,LUNCH\n", ["Meal Period", "DINNER"],
+     "no data rows match 'Stream' = 'PLATE' and 'Meal Period' = 'DINNER'"),
+    ("Hall,Week,Weight,Stream,Meal Period\nEast,2026-01,10,PLATE,DINNER\n", ["Meal Period", "DINNER"],
+     "the panel contains only unit 'East'"),
+], ids=["ambiguous-alias", "same-column-twice", "short-record", "no-match", "one-record"])
+def test_repeated_long_filters_reject_ambiguous_or_incomplete_inputs(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], contents: str, second_filter: list[str], message: str,
+) -> None:
+    source = tmp_path / "filters.csv"
+    report = tmp_path / "dining.csv"
+    source.write_text(contents, encoding="utf-8")
+
+    with pytest.raises(SystemExit) as error:
+        main([str(source), "--long", "Hall,Week,Weight", "--long-filter", "Stream", "PLATE",
+              "--long-filter", *second_filter, "--treated", "East", "--fit-end", "2026-01", "--post", "2026-02",
+              "--units", "kg", "--spillover-caps", "0", "--export-scenarios", str(report)])
+    assert error.value.code == 2
+    assert message in capsys.readouterr().err
+    assert not report.exists()
+
+
 def test_long_panel_preserves_exact_quoted_headers(
     tmp_path: Path, capsys: pytest.CaptureFixture[str],
 ) -> None:
