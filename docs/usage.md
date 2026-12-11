@@ -4,8 +4,8 @@ Run the command-line examples from the repository root after [installing scfront
 
 ## Prepare the input CSV
 
-- Use a UTF-8 CSV with a header, unique period labels in the first column, and one numeric column per unit.
-- Put rows in time order. The CLI checks this when all labels use ISO months (`YYYY-MM`) or all use ISO dates (`YYYY-MM-DD`).
+- Use a UTF-8 CSV with a header and one row per period. Put unique period labels in the first column. Give each unit you analyze, such as a place or station, its own numeric column. The guide calls this layout a panel.
+- Put rows in time order. The command checks the order when all labels are valid `YYYY-MM` months or all are valid `YYYY-MM-DD` dates. With `--export-scenarios`, it checks the order when every label uses any of those formats or a slash date (`YYYY/MM/DD` or U.S. `MM/DD/YYYY`). Use the labels from your CSV in `--fit-end` and `--post`.
 - Resolve missing values. Use a dot for decimals, and quote thousands groups like `"1,200"`.
 - Use [donor selection](#choose-or-drop-donors) to skip metadata columns.
 
@@ -51,7 +51,7 @@ Post-period outcome: mean of 2025-04, 2025-06
 | `--slack` | extra pre-period error allowed beyond the best fit (default 0) |
 | `--decline`, `--rise` | donors the treatment may have pushed down or up. Repeat an option to add donor names. With neither option, every donor may move in either direction |
 
-Use each single-value option once. Duplicate `--post` periods and a `--log-index` after `--fit-end` also exit with code 2.
+Use `--log-index`, `--units`, and `--slack` at most once each. The command exits with code 2 if you repeat any of these options, list the same `--post` period twice, or set the `--log-index` base after `--fit-end`.
 
 ### Use a log scale
 
@@ -105,7 +105,7 @@ Donors allowed to rise: none
 
 ## Compare donor pools at a fixed fit cap
 
-Use the same `--fit-cap` in both runs to compare pools at the same largest allowed absolute pre-period error. Use `--fit-cap` in place of `--slack`. Feasible reports include the fit error, weights, allowed spillover directions, and the gap range without spillover. The donor list includes units with zero fitted weight. It appears when you specify a donor pool or fit cap, or when you add `--details`.
+Use `--fit-cap` in place of `--slack` to limit how far the comparison can be from the observed value in each period before the policy. Keep that cap the same across runs when comparing donor pools. `--slack` adds to the error at the best fit, which can change when you change donors. The fixed-cap report lists every donor in the pool, including those with zero weight.
 
 The quick example sets a cap of 2 points on the raw Vancouver index and checks August alone.
 
@@ -187,7 +187,7 @@ Donors: Harbor East, Hillcrest, Pine Junction
 
 ## Export the fitted series
 
-`--export-series PATH` writes a new CSV using one set of weights that achieves the best pre-period fit. Equally good fits can give different gaps. Choose a path that does not exist. The phase marks fit, post, and unused periods. The `treated` column is the observed value. Join by `period` and `treated_unit`. The `units` column uses the `--units` label, `log points` with `--log-index`, or `outcome units` by default. CSV exports use UTF-8 with a byte order mark for Excel.
+`--export-series PATH` saves the observed values and the weighted donor comparison for one best fit. Use the CSV to plot the fit. Other weights can fit just as well and give a different gap. Choose a path that does not exist yet. The `phase` column marks each period as fit, post, or unused. The `treated` column gives the observed value. Join by `period` and `treated_unit`. The `units` column shows the `--units` label, `log points` with `--log-index`, or `outcome units` by default. You can open the CSV in Excel.
 
 ```sh
 scfrontier examples/transit-ridership.csv --treated Harbor --fit-end 2025-02 \
@@ -243,8 +243,6 @@ The gap averages the observed minus the spillover-adjusted synthetic outcome ove
 | 250.0 | -175.0 | 27.5 | Yes |
 
 Give the outcome units with `--units` or use `--log-index` for log points. To get a full-precision CSV, run the same command with `--export-scenarios scenarios.csv`. The CSV omits columns with no values.
-
-Sort rows from earliest to latest. The scenario command checks this when every period uses an ISO month or date (`YYYY-MM` or `YYYY-MM-DD`) or a slash date (`YYYY/MM/DD` or U.S. `MM/DD/YYYY`). Use the period labels from the panel when you set `--fit-end` and `--post`.
 
 ## Prepare a monthly toll report
 
@@ -345,7 +343,7 @@ print(round(result.radius, 6), result.weights)   # 0.25 [0.4 0.6]
 | --- | --- |
 | `fit()` | the smallest attainable pre-period error and one set of weights that attains it |
 | `gap_range(tolerance, radius=0, ...)` | the lowest and highest gap over all weights within `tolerance`, with donor shifts up to `radius` |
-| `breakdown(tolerance, ...)` | a result with the smallest `radius` that admits a zero gap, plus the weights and shifts that attain it. If no radius works, `radius`, `weights`, and `spillover` are `None`. The `status` is `wrong_direction` if only the opposite direction has weighted exposure, or `no_exposure` if neither direction has weighted exposure |
+| `breakdown(tolerance, ...)` | the smallest spillover limit (`radius`) that can bring the gap to zero with weights that meet the fit limit (`tolerance`). The result gives the weights and donor shifts that reach zero. If no spillover limit works, `radius`, `weights`, and `spillover` are `None`. The `status` is `wrong_direction` when the allowed shifts that can affect the gap only move it farther from zero. It is `no_exposure` when no donor allowed to shift can get positive weight within the fit limit |
 | `tolerance_to_zero()` | the smallest pre-period error at which zero is attainable with no spillover, or `None` if no such fit exists |
 
 ## Explore the Vancouver study
@@ -354,7 +352,7 @@ print(round(result.radius, 6), result.weights)   # 0.25 [0.4 0.6]
 
 The figure repeats the calculation over a range of `--slack` values. The dashed and dotted lines add a cap on how wrong the synthetic control's prediction may be.
 
-With the fit allowance in the README example and zero prediction error, a fall of up to 0.956 log points in Victoria can bring Vancouver's estimated effect to zero. The report rounds the cap up. The example weights and shift use the unrounded threshold.
+With the fit allowance in the README example and zero prediction error, a fall of 0.956 log points in Victoria is enough to bring Vancouver's estimated effect to zero. The first line rounds the minimum required fall up. The listed shift rounds to the nearest thousandth and shows `-0.955`.
 
 Open the [interactive study](index.html) from the repository root.
 
@@ -370,8 +368,7 @@ The command opens the study in a browser without printing a report. The page sho
 
 ## Understand the limits
 
-- The threshold assumes the spillover-corrected comparison predicts the untreated outcome exactly. Use scenario tables with `--prediction-errors` to check other assumptions.
+- The threshold assumes that after removing spillover, the weighted comparison would exactly match what would have happened in the treated place without the policy. Use `--prediction-errors` when exporting a scenario table to allow for error in that prediction.
 - Each run checks one treated unit. Use `--windows` to check several post-treatment summaries with the same fit settings.
 - Choose which donors can move based on knowledge of the setting before looking at the answer.
-- Problems with many donors are solved by linear programming and checked in exact arithmetic where feasible.
 - By default, all unit columns other than the treated unit are used as donors. Weights are non-negative and sum to one. Fit is measured by the largest absolute pre-period error.
