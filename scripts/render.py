@@ -237,6 +237,20 @@ def update_readme(study: dict[str, Any]) -> None:
     missing = next(row for row in rows if row["scenario"] == "misspecified_null" and row["method"] == "joint")
     sparse_summary = next(row for row in simulation["scenario_summary"] if row["scenario"] == "sparse_null")
     clean_summary = next(row for row in simulation["scenario_summary"] if row["scenario"] == "clean_positive")
+    repetitions = simulation["repetitions_per_scenario"]
+    sparse_count = round(sparse["coverage"] * repetitions)
+    simulation_detail = (
+        "The solver is checked against an exact analytic example and independent low-dimensional enumeration. "
+        f"The simulation uses {repetitions:,} repetitions per scenario and seed `{simulation['seed']}`. "
+        f"The joint range included the true null in {sparse_count:,} of {repetitions:,} sparse-shift runs by construction. "
+        "In that design, the true weights satisfy the pre-treatment fit limit, the true spillovers stay within "
+        "the assumed bounds, and the corrected donor comparison exactly recovers the untreated outcome. "
+        f"With a misspecified exposure set, the joint range included the true null in {missing['coverage']:.1%} "
+        f"of runs (MCSE {missing['coverage_mcse'] * 100:.2f} percentage points). "
+        f"Only the joint range admitted zero in {sparse_summary['joint_only_erasure']:.1%} of sparse-shift runs. "
+        f"The three methods agreed on whether zero was attainable in {clean_summary['methods_agree']:.1%} "
+        "of runs with a positive effect and no spillover."
+    )
     weights = point["weights"]
     comparison = study["comparisons"]
     holdout = diag["holdout"].get("two_month")
@@ -297,8 +311,7 @@ def update_readme(study: dict[str, Any]) -> None:
         combined = next(row for row in stress_simulation["rows"]
                         if row["scenario"] == "combined_negative" and row["method"] == "joint")
         stress_detail = (
-            "\n\nThe original correctly specified simulations place the true weights and spillover inside "
-            "the assumed sets by construction. In the semi-synthetic design with a small negative effect, "
+            "\n\nIn the semi-synthetic design with a small negative effect, "
             "post-period weight drift, counterfactual error and an understated spillover cap, the joint "
             f"analysis declared the wrong sign in {combined['incorrect_sign']:.2%} of "
             f"{stress_simulation['repetitions_per_scenario']:,} runs and had mean width "
@@ -349,7 +362,7 @@ def update_readme(study: dict[str, Any]) -> None:
 
 At +{point['slack']:.2f} fit allowance and the exact boundary cap (about {drop:.2f} log points), the lowest gap is {signed(comparison['fixed_weight']['lower'])} log points when only spillover varies around the fixed minimax weights, {signed(comparison['weights_only']['lower'])} when only the weights vary, and {signed(comparison['joint']['lower'])} when both vary. The first two intervals preserve a positive gap and the joint interval permits zero.{extrapolation}
 
-The solver is checked against an exact analytic example and independent low-dimensional enumeration. The simulation uses {simulation['repetitions_per_scenario']:,} repetitions per scenario and seed `{simulation['seed']}`. At the stipulated budgets, the joint range included the true null in {sparse['coverage']:.1%} of sparse-shift runs (MCSE {sparse['coverage_mcse'] * 100:.2f} percentage points) and {missing['coverage']:.1%} of runs with a misspecified exposure set (MCSE {missing['coverage_mcse'] * 100:.2f} percentage points). Only the joint range admitted zero in {sparse_summary['joint_only_erasure']:.1%} of sparse-shift runs. The three methods agreed on whether zero was attainable in {clean_summary['methods_agree']:.1%} of runs with a positive effect and no spillover.{stress_detail}"""
+{simulation_detail}{stress_detail}"""
 
     path = ROOT / "STUDY.md"
     readme = path.read_text(encoding="utf-8")

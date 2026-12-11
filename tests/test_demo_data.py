@@ -50,6 +50,27 @@ def test_study_summary_describes_rounded_weights_and_links_full_precision(
     assert "[Full-precision weights](validation/results.json)" in summary
 
 
+def test_study_summary_explains_guaranteed_null_containment(
+    results: dict, tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    import render
+
+    published = (ROOT / "STUDY.md").read_text(encoding="utf-8")
+    study = tmp_path / "STUDY.md"
+    study.write_text(published, encoding="utf-8")
+    monkeypatch.setattr(render, "ROOT", tmp_path)
+    render.update_readme(results)
+
+    regenerated = study.read_text(encoding="utf-8")
+    assert "400 of 400 sparse-shift runs by construction" in regenerated
+    assert "the true weights satisfy the pre-treatment fit limit" in regenerated
+    assert "the true spillovers stay within the assumed bounds" in regenerated
+    assert "MCSE 0.00 percentage points" not in regenerated
+    assert "With a misspecified exposure set" in regenerated
+    assert regenerated == published
+
+
 def test_browser_values_match_the_python_analysis(results: dict) -> None:
     source = (ROOT / "docs/study-data.js").read_text(encoding="utf-8")
     prefix = "window.SCFRONTIER_STUDY = "
