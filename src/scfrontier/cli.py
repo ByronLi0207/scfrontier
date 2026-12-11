@@ -291,6 +291,12 @@ def _read_windows(path: Path, periods: list[str], fit_count: int) -> list[_Windo
     return windows
 
 
+def _warn_one_row_holdout(location: str, description: str) -> None:
+    print(f"Warning: {location}: {description} has only one training row. "
+          "One row cannot show how well the donor weights track changes over time. "
+          "Choose a later holdout start with at least two earlier panel rows.", file=sys.stderr)
+
+
 def _read_holdout_windows(path: Path, periods: list[str], fit_count: int, baseline: int | None) -> list[_Window]:
     with path.open(newline="", encoding="utf-8-sig") as handle:
         rows = _panel_rows(handle)
@@ -331,9 +337,7 @@ def _read_holdout_windows(path: Path, periods: list[str], fit_count: int, baseli
                 raise ValueError(f"{end_location}: all holdout windows must cover the same number of panel rows. "
                                  f"Choose dates that cover {len(windows[0].rows())} rows, including both ends.")
             if first == 1:
-                print(f"Warning: {path}: {start_location}: Holdout {label!r} has only one training row. "
-                      "One row cannot show how well the donor weights track changes over time. "
-                      "Choose a later holdout start with at least two earlier panel rows.", file=sys.stderr)
+                _warn_one_row_holdout(f"{path}: {start_location}", f"Holdout {label!r}")
             seen.add(label)
             windows.append(window)
         if not windows:
@@ -906,6 +910,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 holdout_gap = None
                 if holdout is not None:
                     holdout_gap = mean_holdout_gap(holdout)
+                    if holdout.start == 1:
+                        location = f"{args.panel}: line {row_lines[holdout.start]}, column 1 (--holdout START)"
+                        _warn_one_row_holdout(location, "Holdout")
                     settings.update({
                         "Holdout training ends": periods[holdout.start - 1],
                         "Holdout start": periods[holdout.start],

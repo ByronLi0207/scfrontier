@@ -329,7 +329,7 @@ The report records the screenline ID, units, source files and fit settings above
 | 2026 Q3 | 50.0 | 0.0 | -159.3 | -20.6 | No |
 | 2026 Q3 | 50.0 | 32.0 | -191.3 | 11.4 | Yes |
 
-- `--holdout START END` checks the mean observed minus synthetic gap from START through END. It fits one set of weights on the rows before START. END must be on or before `--fit-end`. The scenario fit still uses all rows through `--fit-end`. With `--log-index`, use a base period before START.
+- `--holdout START END` checks the mean observed minus synthetic gap from START through END. It fits one set of weights on the rows before START. With only one training row, the command warns and still reports the gap. END must be on or before `--fit-end`. The scenario fit still uses all rows through `--fit-end`. With `--log-index`, use a base period before START.
 - `--prediction-errors` gives one or more nonnegative amounts in the outcome units. Each amount widens the interval by that amount on both ends. Use zero as a baseline and treat the holdout gap as a guide when choosing what to test. [Prediction error method](../paper/method.md#a-separate-counterfactual-prediction-error-budget)
 - `--windows` reads `quarter,post_start,post_end` and uses every panel row from start through end. Save the file as UTF-8 CSV. Endpoints must match periods in the panel. Daily endpoints may use ISO dates, `YYYY/MM/DD`, or U.S. `MM/DD/YYYY`. For monthly data, use `YYYY-MM`. To check just one window, use `--post 2026-07 2026-08 2026-09` in place of `--windows` and its path.
 - Use a `.csv` path in `--export-scenarios` for a spreadsheet-ready file with full-precision values, window dates, station and units. Choose one output path per report.

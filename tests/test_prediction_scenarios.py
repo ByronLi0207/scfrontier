@@ -195,6 +195,32 @@ def test_holdout_does_not_apply_a_prediction_error_budget_implicitly(
     assert row["Includes zero"] == "No"
 
 
+@pytest.mark.parametrize(("start", "expected_gap", "warns"), [
+    ("2/1/2025", 31, True),
+    ("2025/03/01", 17, False),
+])
+def test_holdout_warns_when_only_one_training_row(
+    panel: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str],
+    start: str, expected_gap: float, warns: bool,
+) -> None:
+    output = tmp_path / "holdout.csv"
+    assert main(fit_args(panel) + ["--post", "2025-05-01", "--holdout", start, "2025/03/01"]
+                + scenario_args(output)) == 0
+    row, = read_scenarios(output)
+    assert float(row["Holdout mean gap"]) == pytest.approx(expected_gap)
+
+    captured = capsys.readouterr()
+    assert "Holdout mean gap:" in captured.out
+    if warns:
+        warning = captured.err.replace("\\", "/")
+        assert warning.startswith(f"Warning: {panel.as_posix()}: line 5, column 1 (--holdout START)")
+        assert len(warning.splitlines()) == 1
+        assert "only one training row" in warning
+        assert "Choose a later holdout start with at least two earlier panel rows." in warning
+    else:
+        assert captured.err == ""
+
+
 def test_markdown_shows_multiple_budgets_in_the_table(
     panel: Path, tmp_path: Path,
 ) -> None:
