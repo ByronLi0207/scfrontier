@@ -4,10 +4,14 @@ Run the command-line examples from the repository root after [installing scfront
 
 ## Prepare the input CSV
 
-- Use a UTF-8 CSV with a header and one row per period. A UTF-8 byte order mark and unnamed, empty columns at the end are fine. Put unique period labels in the first column and give each unit its own numeric column. This layout is the panel.
+- For a wide panel, use a UTF-8 CSV with a header and one row per period. A UTF-8 byte order mark and unnamed, empty columns at the end are fine. Put unique period labels in the first column and give each unit its own numeric column.
 - Put rows in time order. The command checks the order when all labels are valid `YYYY-MM` months or all are valid `YYYY-MM-DD` dates. With `--export-scenarios`, it checks the order when every label uses any of those formats or a slash date (`YYYY/MM/DD` or U.S. `MM/DD/YYYY`). Before saving a day-first spreadsheet export, format its dates as `YYYY-MM-DD`, such as `2026-11-30` for `30/11/2026`. Use the labels from your CSV in `--fit-end` and `--post`.
 - Fill in missing observations. If a period is outside the fit and outcome windows, you can remove its entire row from the analysis CSV. Use a dot for decimals, and quote thousands groups like `"1,200"`.
 - Use [donor selection](#choose-or-drop-donors) to skip metadata columns. Copy unit and donor names from the CSV header.
+
+For a long CSV with one observation per unit and period, pass `--long UNIT,PERIOD,VALUE` with the three source headers. The report lists the headers used, giving exact names priority over unique matches that differ by case, spaces, underscores, or hyphens, and the command ignores other columns.
+
+The command sorts calendar dates when all period labels are dates. For other labels, list their first appearances in time order.
 
 ## Pick the treated unit and periods
 
@@ -15,19 +19,24 @@ Pass the panel CSV path before the options. The [Vancouver example](../README.md
 
 | Option | Meaning |
 | --- | --- |
-| `--treated` | column of the treated unit |
+| `--treated` | treated unit name from a wide header or the long unit column |
 | `--fit-end` | last period used to fit the weights |
 | `--post` | distinct periods after `--fit-end`. The outcome is their mean |
 
-The quick example fits the simulated toll panel through December and checks January alone.
+The quick example reads the simulated long toll ledger directly, fits through December, and checks January alone.
 
 ```sh
-scfrontier examples/toll-monthly.csv --treated NB01 --fit-end 2025-12 --post 2026-01
+scfrontier examples/toll-monthly-ledger.csv --long screenline_id,report_month,avg_weekday_hgv \
+  --treated NB01 --fit-end 2025-12 --post 2026-01 --units "trucks per weekday"
 ```
 
 ```text
-Allowing spillover of up to 102.112 outcome units per donor makes a zero gap possible.
+Allowing spillover of up to 102.112 trucks per weekday per donor makes a zero gap possible.
+Read long CSV using 'screenline_id' for units, 'report_month' for periods, and 'avg_weekday_hgv' for values.
+The spillover needed to erase the gap is below the largest observed rise (109.139 trucks per weekday) among donors allowed to rise, based on fit- and post-period averages.
 ```
+
+When the threshold is finite, the last line compares it with the largest observed change in the needed direction among donors allowed to move that way. The observed change is each donor's post-period mean minus its fit-period mean, measured on the analysis scale.
 
 In the simulated transit panel, check the mean of April and June.
 
@@ -248,7 +257,7 @@ Give the outcome units with `--units` or use `--log-index` for log points. To ge
 
 The [example panel](../examples/toll-monthly.csv) contains simulated truck counts for 10 fictional screenlines over 39 months.
 
-If your source has one row per screenline and month, use the base R script with the [simulated traffic ledger](../examples/toll-monthly-ledger.csv). Replace the first path with your ledger and choose a new path for the panel.
+Read a source with one row per screenline and month directly with [the long CSV option](#prepare-the-input-csv), or use the base R script to save a wide panel for reuse. Replace the first path with your ledger and choose a new path for the panel. [Simulated traffic ledger](../examples/toll-monthly-ledger.csv)
 
 ```sh
 Rscript --vanilla examples/pivot-toll-ledger.R examples/toll-monthly-ledger.csv toll-panel.csv

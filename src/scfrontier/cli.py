@@ -64,14 +64,14 @@ def _scenario_date_parts(label: str) -> tuple[str, str, str] | None:
     return None
 
 
-def _check_scenario_dates(periods: list[str], lines: list[int], header: str) -> None:
+def _check_scenario_dates(periods: list[str], lines: list[int], header: str, column: int = 1) -> None:
     parsed = [_scenario_date_parts(label) for label in periods]
     if None in parsed:
         return
     previous: tuple[date, str] | None = None
     for label, parts, line in zip(periods, parsed, lines, strict=True):
         assert parts is not None
-        location = f"line {line}, column 1 ({header!r})"
+        location = f"line {line}, column {column} ({header!r})"
         try:
             current = date(*map(int, parts))
         except ValueError as error:
@@ -83,7 +83,7 @@ def _check_scenario_dates(periods: list[str], lines: list[int], header: str) -> 
                                  "Sort the rows by period from earliest to latest.")
             if current == previous[0]:
                 raise ValueError(f"{location}: {label!r} is the same date as {previous[1]!r}. "
-                                 "Keep one row per period.")
+                                 "Use one label for each date.")
         previous = current, label
 
 
@@ -100,10 +100,11 @@ def _panel_rows(handle: TextIO) -> Iterator[tuple[int, list[str]]]:
         raise ValueError(f"line {line}: invalid CSV ({error})") from error
 
 
-def _panel_value(cell: str, line: int, column: int, unit: str) -> float:
-    location = f"line {line}, column {column} ({unit!r})"
+def _panel_value(cell: str, line: int, column: int, header: str, *, long_format: bool = False) -> float:
+    location = f"line {line}, column {column} ({header!r})"
     if not cell:
-        raise ValueError(f"{location}: empty cell. Fill in the missing observation. {_UNUSED_PERIOD_HELP}")
+        help_text = "If this period is unused, remove all rows for that period." if long_format else _UNUSED_PERIOD_HELP
+        raise ValueError(f"{location}: empty cell. Fill in the missing observation. {help_text}")
     if "," in cell:
         if not _GROUPED_NUMBER.fullmatch(cell):
             raise ValueError(f"{location}: invalid thousands grouping in {cell!r}. "
@@ -113,11 +114,15 @@ def _panel_value(cell: str, line: int, column: int, unit: str) -> float:
     try:
         value = float(cell)
     except ValueError as error:
+        if long_format:
+            raise ValueError(f"{location}: expected a number, got {cell!r}. "
+                             "Choose the numeric outcome column as the third name in --long.") from error
         raise ValueError(f"{location}: expected a number, got {cell!r}. "
                          "Use one row per period and one numeric column per unit. "
                          "Remove metadata columns or reshape a long table first. "
                          "In a wide panel, use --exclude to skip metadata columns "
-                         "or --donors to list the columns to use as donors.") from error
+                         "or --donors to list the columns to use as donors. "
+                         "Use --long UNIT,PERIOD,VALUE to read a long CSV directly.") from error
     if not math.isfinite(value):
         raise ValueError(f"{location}: expected a finite number, got {cell!r}")
     if value == 0 and Decimal(cell.lower().partition("e")[0]):
@@ -196,6 +201,106 @@ def _read_panel(
         raise ValueError(f"line {line}, column 1 ({header[0]!r}): {current!r} comes before {previous!r}. "
                          "Sort the rows by period from earliest to latest.")
     return periods, units, columns, np.array(values)
+
+
+@dataclass(frozen=True)
+class _LongSource:
+    headers: tuple[str, str, str]
+    period_column: int
+    value_column: int
+    value_lines: list[list[int]]
+
+    def report(self) -> None:
+        unit, period, value = map(repr, self.headers)
+        print(f"Read long CSV using {unit} for units, {period} for periods, and {value} for values.")
+
+
+def _long_columns(spec: str, header: list[str], line: int) -> list[int]:
+    usage = "--long: give three CSV column names in unit,period,value order."
+    try:
+        names = next(csv.reader([spec], strict=True, skipinitialspace=True))
+    except csv.Error as error:
+        raise ValueError(usage) from error
+    names = [name.strip() for name in names]
+    if len(names) != 3 or not all(names):
+        raise ValueError(usage)
+
+    def normalized(name: str) -> str:
+        return re.sub(r"[\s_-]+", " ", name.casefold())
+
+    columns = []
+    for name in names:
+        matches = [i for i, field in enumerate(header) if field == name]
+        if not matches:
+            matches = [i for i, field in enumerate(header) if field and normalized(field) == normalized(name)]
+        if not matches:
+            raise ValueError(f"line {line}: --long column {name!r} is missing. Use a name from the CSV header.")
+        if len(matches) > 1:
+            choices = ", ".join(f"column {i + 1} ({header[i]!r})" for i in matches)
+            raise ValueError(f"line {line}: --long column {name!r} is ambiguous: {choices}. "
+                             "Use a unique exact header name.")
+        columns.append(matches[0])
+    if len(set(columns)) != 3:
+        raise ValueError("--long: choose three different columns for unit, period, and value.")
+    return columns
+
+
+def _read_long_panel(
+    path: Path, spec: str, row_lines: list[int], select_units: Callable[[list[str]], list[int]],
+) -> tuple[list[str], list[str], list[int], np.ndarray, _LongSource]:
+    unit_names: dict[str, None] = {}
+    period_lines: dict[str, int] = {}
+    records: dict[tuple[str, str], tuple[int, str | None]] = {}
+    with path.open(newline="", encoding="utf-8-sig") as handle:
+        rows = _panel_rows(handle)
+        header_line, header = next(rows, (1, []))
+        unit_col, period_col, value_col = _long_columns(spec, header, header_line)
+        for line, row in rows:
+            if len(row) > len(header):
+                raise ValueError(f"line {line}, column {len(header) + 1}: unexpected field. "
+                                 "Remove extra fields or quote numbers that contain commas.")
+            for column in (unit_col, period_col):
+                if column >= len(row) or not row[column]:
+                    raise ValueError(f"line {line}, column {column + 1} ({header[column]!r}): missing label.")
+            unit, period = row[unit_col], row[period_col]
+            unit_names[unit] = None
+            period_lines.setdefault(period, line)
+            if (period, unit) in records:
+                first_line, _ = records[period, unit]
+                raise ValueError(f"line {line}: duplicate observation for unit {unit!r}, period {period!r} "
+                                 f"(first seen on line {first_line}). Keep one observation per unit and period.")
+            cell = row[value_col] if value_col < len(row) else None
+            records[period, unit] = line, cell
+
+    if not records:
+        raise ValueError(f"line {header_line + 1}: expected at least one data row")
+    units = list(unit_names)
+    columns = select_units(units)
+    periods = list(period_lines)
+    dates = {period: key[0] for period in periods if (key := _date_key(period)) is not None}
+    if len(dates) == len(periods):
+        periods.sort(key=dates.__getitem__)
+    row_lines.extend(period_lines[period] for period in periods)
+    _check_scenario_dates(periods, row_lines, header[period_col], period_col + 1)
+
+    values, value_lines = [], []
+    value_header = header[value_col]
+    selected = [units[i] for i in columns]
+    for period in periods:
+        period_values, period_value_lines = [], []
+        for unit in selected:
+            if (period, unit) not in records:
+                raise ValueError(f"line {period_lines[period]}: missing observation for unit {unit!r}, "
+                                 f"period {period!r}. Fill in the missing observation.")
+            line, cell = records[period, unit]
+            if cell is None:
+                raise ValueError(f"line {line}, column {value_col + 1} ({value_header!r}): missing field.")
+            period_values.append(_panel_value(cell, line, value_col + 1, value_header, long_format=True))
+            period_value_lines.append(line)
+        values.append(period_values)
+        value_lines.append(period_value_lines)
+    source = _LongSource((header[unit_col], header[period_col], value_header), period_col + 1, value_col + 1, value_lines)
+    return periods, units, columns, np.array(values), source
 
 
 def _index(labels: list[str], label: str, kind: str) -> int:
@@ -588,13 +693,14 @@ def _number(value: float, *, signed: bool = False) -> str:
     return format(value, sign + precision)
 
 
-def _spillover_cap(value: float) -> str:
-    precision = ".3g" if value < 0.001 else ".3f"
+def _spillover_cap(value: float | Decimal) -> str:
+    amount = Decimal(str(value))
+    precision = ".3g" if amount < Decimal("0.001") else ".3f"
     with localcontext() as context:
-        # Start from the decimal that round-trips to the solver's cap. Keep
-        # that cap sufficient when shortening it for display.
+        # Keep the solver's cap sufficient at the displayed precision. Use
+        # the same rounding for the observed change that it is compared with.
         context.rounding = ROUND_CEILING
-        return format(Decimal(str(value)), precision)
+        return format(amount, precision)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -604,8 +710,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "onto the donors would be needed to bring the estimated gap to zero.",
     )
     parser.add_argument("panel", type=Path,
-                        help="CSV with period labels in the first column and one column per unit")
-    parser.add_argument("--treated", action=_StoreOnce, required=True, help="name of the treated unit's column")
+                        help="wide panel CSV, or a long CSV with --long")
+    parser.add_argument("--long", action=_StoreOnce, metavar="UNIT,PERIOD,VALUE",
+                        help="read one observation per unit and period using these three CSV column names")
+    parser.add_argument("--treated", action=_StoreOnce, required=True, help="name of the treated unit")
     parser.add_argument("--fit-end", action=_StoreOnce, required=True,
                         help="last period used to fit the weights, or last eligible period for --holdout-windows")
     post_input = parser.add_mutually_exclusive_group(required=True)
@@ -707,27 +815,35 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     try:
         row_lines: list[int] = []
+        long_source = None
         if args.fit_cap is not None and (not math.isfinite(args.fit_cap) or args.fit_cap < 0):
             raise ValueError("--fit-cap must be zero or positive and finite")
         try:
-            periods, units, panel_columns, values = _read_panel(
-                args.panel, row_lines, select_units if filtering else None,
-                scenario_dates=scenario_path is not None or holdout_path is not None,
-            )
+            if args.long is None:
+                periods, units, panel_columns, values = _read_panel(
+                    args.panel, row_lines, select_units if filtering else None,
+                    scenario_dates=scenario_path is not None or holdout_path is not None,
+                )
+            else:
+                periods, units, panel_columns, values, long_source = _read_long_panel(
+                    args.panel, args.long, row_lines, select_units,
+                )
         except UnicodeDecodeError as error:
+            layout = ("one row per period and one numeric column per unit" if args.long is None
+                      else "one observation per unit and period")
             raise ValueError(
-                f"{args.panel}: Could not read the panel as UTF-8. "
-                "Save the panel as a UTF-8 CSV with one row per period and one numeric column per unit."
+                f"{args.panel}: Could not read the panel as UTF-8. Save the panel as a UTF-8 CSV with {layout}."
             ) from error
         except ValueError as error:
             raise ValueError(f"{args.panel}: {error}") from error
+        period_column = 1 if long_source is None else long_source.period_column
         if holdout_path is not None:
-            fit_count = _window_period(periods, args.fit_end, f"{args.panel}: column 1 (--fit-end)") + 1
+            fit_count = _window_period(periods, args.fit_end, f"{args.panel}: column {period_column} (--fit-end)") + 1
         elif args.fit_end not in periods:
             same_month = [period for period in periods
                           if period[:7] == args.fit_end and _ISO_PERIOD.fullmatch(period)]
             example = same_month[0] if len(same_month) == 1 else periods[0]
-            raise ValueError(f"{args.panel}: column 1: --fit-end period {args.fit_end!r} is not in the panel. "
+            raise ValueError(f"{args.panel}: column {period_column}: --fit-end period {args.fit_end!r} is not in the panel. "
                              f"Use an exact period label, such as {example!r}.")
         else:
             fit_count = periods.index(args.fit_end) + 1
@@ -759,7 +875,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         baseline = None
         if args.log_index is not None:
             baseline = (_index(periods, args.log_index, "period") if holdout_path is None else
-                        _window_period(periods, args.log_index, f"{args.panel}: column 1 (--log-index)"))
+                        _window_period(periods, args.log_index, f"{args.panel}: column {period_column} (--log-index)"))
             if baseline >= fit_count:
                 raise ValueError("--log-index period must be on or before --fit-end")
             if holdout is not None and baseline >= holdout.start:
@@ -768,6 +884,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             invalid = values <= 0
             if invalid.any():
                 row, column = np.unravel_index(invalid.argmax(), values.shape)
+                if long_source is not None:
+                    raise ValueError(f"{args.panel}: line {long_source.value_lines[row][column]}, "
+                                     f"column {long_source.value_column} ({long_source.headers[2]!r}): "
+                                     "use a positive value or omit --log-index.")
                 source_column = panel_columns[column]
                 location = f"{args.panel}: " if new_report or scenario_path is not None or holdout_path is not None else ""
                 raise ValueError(f"{location}line {row_lines[row]}, column {source_column + 2} ({units[source_column]!r}): "
@@ -835,6 +955,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 window_count = "1 holdout window" if len(checks) == 1 else f"{len(checks)} holdout windows"
                 print(f"Largest absolute mean gap across {window_count}: {_number(largest)} {series_units}.")
                 print(f"Wrote holdout table to {holdout_path}")
+                if long_source is not None:
+                    long_source.report()
                 return 0
             model, treated_outcome, donor_outcome = window_model(fit_count, post)
             best_error, weights = model.fit()
@@ -911,7 +1033,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 if holdout is not None:
                     holdout_gap = mean_holdout_gap(holdout)
                     if holdout.start == 1:
-                        location = f"{args.panel}: line {row_lines[holdout.start]}, column 1 (--holdout START)"
+                        location = (f"{args.panel}: line {row_lines[holdout.start]}, "
+                                    f"column {period_column} (--holdout START)")
                         _warn_one_row_holdout(location, "Holdout")
                     settings.update({
                         "Holdout training ends": periods[holdout.start - 1],
@@ -952,6 +1075,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"Wrote scenarios to {scenario_path}")
             if series_path is not None:
                 print(f"Wrote series for one best fit to {series_path}")
+            if long_source is not None:
+                long_source.report()
             return 0
     except (ValueError, OSError) as error:
         parser.error(str(error))
@@ -968,7 +1093,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         fit = "within the allowed fit error" if args.slack > 0 or args.fit_cap is not None else "at the best pre-period fit"
         print(f"A gap of zero is possible {fit}, without spillover.")
     elif result.status == "finite":
-        print(f"Allowing spillover of up to {_spillover_cap(result.radius)} {units_label} per donor "
+        radius = _spillover_cap(result.radius)
+        print(f"Allowing spillover of up to {radius} {units_label} per donor "
               "makes a zero gap possible.")
     else:
         print("No spillover in the allowed directions brings the gap to zero.")
@@ -990,6 +1116,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     print()
     donor_label = "donor" if len(donors) == 1 else "donors"
     print(f"Treated unit: {units[source_treated]}, {len(donors)} {donor_label}")
+    if long_source is not None:
+        long_source.report()
     print(f"Fit periods: {periods[0]} to {periods[fit_count - 1]} ({fit_count})")
     print(f"Post-period outcome: mean of {', '.join(args.post)}")
     if args.log_index is not None:
@@ -1005,6 +1133,29 @@ def main(argv: Sequence[str] | None = None) -> int:
         used = (result.weights > 0) & (result.spillover != 0)
         print(f"Weights at the threshold: {named(result.weights, used)}")
         print(f"Donor shifts at the threshold (approximate): {named(np.where(used, result.spillover, 0.0), used)}")
+        rising = math.copysign(1.0, result.gap) < 0
+        direction, sign, exposure = ("rise", 1, up) if rising else ("decline", -1, down)
+        change = max(
+            sign * (after - mean(rational(before)))
+            for before, after, allowed in zip(donor_values[:fit_count].T, donor_outcome, exposure, strict=True)
+            if allowed
+        )
+        if change <= 0:
+            movement = "upward" if rising else "downward"
+            print(f"Erasing the gap requires {movement} donor spillover, and none of the donors "
+                  f"allowed to {direction} moved that way between fit- and post-period averages.")
+        else:
+            observed_change = Decimal(change.numerator) / Decimal(change.denominator)
+            change_label = _spillover_cap(observed_change)
+            if Decimal(radius) == Decimal(change_label) or math.isclose(
+                result.radius, float(observed_change), rel_tol=ROUNDING,
+            ):
+                comparison = "about the same as"
+            else:
+                comparison = "below" if result.radius < change else "above"
+            print(f"The spillover needed to erase the gap is {comparison} the largest observed {direction} "
+                  f"({change_label} {series_units}) among donors allowed to {direction}, "
+                  "based on fit- and post-period averages.")
     return 0
 
 

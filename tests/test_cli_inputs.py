@@ -1,3 +1,4 @@
+import csv
 import re
 import subprocess
 import sys
@@ -163,6 +164,31 @@ def test_long_source_error_explains_panel_layout(
     assert "line 2, column 2 ('locationabbr')" in message
     assert "one row per period and one numeric column per unit" in message
     assert "reshape a long table" in message
+
+
+def test_long_panel_resolves_headers_and_exports_quoted_traffic_counts(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    source = tmp_path / "traffic.csv"
+    series = tmp_path / "series.csv"
+    source.write_text(
+        'Month,site_name,Avg Daily Trips,avg_daily_trips,Notes\n'
+        '2026-01,Other,unused,"1,050",Final\n'
+        '2025-12,Pattullo,unused,"1,000",Final\n'
+        '2026-01,Pattullo,unused,"1,100",Final\n'
+        '2025-12,Other,unused,"1,000",Final\n',
+        encoding="utf-8-sig",
+    )
+    assert main([str(source), "--long", "Site Name,month,avg_daily_trips",
+                 "--treated", "Other", "--fit-end", "2025-12", "--post", "2026-01",
+                 "--rise", "Pattullo", "--units", "trips/day", "--export-series", str(series)]) == 0
+    output = capsys.readouterr().out
+    assert "Read long CSV using 'site_name' for units, 'Month' for periods, and 'avg_daily_trips' for values." in output
+    assert "Allowing spillover of up to 50.000 trips/day per donor" in output
+    with series.open(encoding="utf-8-sig", newline="") as handle:
+        assert [(row["period"], row["phase"], float(row["gap"])) for row in csv.DictReader(handle)] == [
+            ("2025-12", "fit", 0.0), ("2026-01", "post", -50.0),
+        ]
 
 
 @pytest.mark.parametrize(("option", "expected_donors"), [
