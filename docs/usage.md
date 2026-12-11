@@ -246,7 +246,20 @@ Give the outcome units with `--units` or use `--log-index` for log points. To ge
 
 ## Prepare a monthly toll report
 
-The [example panel](../examples/toll-monthly.csv) contains simulated truck counts for 10 fictional screenlines over 39 months. If your source has one row per station and month, pivot `avg_weekday_hgv` with `month` as rows and `screenline_id` as columns. Keep the original station IDs and confirm the values use the same unit.
+The [example panel](../examples/toll-monthly.csv) contains simulated truck counts for 10 fictional screenlines over 39 months.
+
+If your source has one row per screenline and month, use the base R script with the [simulated traffic ledger](../examples/toll-monthly-ledger.csv). Replace the first path with your ledger and choose a new path for the panel.
+
+```sh
+Rscript --vanilla examples/pivot-toll-ledger.R examples/toll-monthly-ledger.csv toll-panel.csv
+```
+
+```text
+Converted 390 observations to 39 months and 10 screenlines.
+Wrote panel to toll-panel.csv
+```
+
+The script reads `report_month` (or `month`), `screenline_id`, and `avg_weekday_hgv`. Use one vehicle class and check that each monthly mean represents enough valid weekdays for your report. The script keeps the original screenline IDs as column names and writes months as `YYYY-MM`. The example values are trucks per weekday. To use the converted panel in the next command, replace `examples/toll-monthly.csv` with `toll-panel.csv`.
 
 In this example, NB01 starts charging a toll in January 2026. Fit through December 2025 and allow traffic gains at EB02 and WB03. Add `--export-series` to save the fitted series and scenario table in the same run. Choose a new path for each file.
 
@@ -277,7 +290,7 @@ Wrote series for one best fit to toll-fit.csv
 
 The CSV gives the observed and synthetic paths for one best fit before any spillover adjustment. Use it to plot the fit. The scenario table varies the weights and spillover within the limits you set.
 
-To join `toll-fit.csv` back to the source, match `period` to `month` and `treated_unit` to `screenline_id`. The CSV includes the outcome units.
+To join `toll-fit.csv` back to a ledger, match `period` to the ledger month in `YYYY-MM` format and `treated_unit` to `screenline_id`. The CSV includes the outcome units.
 
 ## Check prediction error across quarters
 
@@ -307,6 +320,35 @@ The report records the screenline ID, units, source files and fit settings above
 - `--prediction-errors` gives one or more nonnegative amounts in the outcome units. Each amount widens the interval by that amount on both ends. Use zero as a baseline and treat the holdout gap as a guide when choosing what to test. [Prediction error method](../paper/method.md#a-separate-counterfactual-prediction-error-budget)
 - `--windows` reads `quarter,post_start,post_end` and uses every panel row from start through end. Save the file as UTF-8 CSV. Endpoints must match periods in the panel. Daily endpoints may use ISO dates, `YYYY/MM/DD`, or U.S. `MM/DD/YYYY`. For monthly data, use `YYYY-MM`. To check just one window, use `--post 2026-07 2026-08 2026-09` in place of `--windows` and its path.
 - Use a `.csv` path in `--export-scenarios` for a spreadsheet-ready file with full-precision values, quarter dates, station and units. Choose one output path per report.
+
+## Export scenarios and fit for several windows
+
+The [simulated traffic panel](../examples/toll-review-panel.csv) has 83 months and 14 fictional screenlines. It reports heavy trucks per weekday and includes seasonal traffic, a drop in 2020, and a toll at BR107 starting in January 2026. The [window file](../examples/toll-review-windows.csv) covers July through September, October, and November.
+
+```sh
+scfrontier examples/toll-review-panel.csv --treated BR107 --fit-end 2025-12 \
+  --windows examples/toll-review-windows.csv --fit-cap 80 --rise DV204 DV219 \
+  --units "trucks per weekday" --spillover-caps 0 65 130 \
+  --holdout 2025-10 2025-12 --prediction-errors 0 40 \
+  --export-scenarios november-toll.md --export-series november-fit.csv
+```
+
+```text
+Zero is possible in 2 of 18 scenarios.
+Holdout mean gap: +17.052 trucks per weekday.
+Wrote scenarios to november-toll.md
+Wrote series for one best fit to november-fit.csv
+```
+
+With up to 130 extra trucks per weekday at each eligible donor and 40 trucks per weekday of prediction error, only October can include zero. These rows are from `november-toll.md`. The settings appear above the table. `Quarter` shows the label from the window file.
+
+| Quarter | Spillover cap per donor | Prediction error | Lowest gap | Highest gap | Includes zero |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 2026 Q3 | 130.0 | 40.0 | -349.6 | -4.3 | No |
+| October 2026 | 130.0 | 40.0 | -304.3 | 46.2 | Yes |
+| November 2026 | 130.0 | 40.0 | -415.2 | -71.6 | No |
+
+Use two new paths. The fitted CSV marks a period `post` if any window covers it. Overlapping windows share the same CSV row. Earlier rows through `--fit-end` are `fit`. January through June 2026 are `unused` in this run. Join the CSV to the source by `period` and `treated_unit`. The CSV shows one best fit before spillover adjustment and includes the outcome units.
 
 ## Check California cigarette sales
 

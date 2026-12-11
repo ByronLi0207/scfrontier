@@ -86,6 +86,9 @@ def test_quarter_windows_use_inclusive_panel_labels_and_keep_keys(
     )
     output = tmp_path / f"quarter-report.{suffix}"
     args = fit_args(panel) + ["--windows", str(windows)] + scenario_args(output)
+    series = tmp_path / "quarter-fit.csv"
+    if suffix == "md":
+        args += ["--export-series", str(series)]
     if budget is not None:
         args += ["--prediction-errors", budget]
     assert main(args) == 0
@@ -105,9 +108,79 @@ def test_quarter_windows_use_inclusive_panel_labels_and_keep_keys(
         report = output.read_text(encoding="utf-8")
         assert "**Prediction error**" in report
         assert "**Units** trucks per weekday" in report
+        assert "**Fitted series file** quarter-fit.csv" in report
         assert "| Quarter |" in report
         assert "| Prediction error |" not in report
         assert r"| Q3 \| review |" in report and "| 2025 Q2 |" in report
+        assert series.is_file()
+
+
+def test_paired_exports_mark_the_window_union_and_use_the_full_fit(
+    panel: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    windows = tmp_path / "report-windows.csv"
+    windows.write_text(
+        "Quarter , Post Start , post_end\n"
+        "July,7/1/2025,2025/07/01\n"
+        "\n"
+        "April-May,4/1/2025,2025-05-01\n"
+        "May,2025/05/01,5/1/2025\n",
+        encoding="utf-8-sig",
+    )
+    scenarios = tmp_path / "report.csv"
+    series = tmp_path / "fitted.csv"
+    args = fit_args(panel) + [
+        "--windows", str(windows), "--holdout", "2/1/2025", "2025/03/01",
+        "--prediction-errors", "25", "--spillover-caps", "0", "50",
+        "--export-scenarios", str(scenarios), "--export-series", str(series),
+    ]
+    assert main(args) == 0
+    summary, holdout, scenario_location, series_location = capsys.readouterr().out.splitlines()
+    assert summary == "Zero is possible in 2 of 6 scenarios."
+    assert holdout == "Holdout mean gap: +31.000 trucks per weekday."
+    assert Path(scenario_location.removeprefix("Wrote scenarios to ")) == scenarios
+    assert Path(series_location.removeprefix("Wrote series for one best fit to ")) == series
+
+    with series.open(newline="", encoding="utf-8-sig") as handle:
+        reader = csv.DictReader(handle)
+        assert reader.fieldnames == ["period", "phase", "treated", "synthetic", "gap", "treated_unit", "units"]
+        fitted = list(reader)
+    assert [(row["period"], row["phase"]) for row in fitted] == [
+        ("2025-01-01", "fit"), ("2/1/2025", "fit"), ("2025/03/01", "fit"),
+        ("2025-04-01", "post"), ("2025-05-01", "post"), ("6/1/2025", "unused"), ("2025-07-01", "post"),
+    ]
+    assert {row["treated_unit"] for row in fitted} == {"NB01"}
+    assert {row["units"] for row in fitted} == {"trucks per weekday"}
+    # The pre-period gaps are 100*w - c for c = 50, 20 and 18. The minimax
+    # weight w on ÉB02 balances the two extreme gaps: (50 + 18) / 200 = 0.34.
+    east_weight = Fraction(50 + 18, 200)
+    west_counts = [1300, 1325, 1340, 1475, 1495, 1435, 1345]
+    observed = [1250, 1305, 1322, 1470, 1485, 1420, 1315]
+    expected_fit = [west + east_weight * delta for west, delta in zip(west_counts, [-100] * 3 + [100] * 4)]
+    assert [float(row["treated"]) for row in fitted] == observed
+    assert [float(row["synthetic"]) for row in fitted] == pytest.approx(expected_fit)
+    assert [float(row["gap"]) for row in fitted] == pytest.approx(
+        [actual - synthetic for actual, synthetic in zip(observed, expected_fit)],
+    )
+
+    rows = read_scenarios(scenarios)
+    expected_windows = [
+        ("July", "2025-07-01", "2025-07-01"),
+        ("April-May", "2025-04-01", "2025-05-01"),
+        ("May", "2025-05-01", "2025-05-01"),
+    ]
+    assert [(row["Quarter"], row["Post start"], row["Post end"]) for row in rows] == [
+        window for window in expected_windows for _ in range(2)
+    ]
+    assert {row["Donors allowed to rise"] for row in rows} == {"ÉB02"}
+    assert [float(row["Spillover cap per donor"]) for row in rows] == [0, 50] * 3
+    # Fit cap 25 restricts w to [0.25, 0.43]. Before spillover or added
+    # prediction error, the gaps are -30-100*w, -7.5-100*w and -10-100*w.
+    # The minimum uses w=0.43, the maximum w=0.25. A rise of 50 adds
+    # 50*w at the maximum, and the prediction allowance adds 25 on either side.
+    assert [float(row["Lowest gap"]) for row in rows] == pytest.approx([-98, -98, -75.5, -75.5, -78, -78])
+    assert [float(row["Highest gap"]) for row in rows] == pytest.approx([-30, -17.5, -7.5, 5, -10, 2.5])
+    assert [row["Includes zero"] for row in rows] == ["No", "No", "No", "Yes", "No", "Yes"]
 
 
 def test_holdout_does_not_apply_a_prediction_error_budget_implicitly(
@@ -215,7 +288,7 @@ def test_invalid_holdout_and_error_values_write_no_report(
 
 @pytest.mark.parametrize(("options", "export", "expected"), [
     (["--post", "2025-04-01", "--windows", "windows.csv"], True, "--post"),
-    (["--windows", "windows.csv", "--export-series", "series.csv"], True, "--export-series"),
+    (["--windows", "windows.csv", "--export-series", "series.csv"], False, "--windows"),
     (["--windows", "windows.csv"], False, "--windows"),
     (["--post", "2025-04-01", "--prediction-errors", "25"], False, "--prediction-errors"),
 ])

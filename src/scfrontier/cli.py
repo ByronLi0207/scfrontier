@@ -534,7 +534,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--prediction-errors", action=_StoreOnce, type=float, nargs="+", metavar="ERROR",
                         help="symmetric prediction error amounts to compare in a scenario table")
     parser.add_argument("--export-series", action=_StoreOnce, type=Path, metavar="PATH",
-                        help="write treated and synthetic series for one best fit to a new CSV file")
+                        help="write one best fit to a new CSV, marking periods from --post or --windows")
     parser.add_argument("--export-scenarios", action=_StoreOnce, type=Path, metavar="PATH",
                         help="write a new CSV or Markdown table for --spillover-caps")
     parser.add_argument("--details", action="store_true", help="list all donors, including those with zero weight")
@@ -545,8 +545,6 @@ def main(argv: Sequence[str] | None = None) -> int:
                           ("--prediction-errors", args.prediction_errors)):
         if value is not None and scenario_path is None:
             parser.error(f"{option} requires --spillover-caps and --export-scenarios")
-    if args.windows is not None and series_path is not None:
-        parser.error("use --post instead of --windows with --export-series")
     if (args.spillover_caps is None) != (scenario_path is None):
         parser.error("use --spillover-caps and --export-scenarios together")
     if args.prediction_errors is not None:
@@ -617,6 +615,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             raise ValueError("post periods must come after --fit-end")
         if len(post_rows) != len(post):
             raise ValueError("list each --post period once")
+        # Keep the first window as the first scenario. The series marks every window.
+        post_rows.update(row for window in windows[1:] for row in window.rows())
         holdout = None
         if args.holdout is not None:
             first = _window_period(periods, args.holdout[0], "--holdout START")
